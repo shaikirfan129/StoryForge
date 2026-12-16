@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="description" content="StoryForge — your personal story library and writing studio.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>StoryForge</title>
+<style>
+:root{color-scheme:dark;--bg:#111;--panel:#2f2f2f;--ink:#f6f6f6;--muted:#aaa;--line:#ffffff20;--gold:#ffcb74;--goldsoft:#403727;--danger:#592d32}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}button,input,textarea,select{font:inherit}button{border:0;border-radius:10px;padding:10px 13px;font-weight:650;cursor:pointer;background:#414141;color:var(--ink)}button.primary{background:var(--gold);color:#111}button.ghost{background:transparent;border:1px solid var(--line)}button.danger{background:var(--danger)}button:disabled{opacity:.5}.top{position:sticky;top:0;z-index:5;background:#111;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:850;font-size:18px;letter-spacing:-.4px}.brand b{display:inline-grid;place-items:center;background:var(--gold);color:#111;border-radius:9px;width:30px;height:30px;margin-right:8px}.status,.muted{color:var(--muted)}.status{font-size:11px}.wrap{max-width:960px;margin:auto;padding:16px 14px 80px}.tabs,.actions,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tabs{margin-bottom:18px}.tab.active{background:var(--gold);color:#111}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 16px}.head h1,.head h2{margin:0}.small{font-size:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.book{border:1px solid var(--line);background:var(--panel);border-radius:14px;overflow:hidden}.cover{aspect-ratio:3/3.6;background:linear-gradient(145deg,#292929,#80633a);display:grid;place-items:center;text-align:center;padding:16px;font:700 20px Georgia,serif;overflow-wrap:anywhere}.bookinfo{padding:12px}.bookinfo strong{display:block}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}.hidden{display:none!important}.field{margin:12px 0}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#ddd}.field input,.field textarea,.field select,input,textarea,select{width:100%;background:#151515;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:11px;outline-color:var(--gold)}textarea{min-height:110px;resize:vertical}.editor{min-height:55vh;font:18px/1.85 Georgia,serif;border:0;background:transparent;padding:10px 2px}.reader{white-space:pre-wrap;font:20px/1.9 Georgia,serif;padding:8px 2px}.chapter-list{display:flex;gap:7px;overflow:auto;margin:10px 0}.chapter-list button{white-space:nowrap}.chapter-list button.active{background:var(--gold);color:#111}.sheet-list{display:flex;gap:7px;overflow:auto;margin:12px 0}.sheet-list button{white-space:nowrap}.sheet-list button.active{background:var(--gold);color:#111}.line{height:1px;background:var(--line);margin:14px 0}.book-title{font:700 23px Georgia,serif;margin:0}.foot{font-size:11px;color:var(--muted);text-align:center;margin:30px 0 0}.empty{border:1px dashed #6a604e;border-radius:14px;padding:28px 16px;text-align:center;color:var(--muted)}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--gold);color:#111;padding:10px 16px;border-radius:20px;font-weight:700;z-index:20;display:none}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.wrap{padding-top:24px}.editor{min-height:60vh}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><b>S</b>StoryForge</div><div class="row"><span class="status" id="saveStatus">Saved on this device</span><button id="installBtn" class="ghost hidden">Install</button></div></header>
+<main class="wrap">
+<section id="libraryView">
+<div class="tabs"><button class="tab active" data-kind="standalone">Standalone books</button><button class="tab" data-kind="series">Series</button></div>
+<div class="head"><div><div class="muted small">YOUR LIBRARY</div><h2 id="libraryTitle">Standalone books</h2></div><div class="actions"><button id="importBtn" class="ghost">Import</button><button id="exportBtn" class="ghost">Backup</button><button id="newBookBtn" class="primary">＋ New</button></div></div>
+<div id="bookGrid" class="grid"></div>
+</section>
+<section id="bookView" class="hidden">
+<div class="row"><button id="backBtn" class="ghost">← Library</button><span class="muted small" id="bookKind"></span></div>
+<div class="card"><div class="row"><div class="cover" id="bookCover" style="width:76px;aspect-ratio:3/4;border-radius:8px;font-size:13px"></div><div style="flex:1;min-width:0"><h1 class="book-title" id="bookTitle"></h1><p class="muted small" id="bookSynopsis"></p></div></div><div class="actions" style="margin-top:12px"><button id="bibleBtn">Story Bible</button><button id="editBookBtn" class="ghost">Details</button><button id="deleteBookBtn" class="danger">Delete</button></div></div>
+<div id="workspace">
+<div class="head"><h2>Manuscript</h2><button id="addChapterBtn" class="primary">＋ Chapter</button></div>
+<div class="chapter-list" id="chapterList"></div>
+<div class="card"><div class="row" style="justify-content:space-between"><strong id="chapterTitle">Chapter</strong><span class="muted small" id="wordCount">0 words</span></div><div class="actions" style="margin:10px 0"><button id="writeMode" class="tab active">Writing</button><button id="readMode" class="tab">Reading</button></div><textarea id="chapterEditor" class="editor" placeholder="Begin writing your story..."></textarea><div id="readingPane" class="reader hidden"></div></div>
+</div>
+<div id="bibleView" class="card hidden"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Story Bible</h2><button id="closeBible" class="ghost">Back</button></div><p class="muted small">Story notes are saved locally and remain separate from draft manuscript text.</p><div class="sheet-list" id="sheetTabs"></div><div class="field"><label id="sheetLabel">Identity</label><textarea id="sheetText" style="min-height:240px" placeholder="Record established details, decisions and continuity notes..."></textarea></div><button id="saveSheet" class="primary">Save notes</button></div>
+</section>
+<div class="foot">StoryForge · Your stories stay in this browser. Export backups regularly.</div>
+</main>
+<div id="toast" class="toast"></div>
+<input id="fileInput" type="file" accept=".json,.txt,.html,.htm,application/json,text/plain,text/html" class="hidden">
+<script>
+(()=>{'use strict';
+const KEY='storyforge.library.v1',sheets=['Identity','Characters','World & Lore','Timeline','Relationships','Plot Threads','Locations','Rules & Systems','Voice & Style','Themes','Author Decisions','Open Questions'];
+let data=load(),kind='standalone',bookId=null,chapterId=null,sheet=sheets[0],deferredInstall=null;
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.books))return x}catch(e){}return {books:[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data));$('saveStatus').textContent='Saved · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}catch(e){$('saveStatus').textContent='Storage full — export a backup'}}
+function current(){return data.books.find(b=>b.id===bookId)}
+function activeChapter(){return current()?.chapters.find(c=>c.id===chapterId)}
+function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',1800)}
+function drawLibrary(){ $('libraryTitle').textContent=kind==='series'?'Series':'Standalone books';document.querySelectorAll('[data-kind]').forEach(b=>b.classList.toggle('active',b.dataset.kind===kind));const books=data.books.filter(b=>b.kind===kind);$('bookGrid').innerHTML=books.length?books.map(b=>'<article class="book" data-open="'+b.id+'"><div class="cover">'+esc(b.title)+'</div><div class="bookinfo"><strong>'+esc(b.title)+'</strong><span class="muted small">'+esc(b.author||'')+'</span><div class="muted small">'+b.chapters.length+' chapter(s)</div></div></article>').join(''):'<div class="empty" style="grid-column:1/-1">No '+(kind==='series'?'series':'books')+' yet.<br>Create one to start writing.</div>';document.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>openBook(el.dataset.open))}
+function openBook(id){bookId=id;const b=current();if(!b)return;$('libraryView').classList.add('hidden');$('bookView').classList.remove('hidden');$('bookTitle').textContent=b.title;$('bookSynopsis').textContent=b.synopsis||'No description yet.';$('bookKind').textContent=b.kind==='series'?'SERIES':'STANDALONE';$('bookCover').textContent=b.title; $('workspace').classList.remove('hidden');$('bibleView').classList.add('hidden');if(!b.chapters.length)b.chapters.push({id:uid(),title:'Chapter 1',text:''});chapterId=b.chapters[0].id;drawChapters()}
+function uid(){return 'id_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7)}
+function drawChapters(){const b=current(),c=activeChapter();$('chapterList').innerHTML=b.chapters.map(x=>'<button data-chapter="'+x.id+'" class="'+(x.id===chapterId?'active':'')+'">'+esc(x.title)+'</button>').join('');document.querySelectorAll('[data-chapter]').forEach(el=>el.onclick=()=>{saveChapter();chapterId=el.dataset.chapter;drawChapters()});$('chapterTitle').textContent=c?.title||'Chapter';$('chapterEditor').value=c?.text||'';$('readingPane').textContent=c?.text||'';countWords()}
+function countWords(){const t=$('chapterEditor').value.trim();$('wordCount').textContent=(t?t.split(/\s+/).length:0)+' words'}
+function saveChapter(){const c=activeChapter();if(c){c.text=$('chapterEditor').value;save()}}
+$('chapterEditor').addEventListener('input',()=>{saveChapter();$('readingPane').textContent=$('chapterEditor').value;countWords()});
+$('backBtn').onclick=()=>{saveChapter();$('bookView').classList.add('hidden');$('libraryView').classList.remove('hidden');drawLibrary()};
+document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;drawLibrary()});
+$('newBookBtn').onclick=()=>bookForm();
+function bookForm(b){const title=prompt('Story title:',b?.title||'');if(title===null||!title.trim())return;const synopsis=prompt('Short description (optional):',b?.synopsis||'')??'';const author=prompt('Author name (optional):',b?.author||'')??'';if(b){b.title=title.trim();b.synopsis=synopsis;b.author=author;save();openBook(b.id)}else{const item={id:uid(),title:title.trim(),synopsis,author,kind,chapters:[{id:uid(),title:'Chapter 1',text:''}],bible:Object.fromEntries(sheets.map(s=>[s,'']))};data.books.push(item);save();openBook(item.id)}}
+$('editBookBtn').onclick=()=>bookForm(current());
+$('deleteBookBtn').onclick=()=>{if(confirm('Delete this story and its local notes?')){data.books=data.books.filter(b=>b.id!==bookId);save();$('bookView').classList.add('hidden');$('libraryView').classList.remove('hidden');drawLibrary()}};
+$('addChapterBtn').onclick=()=>{saveChapter();const b=current(),c={id:uid(),title:'Chapter '+(b.chapters.length+1),text:''};b.chapters.push(c);chapterId=c.id;save();drawChapters()};
+$('writeMode').onclick=()=>{$('chapterEditor').classList.remove('hidden');$('readingPane').classList.add('hidden');$('writeMode').classList.add('active');$('readMode').classList.remove('active')};
+$('readMode').onclick=()=>{saveChapter();$('readingPane').textContent=$('chapterEditor').value;$('chapterEditor').classList.add('hidden');$('readingPane').classList.remove('hidden');$('readMode').classList.add('active');$('writeMode').classList.remove('active')};
+$('bibleBtn').onclick=()=>{saveChapter();$('workspace').classList.add('hidden');$('bibleView').classList.remove('hidden');drawSheets()};
+function drawSheets(){const b=current();$('sheetTabs').innerHTML=sheets.map(n=>'<button data-sheet="'+esc(n)+'" class="'+(n===sheet?'active':'')+'">'+esc(n)+'</button>').join('');document.querySelectorAll('[data-sheet]').forEach(el=>el.onclick=()=>{saveSheet();sheet=el.dataset.sheet;drawSheets()});$('sheetLabel').textContent=sheet;$('sheetText').value=b.bible?.[sheet]||''}
+function saveSheet(){const b=current();b.bible=b.bible||{};b.bible[sheet]=$('sheetText').value;save()}
+$('sheetText').addEventListener('input',saveSheet);$('saveSheet').onclick=()=>{saveSheet();toast('Story Bible saved')};
+$('closeBible').onclick=()=>{$('bibleView').classList.add('hidden');$('workspace').classList.remove('hidden')};
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({format:'storyforge-backup',version:1,exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'});download(blob,'storyforge-backup.json')};
+function download(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('importBtn').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;const txt=await f.text();try{if(f.name.toLowerCase().endsWith('.json')){const x=JSON.parse(txt),incoming=x.data?.books||x.books;if(!Array.isArray(incoming))throw Error('Invalid StoryForge backup');if(confirm('Merge '+incoming.length+' stories into this library?')){data.books.push(...incoming);save();drawLibrary();toast('Backup imported')}}else{let content=txt;if(/\.html?$/i.test(f.name)){const doc=new DOMParser().parseFromString(txt,'text/html');content=doc.body?.innerText||doc.body?.textContent||''}const title=f.name.replace(/\.(txt|html?)$/i,'').replace(/[_-]+/g,' ');const item={id:uid(),title,kind:'standalone',synopsis:'Imported locally',chapters:[{id:uid(),title:'Chapter 1',text:content}],bible:Object.fromEntries(sheets.map(s=>[s,'']))};data.books.push(item);save();drawLibrary();openBook(item.id);toast('Story imported')}}catch(err){alert('Could not import file: '+err.message)}e.target.value=''};
+window.addEventListener('beforeunload',save);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden')});
+$('installBtn').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden')};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+drawLibrary();
+})();
+</script>
+</body></html>
