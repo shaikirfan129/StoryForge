@@ -1,4 +1,4 @@
-const CACHE='storyforge-shell-v6';
+const CACHE='storyforge-shell-v7';
 const CORE=['./','./index.html','./manifest.webmanifest','./icons/icon.svg'];
 self.addEventListener('install',event=>{
   self.skipWaiting();
