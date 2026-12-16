@@ -1,1 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#111111"/><rect x="70" y="70" width="372" height="372" rx="84" fill="#2F2F2F" stroke="#FFCB74" stroke-width="12"/><path d="M174 156h164v38H218v58h108v37H218v67h124v38H174z" fill="#FFCB74"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a855f7"/><stop offset=".52" stop-color="#6366f1"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#c4b5fd"/><stop offset="1" stop-color="#64748b"/></linearGradient>
+ <linearGradient id="feather" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d946ef"/><stop offset=".55" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="#080912"/>
+<circle cx="256" cy="230" r="205" fill="none" stroke="url(#ring)" stroke-width="8" opacity=".9"/>
+<path d="M90 260 C55 170 115 78 220 54 C300 35 405 68 430 153" fill="none" stroke="url(#ring)" stroke-width="7" stroke-linecap="round" filter="url(#glow)"/>
+<path d="M83 331 Q256 365 429 331" fill="none" stroke="#7c3aed" stroke-width="3" opacity=".5"/>
+<!-- film ribbon -->
+<path d="M94 218 C130 128 225 110 300 135 C375 160 403 220 365 267" fill="none" stroke="#24233d" stroke-width="30" stroke-linecap="round"/>
+<path d="M94 218 C130 128 225 110 300 135 C375 160 403 220 365 267" fill="none" stroke="url(#ring)" stroke-width="18" stroke-linecap="round"/>
+<g fill="#0a0b16"><rect x="131" y="147" width="13" height="9" rx="2" transform="rotate(-28 131 147)"/><rect x="166" y="127" width="13" height="9" rx="2" transform="rotate(-12 166 127)"/><rect x="207" y="122" width="13" height="9" rx="2"/><rect x="249" y="128" width="13" height="9" rx="2" transform="rotate(12 249 128)"/><rect x="291" y="145" width="13" height="9" rx="2" transform="rotate(25 291 145)"/></g>
+<!-- SF monogram -->
+<path d="M300 171 C275 145 221 143 190 165 C150 193 172 235 218 244 L274 255 C309 263 309 296 279 311 C248 326 207 313 187 292" fill="none" stroke="url(#metal)" stroke-width="28" stroke-linecap="round"/>
+<path d="M279 171 L357 171 L357 194 L309 194 L309 228 L348 228 L348 251 L309 251 L309 299" fill="none" stroke="#b9a4ff" stroke-width="23" stroke-linejoin="round"/>
+<!-- quill -->
+<path d="M229 260 C194 212 212 151 286 105 C280 163 265 211 229 260Z" fill="url(#feather)" filter="url(#glow)"/>
+<path d="M229 260 L283 111 M239 222 L211 194 M251 191 L280 174 M263 159 L241 143" fill="none" stroke="#e9ddff" stroke-width="4" stroke-linecap="round"/>
+<path d="M229 260 L213 291 L239 274Z" fill="#f5d0fe"/>
+<!-- open book -->
+<path d="M72 335 Q158 297 256 354 Q354 297 440 335 L440 399 Q347 365 256 416 Q165 365 72 399Z" fill="#17172a" stroke="url(#ring)" stroke-width="7" stroke-linejoin="round"/>
+<path d="M256 354 L256 415 M91 351 Q169 329 237 371 M421 351 Q343 329 275 371" fill="none" stroke="#d8ccff" stroke-width="5" stroke-linecap="round"/>
+<path d="M114 374 Q176 356 229 389 M398 374 Q336 356 283 389" fill="none" stroke="#8b5cf6" stroke-width="4" opacity=".9"/>
+<path d="M256 54 L264 72 L282 80 L264 88 L256 106 L248 88 L230 80 L248 72Z" fill="#fff" filter="url(#glow)"/>
+</svg>
