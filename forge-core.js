@@ -18,7 +18,8 @@
     draft: { capability: 'writer', temperature: 0.8, instruction: 'Draft new manuscript prose from the author’s instructions. Do not silently introduce permanent canon.' },
     edit: { capability: 'editor', temperature: 0.55, instruction: 'Edit only the requested scope. Preserve author intent and established facts. Return the revised text only unless asked for commentary.' },
     continuity: { capability: 'continuity', temperature: 0.2, instruction: 'Audit the requested passage against the provided canon. Report only evidence-based possible contradictions, with the relevant canon detail and manuscript evidence. Mark uncertainty; do not rewrite canon.' },
-    summarize: { capability: 'archivist', temperature: 0.2, instruction: 'Summarize the supplied material faithfully. Distinguish explicit facts, implications, and unresolved questions.' },\n    bible: { capability: 'archivist', temperature: 0.2, instruction: 'Extract a factual Story Bible using only manuscript evidence. Return valid JSON with exactly the requested section names as keys and plain-text strings as values. Do not invent missing facts; identify conflicts and uncertainty.' }
+    summarize: { capability: 'archivist', temperature: 0.2, instruction: 'Summarize the supplied material faithfully. Distinguish explicit facts, implications, and unresolved questions.' },
+    bible: { capability: 'archivist', temperature: 0.2, instruction: 'Extract a factual Story Bible using only manuscript evidence. Return valid JSON with exactly the requested section names as keys and plain-text strings as values. Do not invent missing facts; identify conflicts and uncertainty.' }
   });
 
   const ROLE_PROMPTS = {
