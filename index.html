@@ -117,7 +117,7 @@ function setSection(name){
  if(name==='library')drawLibrary();
 }
 function drawHome(){
- const books=[...data.books].sort((a,b)=>(b.updatedAt||b.createdAt||'').localeCompare(a.updatedAt||a.createdAt||''));
+ const books=[...data.books].reverse();
  const chapters=books.reduce((n,b)=>n+(b.chapters?.length||0),0);
  const words=books.reduce((n,b)=>n+(b.chapters||[]).reduce((m,c)=>m+((String(c.text||'').replace(/<[^>]*>/g,' ').trim().match(/\S+/g)||[]).length),0),0);
  $('homeBookCount').textContent=books.length;$('homeChapterCount').textContent=chapters;$('homeWordCount').textContent=words.toLocaleString();
@@ -131,7 +131,7 @@ $('homeAiBtn').onclick=()=>setSection('ai');
 $('aiKeyBtn').onclick=()=>$('apiKeyBtn').click();
 $('accountKeyBtn').onclick=()=>$('apiKeyBtn').click();
 $('accountBackupBtn').onclick=()=>$('exportBtn').click();
-$('accountImportBtn').onclick=()=>$('importBtn').click();
+$('accountImportBtn').onclick=()=>{setSection('library');$('importBtn').click()};
 
 function drawLibrary(){ $('libraryTitle').textContent=kind==='series'?'Series':'Standalone books';document.querySelectorAll('[data-kind]').forEach(b=>b.classList.toggle('active',b.dataset.kind===kind));const books=data.books.filter(b=>b.kind===kind);$('bookGrid').innerHTML=books.length?books.map(b=>'<article class="book" data-open="'+b.id+'"><div class="cover">'+(b.cover?'<img class="cover-image" src="'+b.cover+'" alt="">':esc(b.title))+'</div><div class="bookinfo"><strong>'+esc(b.title)+'</strong><span class="muted small">'+esc(b.author||'')+'</span><div class="muted small">'+b.chapters.length+' chapter(s)</div></div></article>').join(''):'<div class="empty" style="grid-column:1/-1">No '+(kind==='series'?'series':'books')+' yet.<br>Create one to start writing.</div>';document.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>openBook(el.dataset.open))}
 function openBook(id){bookId=id;const b=current();if(!b)return;$('libraryView').classList.add('hidden');$('bookView').classList.remove('hidden');$('bookTitle').textContent=b.title;$('bookSynopsis').textContent=b.synopsis||'No description yet.';$('bookKind').textContent=b.kind==='series'?'SERIES':'STANDALONE';$('bookCover').innerHTML=b.cover?'<img class="cover-image" src="'+b.cover+'" alt="">':esc(b.title); $('workspace').classList.remove('hidden');$('bibleView').classList.add('hidden');if(!b.chapters.length)b.chapters.push({id:uid(),title:'Chapter 1',text:''});chapterId=b.chapters[0].id;drawChapters()}
