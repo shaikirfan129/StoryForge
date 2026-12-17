@@ -14,15 +14,51 @@
 :root{color-scheme:dark;--bg:#111;--panel:#2f2f2f;--ink:#f6f6f6;--muted:#aaa;--line:#ffffff20;--gold:#ffcb74;--goldsoft:#403727;--danger:#592d32}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}button,input,textarea,select{font:inherit}button{border:0;border-radius:10px;padding:10px 13px;font-weight:650;cursor:pointer;background:#414141;color:var(--ink)}button.primary{background:var(--gold);color:#111}button.ghost{background:transparent;border:1px solid var(--line)}button.danger{background:var(--danger)}button:disabled{opacity:.5}.top{position:sticky;top:0;z-index:5;background:#111;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:850;font-size:18px;letter-spacing:-.4px}.brand b{display:inline-grid;place-items:center;background:var(--gold);color:#111;border-radius:9px;width:30px;height:30px;margin-right:8px}.status,.muted{color:var(--muted)}.status{font-size:11px}.wrap{max-width:960px;margin:auto;padding:16px 14px 80px}.tabs,.actions,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tabs{margin-bottom:18px}.tab.active{background:var(--gold);color:#111}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 16px}.head h1,.head h2{margin:0}.small{font-size:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.book{border:1px solid var(--line);background:var(--panel);border-radius:14px;overflow:hidden}.cover{aspect-ratio:3/3.6;background:linear-gradient(145deg,#292929,#80633a);display:grid;place-items:center;text-align:center;padding:16px;font:700 20px Georgia,serif;overflow-wrap:anywhere}.bookinfo{padding:12px}.bookinfo strong{display:block}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}.hidden{display:none!important}.field{margin:12px 0}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#ddd}.field input,.field textarea,.field select,input,textarea,select{width:100%;background:#151515;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:11px;outline-color:var(--gold)}textarea{min-height:110px;resize:vertical}.editor{min-height:55vh;font:18px/1.85 Georgia,serif;border:0;background:transparent;padding:10px 2px;outline:none;white-space:normal}.editor:empty:before{content:attr(data-placeholder);color:#888}.reader{white-space:normal;font:20px/1.9 Georgia,serif;padding:8px 2px}.reader p,.editor p{margin:0 0 1em}.toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.toolbar button{min-width:38px;padding:8px 10px}.cover-image{width:100%;height:100%;object-fit:cover}.chapter-list{display:flex;gap:7px;overflow:auto;margin:10px 0}.chapter-list button{white-space:nowrap}.chapter-list button.active{background:var(--gold);color:#111}.sheet-list{display:flex;gap:7px;overflow:auto;margin:12px 0}.sheet-list button{white-space:nowrap}.sheet-list button.active{background:var(--gold);color:#111}.line{height:1px;background:var(--line);margin:14px 0}.book-title{font:700 23px Georgia,serif;margin:0}.foot{font-size:11px;color:var(--muted);text-align:center;margin:30px 0 0}.empty{border:1px dashed #6a604e;border-radius:14px;padding:28px 16px;text-align:center;color:var(--muted)}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--gold);color:#111;padding:10px 16px;border-radius:20px;font-weight:700;z-index:20;display:none}
 @media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.wrap{padding-top:24px}.editor{min-height:60vh}}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(20,20,20,.97);border-top:1px solid var(--line);backdrop-filter:blur(16px)}
+.nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:5px 2px;background:transparent;color:#999;border-radius:12px;font-size:11px;font-weight:650}
+.nav-item svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-item.active{color:var(--gold);background:#ffcb7412}
+.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.home-hero{padding:22px 18px;border-radius:18px;background:linear-gradient(135deg,#493a27,#24211d);border:1px solid #ffcb7430;margin:8px 0 18px}
+.home-hero h1{font:700 28px/1.15 Georgia,serif;margin:8px 0}
+.home-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.home-stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px 10px}
+.home-stat strong{display:block;font-size:22px;color:var(--gold)}
+.home-stat span{font-size:11px;color:var(--muted)}
+.home-book{display:flex;align-items:center;gap:12px;padding:11px;background:var(--panel);border:1px solid var(--line);border-radius:13px;margin:9px 0;cursor:pointer}
+.home-book-cover{width:48px;height:62px;flex:0 0 48px;border-radius:7px;background:linear-gradient(145deg,#292929,#80633a);display:grid;place-items:center;overflow:hidden;font:700 10px Georgia,serif;text-align:center;padding:4px}
+.home-book-cover img{width:100%;height:100%;object-fit:cover}
+.feature-panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+.feature-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--goldsoft);color:var(--gold);font-size:21px;margin-bottom:12px}
+@media(min-width:650px){.bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(520px,100%);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0}.wrap{padding-bottom:110px}}
+
 </style>
 </head>
 <body>
 <header class="top"><div class="brand"><img src="./icons/icon.svg" alt="" style="width:34px;height:34px;object-fit:cover;border-radius:10px;vertical-align:middle;margin-right:8px">StoryForge</div><div class="row"><span class="status" id="saveStatus">Saved on this device</span><button id="apiKeyBtn" class="ghost">AI key</button><button id="installBtn" class="ghost hidden">Install</button></div></header>
 <main class="wrap">
+<section id="homeView">
+<div class="home-hero"><div class="muted small">YOUR WRITING SPACE</div><h1>Every story starts somewhere.</h1><p class="muted">Your ideas, worlds, and chapters — all in one place.</p><button id="homeNewBtn" class="primary">＋ Create a story</button></div>
+<div class="home-stats"><div class="home-stat"><strong id="homeBookCount">0</strong><span>Stories</span></div><div class="home-stat"><strong id="homeChapterCount">0</strong><span>Chapters</span></div><div class="home-stat"><strong id="homeWordCount">0</strong><span>Words</span></div></div>
+<div class="head"><h2>Pick up where you left off</h2><button id="homeLibraryBtn" class="ghost">All stories</button></div>
+<div id="homeRecent"></div>
+<div class="feature-panel"><div class="feature-icon">✦</div><h2 style="margin:0 0 6px">Forge AI</h2><p class="muted small">AI writing tools are planned. Connect your OpenRouter key in Account; generation will become available when the Forge AI engine is integrated.</p><button id="homeAiBtn" class="ghost">Explore AI</button></div>
+</section>
 <section id="libraryView">
 <div class="tabs"><button class="tab active" data-kind="standalone">Standalone books</button><button class="tab" data-kind="series">Series</button></div>
 <div class="head"><div><div class="muted small">YOUR LIBRARY</div><h2 id="libraryTitle">Standalone books</h2></div><div class="actions"><button id="importBtn" class="ghost">Import</button><button id="exportBtn" class="ghost">Backup</button><button id="newBookBtn" class="primary">＋ New</button></div></div>
 <div id="bookGrid" class="grid"></div>
+</section>
+<section id="aiView" class="hidden">
+<div class="head"><div><div class="muted small">STORYFORGE STUDIO</div><h1>Forge AI</h1></div></div>
+<div class="feature-panel"><div class="feature-icon">✦</div><h2>AI writing workspace</h2><p class="muted">Your AI co-writer will live here. The OpenRouter request engine has not been connected yet, so generation, rewriting, and chat are not available in this build.</p><div class="line"></div><p class="small muted">You can prepare your API key now. It will be used when the engine is implemented.</p><button id="aiKeyBtn" class="primary">Set up OpenRouter key</button></div>
+<div class="card"><strong>Planned tools</strong><p class="muted small">Brainstorm ideas · Develop characters · Build worlds · Draft and revise chapters · Check continuity</p></div>
+</section>
+<section id="accountView" class="hidden">
+<div class="head"><div><div class="muted small">PREFERENCES</div><h1>Account</h1></div></div>
+<div class="card"><h2 style="margin-top:0">AI connection</h2><p class="muted small">Manage the OpenRouter key stored on this device.</p><button id="accountKeyBtn" class="primary">Manage API key</button><p class="muted small" id="accountKeyStatus">Key status is checked when settings open.</p></div>
+<div class="card"><h2 style="margin-top:0">Your library data</h2><p class="muted small">Stories are currently saved locally in this browser. Export backups regularly.</p><div class="actions"><button id="accountBackupBtn" class="ghost">Export backup</button><button id="accountImportBtn" class="ghost">Import backup</button></div></div>
+<div class="card"><h2 style="margin-top:0">About StoryForge</h2><p class="muted small">A personal story library and writing studio.</p><p class="muted small">Your stories stay on this device unless you export and move a backup.</p></div>
 </section>
 <section id="bookView" class="hidden">
 <div class="row"><button id="backBtn" class="ghost">← Library</button><span class="muted small" id="bookKind"></span></div>
@@ -36,6 +72,12 @@
 </section>
 <div class="foot">StoryForge · Your stories stay in this browser. Export backups regularly.</div>
 </main>
+<nav class="bottom-nav" aria-label="Main navigation">
+<button class="nav-item active" data-nav="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg><span>Home</span></button>
+<button class="nav-item" data-nav="library"><svg viewBox="0 0 24 24"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 6h8M8 10h8"/></svg><span>Library</span></button>
+<button class="nav-item" data-nav="ai"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg><span>AI</span></button>
+<button class="nav-item" data-nav="account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Account</span></button>
+</nav>
 <div id="toast" class="toast"></div>
 <dialog id="apiKeyDialog" style="background:#222;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(92vw,440px)">
   <form id="apiKeyForm">
@@ -63,6 +105,34 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(data));$('saveStatus
 function current(){return data.books.find(b=>b.id===bookId)}
 function activeChapter(){return current()?.chapters.find(c=>c.id===chapterId)}
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',1800)}
+let activeSection='home';
+function setSection(name){
+ if(name==='library'&&$('bookView').classList.contains('hidden')===false){saveChapter();$('bookView').classList.add('hidden');}
+ if(name!=='library'&&!$('bookView').classList.contains('hidden')){saveChapter();$('bookView').classList.add('hidden');}
+ if(name!=='library'&&$('bibleView').classList.contains('hidden')===false){saveSheet();$('bibleView').classList.add('hidden');$('workspace').classList.remove('hidden');}
+ activeSection=name;
+ ['home','library','ai','account'].forEach(key=>$(key+'View').classList.toggle('hidden',key!==name));
+ document.querySelectorAll('[data-nav]').forEach(btn=>{const on=btn.dataset.nav===name;btn.classList.toggle('active',on);if(on)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current')});
+ if(name==='home')drawHome();
+ if(name==='library')drawLibrary();
+}
+function drawHome(){
+ const books=[...data.books].sort((a,b)=>(b.updatedAt||b.createdAt||'').localeCompare(a.updatedAt||a.createdAt||''));
+ const chapters=books.reduce((n,b)=>n+(b.chapters?.length||0),0);
+ const words=books.reduce((n,b)=>n+(b.chapters||[]).reduce((m,c)=>m+((String(c.text||'').replace(/<[^>]*>/g,' ').trim().match(/\S+/g)||[]).length),0),0);
+ $('homeBookCount').textContent=books.length;$('homeChapterCount').textContent=chapters;$('homeWordCount').textContent=words.toLocaleString();
+ $('homeRecent').innerHTML=books.length?books.slice(0,4).map(b=>'<div class="home-book" data-home-open="'+esc(b.id)+'"><div class="home-book-cover">'+(b.cover?'<img src="'+b.cover+'" alt="">':esc(b.title))+'</div><div style="min-width:0;flex:1"><strong>'+esc(b.title)+'</strong><div class="muted small">'+(b.chapters?.length||0)+' chapter(s) · '+esc(b.author||'')+'</div></div><span class="muted">›</span></div>').join(''):'<div class="empty">Your stories will appear here. Create your first story to get started.</div>';
+ document.querySelectorAll('[data-home-open]').forEach(el=>el.onclick=()=>{setSection('library');openBook(el.dataset.homeOpen)});
+}
+document.querySelectorAll('[data-nav]').forEach(btn=>btn.addEventListener('click',()=>setSection(btn.dataset.nav)));
+$('homeNewBtn').onclick=()=>{kind='standalone';setSection('library');bookForm()};
+$('homeLibraryBtn').onclick=()=>setSection('library');
+$('homeAiBtn').onclick=()=>setSection('ai');
+$('aiKeyBtn').onclick=()=>$('apiKeyBtn').click();
+$('accountKeyBtn').onclick=()=>$('apiKeyBtn').click();
+$('accountBackupBtn').onclick=()=>$('exportBtn').click();
+$('accountImportBtn').onclick=()=>$('importBtn').click();
+
 function drawLibrary(){ $('libraryTitle').textContent=kind==='series'?'Series':'Standalone books';document.querySelectorAll('[data-kind]').forEach(b=>b.classList.toggle('active',b.dataset.kind===kind));const books=data.books.filter(b=>b.kind===kind);$('bookGrid').innerHTML=books.length?books.map(b=>'<article class="book" data-open="'+b.id+'"><div class="cover">'+(b.cover?'<img class="cover-image" src="'+b.cover+'" alt="">':esc(b.title))+'</div><div class="bookinfo"><strong>'+esc(b.title)+'</strong><span class="muted small">'+esc(b.author||'')+'</span><div class="muted small">'+b.chapters.length+' chapter(s)</div></div></article>').join(''):'<div class="empty" style="grid-column:1/-1">No '+(kind==='series'?'series':'books')+' yet.<br>Create one to start writing.</div>';document.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>openBook(el.dataset.open))}
 function openBook(id){bookId=id;const b=current();if(!b)return;$('libraryView').classList.add('hidden');$('bookView').classList.remove('hidden');$('bookTitle').textContent=b.title;$('bookSynopsis').textContent=b.synopsis||'No description yet.';$('bookKind').textContent=b.kind==='series'?'SERIES':'STANDALONE';$('bookCover').innerHTML=b.cover?'<img class="cover-image" src="'+b.cover+'" alt="">':esc(b.title); $('workspace').classList.remove('hidden');$('bibleView').classList.add('hidden');if(!b.chapters.length)b.chapters.push({id:uid(),title:'Chapter 1',text:''});chapterId=b.chapters[0].id;drawChapters()}
 function uid(){return 'id_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7)}
@@ -107,10 +177,12 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredIns
 $('installBtn').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden')};
 if('serviceWorker'in navigator)window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'});await reg.update()}catch(err){console.warn('StoryForge update check failed',err)}});
 $('apiKeyBtn').onclick=async()=>{const dialog=$('apiKeyDialog'),status=$('apiKeyStatus');$('apiKeyInput').value='';status.textContent='Checking storage…';dialog.showModal();try{const saved=await StoryForgeApiKeyStorage.get();status.textContent=saved?'An API key is saved on this device.':'No API key saved yet.'}catch(err){status.textContent=err.message}};
+$('apiKeyDialog').addEventListener('close',async()=>{try{$('accountKeyStatus').textContent=(await StoryForgeApiKeyStorage.get())?'An API key is saved on this device.':'No API key saved on this device.'}catch(err){$('accountKeyStatus').textContent=err.message}});
 $('apiKeyForm').onsubmit=async e=>{e.preventDefault();const value=$('apiKeyInput').value.trim();try{await StoryForgeApiKeyStorage.set(value);$('apiKeyInput').value='';$('apiKeyStatus').textContent='API key saved on this device.';toast('API key saved')}catch(err){$('apiKeyStatus').textContent=err.message}};
 $('removeApiKeyBtn').onclick=async()=>{if(!confirm('Remove the saved OpenRouter API key from this device?'))return;try{await StoryForgeApiKeyStorage.remove();$('apiKeyInput').value='';$('apiKeyStatus').textContent='No API key saved.';toast('API key removed')}catch(err){$('apiKeyStatus').textContent=err.message}};
 $('closeApiKeyBtn').onclick=()=>$('apiKeyDialog').close();
 drawLibrary();
+setSection('home');
 })();
 </script>
 </body></html>
