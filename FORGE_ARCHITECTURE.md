@@ -12,8 +12,8 @@
 - User API key: stored locally through `api-key-storage.js`; read only at request time.
 - No Cloudflare, custom server, Worker, D1, Pages Function or server-side secret in this architecture.
 
-## Current Forge core
-`forge-core.js` exposes `window.StoryForge.Forge`:
+## Module boundaries\n\n### Vihaan — `vihaan.js`\n- Owns the Vihaan assistant identity and behavior contract.\n- Interprets author-facing actions: ask, suggest, continue and improve.\n- Coordinates book-aware writing requests and Story Bible extraction.\n- Receives book/chapter/key/model access through injected dependencies; it does not own storage or provider credentials.\n- Returns proposed text and structured Story Bible drafts; the UI controls preview, insertion and author approval.\n\n### Forge / SFIE — `forge-core.js`\n- Reusable intelligence engine, task router, context builder and OpenRouter transport.\n- Knows capability/task types, not the StoryForge UI or Vihaan-specific state.\n\n## Current Forge core
+`forge-core.js` exposes `window.StoryForge.Forge`. `vihaan.js` exposes `window.StoryForge.Vihaan.create(dependencies)`, returning `run()` and `buildStoryBible()` workflows.
 - `route(task, instruction)`: selects a task/capability prompt.
 - `buildContext(book, chapter)`: builds bounded context from metadata, Story Bible and manuscript chapters.
 - `request(options)`: sends a model-neutral chat-completions request through OpenRouter with timeout, size limits, structured errors and empty-response validation.
