@@ -1,6 +1,6 @@
 # StoryForge
 
-A mobile-first, installable story-writing PWA. This first GitHub-hosted edition runs entirely in the browser and does not require Expo, a server, Cloudflare, or an AI API key.
+A mobile-first, installable story-writing PWA with a browser-side Forge / SFIE AI engine. GitHub Pages hosts the static app; OpenRouter supplies model inference. No Cloudflare service or custom backend server is used.
 
 ## Features in this edition
 
@@ -11,7 +11,7 @@ A mobile-first, installable story-writing PWA. This first GitHub-hosted edition 
 - Local autosave in browser storage
 - Import TXT and HTML stories
 - Import and export JSON library backups
-- PWA manifest and offline service-worker shell
+- PWA manifest and offline service-worker shell\n- Vihaan assistant routed through modular Forge / SFIE core\n- Task routing for ask, suggest, continue, draft, edit, improve, continuity review and archival summary\n- Bounded Story Bible + manuscript context builder\n- Shared OpenRouter provider adapter with timeout, request-size checks and readable error handling\n- Story Bible extraction through the Archivist task
 - Responsive mobile-first interface using the StoryForge monochrome and warm-gold palette
 
 ## Deploy with GitHub Pages
