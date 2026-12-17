@@ -32,6 +32,13 @@ GitHub Pages is available for public repositories on GitHub Free. Private-reposi
 
 Stories are stored in this browser on this device. They are not automatically synchronized between browsers or devices. Export a JSON backup regularly, especially before clearing browser data or switching phones.
 
-## AI status
+## AI architecture
 
-The AI writing engine is not connected in this version. No OpenRouter key, API endpoint, or backend secret is included in this repository.
+- Vihaan is the user-facing assistant identity. Forge / SFIE is the browser-side intelligence engine.
+- `forge-core.js` contains task routing, bounded story-context construction, capability prompts and the OpenRouter provider adapter.
+- The PWA reads the user-supplied key from `api-key-storage.js` only when an AI request is made. The key is not included in source code or backups.
+- Requests go directly from the browser to OpenRouter over HTTPS. GitHub Pages serves static files only. There is no Cloudflare Worker, D1 database, Pages Function or custom backend.
+- AI responses are previewed before the author inserts them into a chapter. Story Bible extraction fills only empty sections after author approval.
+- IndexedDB is persistence, not strong protection against same-origin script injection or device compromise.
+
+The current Forge core is the first modular foundation, not the finished multi-agent roadmap. Dedicated revision history/diffs, evidence-linked continuity reports, author-approved canon proposals, persistent memory, character/CRF retrieval and the Android Keystore bridge remain follow-up work. See `FORGE_ARCHITECTURE.md`.
