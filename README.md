@@ -12,7 +12,7 @@ A mobile-first, installable story-writing PWA with a browser-side Forge / SFIE A
 - Import TXT and HTML stories
 - Import and export JSON library backups
 - PWA manifest and offline service-worker shell
-- Vihaan assistant routed through modular Forge / SFIE core
+- Dedicated `vihaan.js` assistant module for identity, author intent and book-aware workflows\n- `forge-core.js` engine for provider transport, task routing and bounded context
 - Task routing for ask, suggest, continue, draft, edit, improve, continuity review and archival summary
 - Bounded Story Bible + manuscript context builder
 - Shared OpenRouter provider adapter with timeout, request-size checks and readable error handling
@@ -41,4 +41,4 @@ Stories are stored in this browser on this device. They are not automatically sy
 - AI responses are previewed before the author inserts them into a chapter. Story Bible extraction fills only empty sections after author approval.
 - IndexedDB is persistence, not strong protection against same-origin script injection or device compromise.
 
-The current Forge core is the first modular foundation, not the finished multi-agent roadmap. Dedicated revision history/diffs, evidence-linked continuity reports, author-approved canon proposals, persistent memory, character/CRF retrieval and the Android Keystore bridge remain follow-up work. See `FORGE_ARCHITECTURE.md`.
+Vihaan and Forge are separate modules: `vihaan.js` owns Vihaan’s identity, author-facing workflows and Story Bible orchestration; `forge-core.js` is the reusable intelligence engine and OpenRouter adapter. The first modular foundation is not the finished multi-agent roadmap. Dedicated revision history/diffs, evidence-linked continuity reports, author-approved canon proposals, persistent memory, character/CRF retrieval and the Android Keystore bridge remain follow-up work. See `FORGE_ARCHITECTURE.md`.
