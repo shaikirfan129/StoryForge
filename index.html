@@ -17,7 +17,7 @@
 </style>
 </head>
 <body>
-<header class="top"><div class="brand"><img src="./icons/icon.svg" alt="" style="width:34px;height:34px;object-fit:cover;border-radius:10px;vertical-align:middle;margin-right:8px">StoryForge</div><div class="row"><span class="status" id="saveStatus">Saved on this device</span><button id="installBtn" class="ghost hidden">Install</button></div></header>
+<header class="top"><div class="brand"><img src="./icons/icon.svg" alt="" style="width:34px;height:34px;object-fit:cover;border-radius:10px;vertical-align:middle;margin-right:8px">StoryForge</div><div class="row"><span class="status" id="saveStatus">Saved on this device</span><button id="apiKeyBtn" class="ghost">AI key</button><button id="installBtn" class="ghost hidden">Install</button></div></header>
 <main class="wrap">
 <section id="libraryView">
 <div class="tabs"><button class="tab active" data-kind="standalone">Standalone books</button><button class="tab" data-kind="series">Series</button></div>
@@ -37,6 +37,21 @@
 <div class="foot">StoryForge · Your stories stay in this browser. Export backups regularly.</div>
 </main>
 <div id="toast" class="toast"></div>
+<dialog id="apiKeyDialog" style="background:#222;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(92vw,440px)">
+  <form id="apiKeyForm">
+    <h2 style="margin-top:0">OpenRouter API key</h2>
+    <p class="muted small">Saved on this device. The key is never shown again after saving.</p>
+    <label class="small" for="apiKeyInput">API key</label>
+    <input id="apiKeyInput" type="password" autocomplete="new-password" placeholder="sk-or-v1-…" style="margin:8px 0 14px">
+    <p id="apiKeyStatus" class="muted small" aria-live="polite">Checking storage…</p>
+    <div class="actions">
+      <button type="submit" class="primary">Save key</button>
+      <button type="button" id="removeApiKeyBtn" class="danger">Remove key</button>
+      <button type="button" id="closeApiKeyBtn" class="ghost">Close</button>
+    </div>
+  </form>
+</dialog>
+<script src="./api-key-storage.js"></script>
 <input id="fileInput" type="file" accept=".json,.txt,.html,.htm,.docx,.pdf,.epub,.odt,.rtf,application/json,text/plain,text/html,application/pdf,application/vnd.oasis.opendocument.text" class="hidden">
 <script>
 (()=>{'use strict';
@@ -90,6 +105,10 @@ window.addEventListener('beforeunload',save);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden')});
 $('installBtn').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden')};
 if('serviceWorker'in navigator)window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'});await reg.update()}catch(err){console.warn('StoryForge update check failed',err)}});
+$('apiKeyBtn').onclick=async()=>{const dialog=$('apiKeyDialog'),status=$('apiKeyStatus');$('apiKeyInput').value='';status.textContent='Checking storage…';dialog.showModal();try{const saved=await StoryForgeApiKeyStorage.get();status.textContent=saved?'An API key is saved on this device.':'No API key saved yet.'}catch(err){status.textContent=err.message}};
+$('apiKeyForm').onsubmit=async e=>{e.preventDefault();const value=$('apiKeyInput').value.trim();try{await StoryForgeApiKeyStorage.set(value);$('apiKeyInput').value='';$('apiKeyStatus').textContent='API key saved on this device.';toast('API key saved')}catch(err){$('apiKeyStatus').textContent=err.message}};
+$('removeApiKeyBtn').onclick=async()=>{if(!confirm('Remove the saved OpenRouter API key from this device?'))return;try{await StoryForgeApiKeyStorage.remove();$('apiKeyInput').value='';$('apiKeyStatus').textContent='No API key saved.';toast('API key removed')}catch(err){$('apiKeyStatus').textContent=err.message}};
+$('closeApiKeyBtn').onclick=()=>$('apiKeyDialog').close();
 drawLibrary();
 })();
 </script>
