@@ -127,6 +127,7 @@
 </dialog>
 <script src="./api-key-storage.js"></script>
 <script src="./forge-core.js"></script>
+<script src="./vihaan.js"></script>
 <input id="fileInput" type="file" accept=".json,.txt,.html,.htm,.docx,.pdf,.epub,.odt,.rtf,application/json,text/plain,text/html,application/pdf,application/vnd.oasis.opendocument.text" class="hidden">
 <script>
 (()=>{'use strict';
@@ -193,35 +194,24 @@ function saveSheet(){const b=current();b.bible=b.bible||{};b.bible[sheet]=$('she
 let vihaanResult='',vihaanRange=null,vihaanSelection='';
 
 let vihaanBibleDraft=null;
+const vihaanAgent=StoryForge.Vihaan.create({getBook:()=>current(),getChapter:()=>activeChapter(),getApiKey:()=>StoryForgeApiKeyStorage.get(),getModel:()=>$('vihaanModel').value,getSheets:()=>sheets,toPlainText:plainText});
 function emptyBibleSections(){
  const b=current(),bible=b?.bible||{};
  return sheets.filter(name=>!String(bible[name]||'').trim());
 }
 async function buildVihaanBible(){
  const b=current();if(!b)return;
- const chapters=(b.chapters||[]).filter(c=>plainText(c.text).trim());
- if(!chapters.length){$('vihaanStatus').textContent='This book has no chapter text to analyze yet. Add or import chapters first.';return}
- let key;try{key=await StoryForgeApiKeyStorage.get()}catch(err){$('vihaanStatus').textContent=err.message;return}
- if(!key){$('vihaanStatus').textContent='Save your OpenRouter API key first.';return}
  saveChapter();refreshVihaanContext();
- const model=$('vihaanModel').value.trim()||'openai/gpt-4o-mini';
- const chapterSource=chapters.map((c,i)=>'CHAPTER '+(i+1)+': '+c.title+'\n'+plainText(c.text)).join('\n\n');
- const bibleKeys=sheets.map(name=>JSON.stringify(name)).join(',');
- const context='BOOK: '+b.title+'\nSYNOPSIS: '+(b.synopsis||'Not supplied')+'\n\nEXISTING STORY BIBLE (reference only):\n'+sheets.map(name=>'## '+name+'\n'+String((b.bible||{})[name]||'')).join('\n\n')+'\n\nMANUSCRIPT CHAPTERS:\n'+chapterSource;
- const instruction='Create a factual Story Bible using ONLY evidence in the supplied manuscript and metadata. Return valid JSON only, with exactly these keys: '+bibleKeys+'. Each value must be a plain-text string. If no evidence exists for a section, return an empty string. Preserve exact names, spellings, ages, relationships, chronology, locations, powers, rules, and details. When chapters conflict, record the conflict and identify chapters; do not silently choose. Distinguish confirmed facts from inferences and unresolved questions. Cite chapter numbers when useful.';
  const buttons=['vihaanBuildBible','vihaanApplyBible','vihaanSuggest','vihaanContinue','vihaanImprove','vihaanAsk'];buttons.forEach(id=>$(id).disabled=true);
- $('vihaanStatus').textContent='Forge Archivist is analyzing '+chapters.length+' chapter(s). Existing notes will be preserved.';
+ $('vihaanStatus').textContent='Vihaan is reading the manuscript and preparing a Story Bible draft…';
  $('vihaanBiblePreview').style.display='none';vihaanBibleDraft=null;
  try{
-  const result=await StoryForge.Forge.request({apiKey:key,model,task:'bible',context,instruction,json:true});
-  const parsed=JSON.parse(result.content.replace(/^\s*```(?:json)?\s*/i,'').replace(/\s*```\s*$/,''));
-  vihaanBibleDraft={};sheets.forEach(name=>{const value=parsed[name];vihaanBibleDraft[name]=typeof value==='string'?value.trim():''});
-  const existing=current().bible||{},filled=sheets.filter(name=>vihaanBibleDraft[name]).length,protectedCount=sheets.filter(name=>String(existing[name]||'').trim()).length;
-  if(!filled)throw new Error('The model returned an empty Story Bible. Try another model or add more chapter text.');
+  const result=await vihaanAgent.buildStoryBible();
+  vihaanBibleDraft=result.draft;
   $('vihaanBiblePreview').textContent=sheets.map(name=>'## '+name+'\n'+(vihaanBibleDraft[name]||'(No evidence found in the available chapters.)')).join('\n\n');
   $('vihaanBiblePreview').style.display='block';$('vihaanApplyBible').disabled=false;
-  $('vihaanStatus').textContent='Draft Story Bible ready: '+filled+' section(s) contain extracted information. '+protectedCount+' existing section(s) will be protected; only empty sections will be filled when you save.';
- }catch(err){$('vihaanStatus').textContent='Could not build the Story Bible: '+(err?.message||String(err))}
+  $('vihaanStatus').textContent='Vihaan prepared a draft: '+result.filled+' section(s) contain information from '+result.chapters+' chapter(s). '+result.protectedCount+' existing section(s) will be protected.';
+ }catch(err){$('vihaanStatus').textContent='Vihaan could not build the Story Bible: '+(err?.message||String(err))}
  finally{buttons.forEach(id=>$(id).disabled=false);if(!vihaanBibleDraft)$('vihaanApplyBible').disabled=true}
 }
 $('vihaanBuildBible').onclick=buildVihaanBible;
@@ -253,23 +243,13 @@ function vihaanStoryContext(){
  return 'BOOK: '+b.title+'\nSYNOPSIS: '+(b.synopsis||'Not provided')+'\n\nSTORY BIBLE\n'+(bibleText||'No Story Bible notes have been written yet.')+'\n\nMANUSCRIPT CHAPTERS\n'+(chapters||'No chapters yet.')+'\n\nCURRENT CHAPTER: '+(current?.title||'Unknown')+'\nCURRENT CHAPTER DRAFT:\n'+plainText(current?.text||'');
 }
 async function runVihaan(mode){
- const b=current();if(!b||!activeChapter()){$('vihaanStatus').textContent='Open a book and a chapter first.';return}
- let key;try{key=await StoryForgeApiKeyStorage.get()}catch(err){$('vihaanStatus').textContent=err.message;return}
- if(!key){$('vihaanStatus').textContent='No OpenRouter key is saved. Use the AI key button in the header to add one.';return}
  saveChapter();refreshVihaanContext();
- const prompt=$('vihaanPrompt').value.trim(),selected=window.getSelection()?.toString().trim()||vihaanSelection;
- let instruction=prompt,task=mode;
- if(mode==='suggest')instruction=prompt||'Suggest three distinct next-scene directions that respect canon. Explain consequences and recommend the strongest. Do not draft yet.';
- if(mode==='continue')instruction=prompt||'Continue naturally from the exact ending of this chapter. Preserve voice, point of view, tense, character behavior, timeline and canon. Write polished prose, not an outline. Do not repeat paragraphs.';
- if(mode==='improve'){task='improve';instruction='Improve only this selected passage while preserving meaning, events, point of view, and canon. Return only revised prose.\n\nSELECTED PASSAGE:\n'+(selected||'No passage selected.')}
- if(!instruction){$('vihaanStatus').textContent='Enter an instruction or choose a writing action.';return}
  const ids=['vihaanSuggest','vihaanContinue','vihaanImprove','vihaanAsk'];ids.forEach(id=>$(id).disabled=true);
- $('vihaanStatus').textContent='Vihaan is routing this request through Forge / SFIE…';
+ $('vihaanStatus').textContent='Vihaan is thinking…';
  $('vihaanOutput').style.display='none';$('vihaanInsert').disabled=true;$('vihaanCopy').disabled=true;vihaanResult='';
  try{
-  const model=$('vihaanModel').value.trim()||'openai/gpt-4o-mini';
-  const context=StoryForge.Forge.buildContext(b,activeChapter()).text;
-  const result=await StoryForge.Forge.request({apiKey:key,model,task,context,instruction});
+  const selected=window.getSelection()?.toString().trim()||vihaanSelection;
+  const result=await vihaanAgent.run(mode,$('vihaanPrompt').value,selected);
   vihaanResult=result.content;
   $('vihaanOutput').textContent=vihaanResult;$('vihaanOutput').style.display='block';$('vihaanInsert').disabled=false;$('vihaanCopy').disabled=false;
   $('vihaanStatus').textContent='Vihaan finished · '+result.capability+' capability · '+result.model+'. Review before inserting.';
