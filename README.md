@@ -1,6 +1,6 @@
 # StoryForge
 
-A mobile-first, installable story-writing PWA. This first GitHub-hosted edition runs entirely in the browser and does not require Expo, a server, Cloudflare, or an AI API key.
+A mobile-first, installable story-writing PWA with a browser-side Forge / SFIE AI engine. GitHub Pages hosts the static app; OpenRouter supplies model inference. No Cloudflare service or custom backend server is used.
 
 ## Features in this edition
 
@@ -12,6 +12,11 @@ A mobile-first, installable story-writing PWA. This first GitHub-hosted edition 
 - Import TXT and HTML stories
 - Import and export JSON library backups
 - PWA manifest and offline service-worker shell
+- Dedicated `vihaan.js` assistant module for identity, author intent and book-aware workflows\n- `forge-core.js` engine for provider transport, task routing and bounded context
+- Task routing for ask, suggest, continue, draft, edit, improve, continuity review and archival summary
+- Bounded Story Bible + manuscript context builder
+- Shared OpenRouter provider adapter with timeout, request-size checks and readable error handling
+- Story Bible extraction through the Archivist task
 - Responsive mobile-first interface using the StoryForge monochrome and warm-gold palette
 
 ## Deploy with GitHub Pages
@@ -27,6 +32,13 @@ GitHub Pages is available for public repositories on GitHub Free. Private-reposi
 
 Stories are stored in this browser on this device. They are not automatically synchronized between browsers or devices. Export a JSON backup regularly, especially before clearing browser data or switching phones.
 
-## AI status
+## AI architecture
 
-The AI writing engine is not connected in this version. No OpenRouter key, API endpoint, or backend secret is included in this repository.
+- Vihaan is the user-facing assistant identity. Forge / SFIE is the browser-side intelligence engine.
+- `forge-core.js` contains task routing, bounded story-context construction, capability prompts and the OpenRouter provider adapter.
+- The PWA reads the user-supplied key from `api-key-storage.js` only when an AI request is made. The key is not included in source code or backups.
+- Requests go directly from the browser to OpenRouter over HTTPS. GitHub Pages serves static files only. There is no Cloudflare Worker, D1 database, Pages Function or custom backend.
+- AI responses are previewed before the author inserts them into a chapter. Story Bible extraction fills only empty sections after author approval.
+- IndexedDB is persistence, not strong protection against same-origin script injection or device compromise.
+
+Vihaan and Forge are separate modules: `vihaan.js` owns Vihaan’s identity, author-facing workflows and Story Bible orchestration; `forge-core.js` is the reusable intelligence engine and OpenRouter adapter. The first modular foundation is not the finished multi-agent roadmap. Dedicated revision history/diffs, evidence-linked continuity reports, author-approved canon proposals, persistent memory, character/CRF retrieval and the Android Keystore bridge remain follow-up work. See `FORGE_ARCHITECTURE.md`.
