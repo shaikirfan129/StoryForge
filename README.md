@@ -11,7 +11,12 @@ A mobile-first, installable story-writing PWA with a browser-side Forge / SFIE A
 - Local autosave in browser storage
 - Import TXT and HTML stories
 - Import and export JSON library backups
-- PWA manifest and offline service-worker shell\n- Vihaan assistant routed through modular Forge / SFIE core\n- Task routing for ask, suggest, continue, draft, edit, improve, continuity review and archival summary\n- Bounded Story Bible + manuscript context builder\n- Shared OpenRouter provider adapter with timeout, request-size checks and readable error handling\n- Story Bible extraction through the Archivist task
+- PWA manifest and offline service-worker shell
+- Vihaan assistant routed through modular Forge / SFIE core
+- Task routing for ask, suggest, continue, draft, edit, improve, continuity review and archival summary
+- Bounded Story Bible + manuscript context builder
+- Shared OpenRouter provider adapter with timeout, request-size checks and readable error handling
+- Story Bible extraction through the Archivist task
 - Responsive mobile-first interface using the StoryForge monochrome and warm-gold palette
 
 ## Deploy with GitHub Pages
