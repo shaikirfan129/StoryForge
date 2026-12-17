@@ -195,10 +195,6 @@ let vihaanResult='',vihaanRange=null,vihaanSelection='';
 
 let vihaanBibleDraft=null;
 const vihaanAgent=StoryForge.Vihaan.create({getBook:()=>current(),getChapter:()=>activeChapter(),getApiKey:()=>StoryForgeApiKeyStorage.get(),getModel:()=>$('vihaanModel').value,getSheets:()=>sheets,toPlainText:plainText});
-function emptyBibleSections(){
- const b=current(),bible=b?.bible||{};
- return sheets.filter(name=>!String(bible[name]||'').trim());
-}
 async function buildVihaanBible(){
  const b=current();if(!b)return;
  saveChapter();refreshVihaanContext();
@@ -234,13 +230,6 @@ function refreshVihaanContext(){
  const bible=b.bible||{},chapterCount=(b.chapters||[]).length;
  const totalWords=(b.chapters||[]).reduce((n,c)=>n+((plainText(c.text).match(/\S+/g)||[]).length),0);
  const filled=Object.keys(bible).filter(k=>String(bible[k]||'').trim()).length;$('vihaanContext').textContent='BOOK LOCKED: '+b.title+' · '+chapterCount+' chapter(s) · '+totalWords.toLocaleString()+' words · '+filled+'/'+sheets.length+' Bible sections with notes. '+(filled?'Vihaan uses this book’s Bible and chapter text as context.':'Your Story Bible is empty. Build it from the existing chapters first.');$('vihaanBuildBible').style.display=filled===sheets.length?'none':'block';
-}
-function vihaanStoryContext(){
- const b=current();if(!b)return '';saveChapter();const bible=b.bible||{};
- const bibleText=sheets.map(name=>{const value=String(bible[name]||'').trim();return value?'## '+name+'\n'+value:''}).filter(Boolean).join('\n\n');
- const chapters=(b.chapters||[]).map((c,i)=>'### '+(i+1)+'. '+c.title+'\n'+plainText(c.text).slice(0,16000)).join('\n\n');
- const current=activeChapter();
- return 'BOOK: '+b.title+'\nSYNOPSIS: '+(b.synopsis||'Not provided')+'\n\nSTORY BIBLE\n'+(bibleText||'No Story Bible notes have been written yet.')+'\n\nMANUSCRIPT CHAPTERS\n'+(chapters||'No chapters yet.')+'\n\nCURRENT CHAPTER: '+(current?.title||'Unknown')+'\nCURRENT CHAPTER DRAFT:\n'+plainText(current?.text||'');
 }
 async function runVihaan(mode){
  saveChapter();refreshVihaanContext();
