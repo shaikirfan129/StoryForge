@@ -1,4 +1,4 @@
-const CACHE='storyforge-shell-v25';
+const CACHE='storyforge-shell-v26';
 const CORE=['./','./index.html','./manifest.webmanifest','./icons/icon.svg','./api-key-storage.js','./forge-core.js','./vihaan.js','./chapter-audio-reader.js','./audio/tts-adapter.js','./audio/kokoro-provider.js','./audio/kitten-provider.js','./audio/narration-controller.js'];
 self.addEventListener('install',event=>{
   self.skipWaiting();
