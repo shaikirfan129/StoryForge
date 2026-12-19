@@ -36,6 +36,7 @@
       const labels = {
         starting: selectedProvider === 'kokoro' && !engine.isLoaded?.() ? 'Loading Kokoro model and preparing chapter audio…' : 'Preparing chapter audio…',
         speaking: 'Reading · ' + (state.index + 1) + ' of ' + state.total + ' parts',
+        generating: 'Generating audio · part ' + (state.index + 1) + ' of ' + state.total + '…',
         paused: 'Paused. Tap Play to resume.',
         stopped: 'Playback stopped.',
         finished: 'Finished reading this chapter.',
