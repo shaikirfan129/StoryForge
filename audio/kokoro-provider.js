@@ -29,10 +29,15 @@
           onStatus('Loading Kokoro speech library…');
           const module = await import(MODULE_URL);
           if (!module.KokoroTTS) throw new Error('Kokoro library did not expose KokoroTTS.');
-          const device = global.navigator?.gpu ? 'webgpu' : 'wasm';
-          onStatus('Downloading/loading Kokoro model. First use may take a while…');
+          let device = 'wasm';
+          // Only use WebGPU when the browser can actually provide an adapter.
+          // Keep Q8 on every device to avoid the much larger FP32 model on phones.
+          if (global.navigator?.gpu?.requestAdapter) {
+            try { if (await global.navigator.gpu.requestAdapter()) device = 'webgpu'; } catch (_) {}
+          }
+          onStatus('Loading Kokoro Q8 model. First use needs an internet download…');
           return module.KokoroTTS.from_pretrained(MODEL_ID, {
-            dtype: device === 'webgpu' ? 'fp32' : 'q8',
+            dtype: 'q8',
             device,
             progress_callback: event => {
               if (event?.status === 'progress' && Number.isFinite(event.progress)) {
