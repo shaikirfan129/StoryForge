@@ -1,4 +1,4 @@
-const CACHE='storyforge-shell-v15';
+const CACHE='storyforge-shell-v16';
 const CORE=['./','./index.html','./manifest.webmanifest','./icons/icon.svg','./api-key-storage.js','./forge-core.js','./vihaan.js'];
 self.addEventListener('install',event=>{
   self.skipWaiting();
