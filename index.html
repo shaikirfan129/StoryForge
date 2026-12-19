@@ -81,7 +81,8 @@
 <div id="workspace">
 <div class="head"><h2>Manuscript</h2><div class="actions"><button id="importChapterBtn" class="ghost">Import document</button><button id="addChapterBtn" class="primary">＋ Chapter</button></div></div><input id="chapterFileInput" type="file" accept=".txt,.md,.html,.htm,.docx,.pdf,.epub,.odt,.rtf,text/plain,text/html,application/pdf,application/vnd.oasis.opendocument.text" class="hidden">
 <div class="chapter-list" id="chapterList"></div>
-<div class="card"><div class="row" style="justify-content:space-between"><strong id="chapterTitle">Chapter</strong><div class="actions"><span class="muted small" id="wordCount">0 words</span><button id="deleteChapterBtn" class="danger small" type="button">Delete chapter</button></div></div><div class="actions" style="margin:10px 0"><button id="writeMode" class="tab active">Writing</button><button id="readMode" class="tab">Reading</button></div><div class="toolbar" id="editorToolbar"><button type="button" data-cmd="bold"><b>B</b></button><button type="button" data-cmd="italic"><i>I</i></button><button type="button" data-cmd="underline"><u>U</u></button><button type="button" data-block="h2">Heading</button><button type="button" data-block="p">Paragraph</button><button type="button" data-cmd="insertUnorderedList">• List</button><button type="button" data-cmd="undo">Undo</button><button type="button" data-cmd="redo">Redo</button></div><div id="chapterEditor" class="editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Begin writing your story..."></div><div id="readingPane" class="reader hidden"></div></div>
+<div class="card"><div class="row" style="justify-content:space-between"><strong id="chapterTitle">Chapter</strong><div class="actions"><span class="muted small" id="wordCount">0 words</span><button id="deleteChapterBtn" class="danger small" type="button">Delete chapter</button></div></div><div class="actions" style="margin:10px 0"><button id="writeMode" class="tab active">Writing</button><button id="readMode" class="tab">Reading</button></div>
+<div id="audioReader" class="card" style="margin:10px 0;padding:12px"><div class="row" style="justify-content:space-between"><strong>Chapter audio reader</strong><span class="muted small">Free · Device voice</span></div><div class="actions" style="margin-top:10px"><button id="audioPlay" class="primary" type="button">▶ Play</button><button id="audioPause" class="ghost" type="button" disabled>Ⅱ Pause</button><button id="audioStop" class="ghost" type="button" disabled>■ Stop</button></div><div class="row" style="margin-top:10px"><label class="small" for="audioVoice">Voice</label><select id="audioVoice" aria-label="Reading voice" style="flex:1;min-width:150px"></select><label class="small" for="audioRate">Speed</label><select id="audioRate" aria-label="Reading speed" style="width:auto"><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.1">1.1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select></div><p id="audioStatus" class="muted small" role="status" aria-live="polite">Ready to read this chapter aloud. Uses speech voices available on your device.</p></div><div class="toolbar" id="editorToolbar"><button type="button" data-cmd="bold"><b>B</b></button><button type="button" data-cmd="italic"><i>I</i></button><button type="button" data-cmd="underline"><u>U</u></button><button type="button" data-block="h2">Heading</button><button type="button" data-block="p">Paragraph</button><button type="button" data-cmd="insertUnorderedList">• List</button><button type="button" data-cmd="undo">Undo</button><button type="button" data-cmd="redo">Redo</button></div><div id="chapterEditor" class="editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Begin writing your story..."></div><div id="readingPane" class="reader hidden"></div></div>
 </div>
 <button id="vihaanFab" class="vihaan-fab" type="button" aria-label="Open Vihaan AI assistant" title="Ask Vihaan">✦</button>
 <aside id="vihaanPanel" class="vihaan-panel" aria-label="Vihaan writing assistant">
@@ -168,12 +169,67 @@ $('accountBackupBtn').onclick=()=>$('exportBtn').click();
 $('accountImportBtn').onclick=()=>{setSection('library');$('importBtn').click()};
 
 function drawLibrary(){ $('libraryTitle').textContent=kind==='series'?'Series':'Standalone books';document.querySelectorAll('[data-kind]').forEach(b=>b.classList.toggle('active',b.dataset.kind===kind));const books=data.books.filter(b=>b.kind===kind);$('bookGrid').innerHTML=books.length?books.map(b=>'<article class="book" data-open="'+b.id+'"><div class="cover">'+(b.cover?'<img class="cover-image" src="'+b.cover+'" alt="">':esc(b.title))+'</div><div class="bookinfo"><strong>'+esc(b.title)+'</strong><span class="muted small">'+esc(b.author||'')+'</span><div class="muted small">'+b.chapters.length+' chapter(s)</div></div></article>').join(''):'<div class="empty" style="grid-column:1/-1">No '+(kind==='series'?'series':'books')+' yet.<br>Create one to start writing.</div>';document.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>openBook(el.dataset.open))}
-function openBook(id){bookId=id;const b=current();if(!b)return;$('vihaanFab').classList.add('visible');$('vihaanPanel').classList.remove('open');$('libraryView').classList.add('hidden');$('bookView').classList.remove('hidden');$('bookTitle').textContent=b.title;$('bookSynopsis').textContent=b.synopsis||'No description yet.';$('bookKind').textContent=b.kind==='series'?'SERIES':'STANDALONE';$('bookCover').innerHTML=b.cover?'<img class="cover-image" src="'+b.cover+'" alt="">':esc(b.title); $('workspace').classList.remove('hidden');$('bibleView').classList.add('hidden');if(!b.chapters.length)b.chapters.push({id:uid(),title:'Chapter 1',text:''});chapterId=b.chapters[0].id;drawChapters();refreshVihaanContext()}
+function openBook(id){stopChapterAudio('Story opened. Ready to read a chapter.');bookId=id;const b=current();if(!b)return;$('vihaanFab').classList.add('visible');$('vihaanPanel').classList.remove('open');$('libraryView').classList.add('hidden');$('bookView').classList.remove('hidden');$('bookTitle').textContent=b.title;$('bookSynopsis').textContent=b.synopsis||'No description yet.';$('bookKind').textContent=b.kind==='series'?'SERIES':'STANDALONE';$('bookCover').innerHTML=b.cover?'<img class="cover-image" src="'+b.cover+'" alt="">':esc(b.title); $('workspace').classList.remove('hidden');$('bibleView').classList.add('hidden');if(!b.chapters.length)b.chapters.push({id:uid(),title:'Chapter 1',text:''});chapterId=b.chapters[0].id;drawChapters();refreshVihaanContext()}
 function uid(){return 'id_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7)}
-function drawChapters(){const b=current(),c=activeChapter();$('chapterList').innerHTML=b.chapters.map(x=>'<button data-chapter="'+x.id+'" class="'+(x.id===chapterId?'active':'')+'">'+esc(x.title)+'</button>').join('');document.querySelectorAll('[data-chapter]').forEach(el=>el.onclick=()=>{saveChapter();chapterId=el.dataset.chapter;drawChapters()});$('chapterTitle').textContent=c?.title||'Chapter';setEditorContent(c?.text||'');$('readingPane').innerHTML=safeHtml(c?.text||'');countWords()}
+function drawChapters(){stopChapterAudio('Chapter changed. Ready to read the selected chapter.');const b=current(),c=activeChapter();$('chapterList').innerHTML=b.chapters.map(x=>'<button data-chapter="'+x.id+'" class="'+(x.id===chapterId?'active':'')+'">'+esc(x.title)+'</button>').join('');document.querySelectorAll('[data-chapter]').forEach(el=>el.onclick=()=>{saveChapter();chapterId=el.dataset.chapter;drawChapters()});$('chapterTitle').textContent=c?.title||'Chapter';setEditorContent(c?.text||'');$('readingPane').innerHTML=safeHtml(c?.text||'');countWords()}
 function countWords(){const t=$('chapterEditor').innerText.trim();$('wordCount').textContent=(t?t.split(/\s+/).length:0)+' words'}
 function saveChapter(){const c=activeChapter();if(c){c.text=$('chapterEditor').innerHTML;save()}}
 $('chapterEditor').addEventListener('input',()=>{saveChapter();$('readingPane').innerHTML=safeHtml($('chapterEditor').innerHTML);countWords()});
+
+/* Free chapter audio reader: uses the browser/device SpeechSynthesis engine. */
+const chapterSpeech={chunks:[],index:0,active:false,paused:false,token:0,voices:[]};
+function audioPlainText(){saveChapter();return plainText($('chapterEditor').innerHTML)}
+function audioChunks(text,max=190){
+ const sentences=String(text||'').match(/[^.!?。！？]+[.!?。！？]?/g)||[];
+ const chunks=[];let part='';
+ for(const sentence of sentences){const s=sentence.trim();if(!s)continue;
+  if(s.length>max){if(part){chunks.push(part);part=''}for(let i=0;i<s.length;i+=max)chunks.push(s.slice(i,i+max));continue}
+  if((part+' '+s).trim().length>max){if(part)chunks.push(part);part=s}else part=(part+' '+s).trim();
+ }
+ if(part)chunks.push(part);return chunks;
+}
+function refreshAudioVoices(){
+ if(!('speechSynthesis'in window))return;
+ chapterSpeech.voices=window.speechSynthesis.getVoices();
+ const select=$('audioVoice'),previous=select.value;
+ select.innerHTML='';
+ const voices=chapterSpeech.voices;
+ const preferred=voices.filter(v=>/^en(-|$)/i.test(v.lang));
+ (preferred.length?preferred:voices).forEach(v=>{const option=document.createElement('option');option.value=String(voices.indexOf(v));option.textContent=v.name+' ('+v.lang+')'+(v.default?' · default':'' );select.appendChild(option)});
+ if(previous&&[...select.options].some(o=>o.value===previous))select.value=previous;
+}
+function audioVoice(){const i=Number($('audioVoice').value);return Number.isInteger(i)?chapterSpeech.voices[i]||null:null}
+function audioUi(){
+ $('audioPlay').disabled=chapterSpeech.active&&!chapterSpeech.paused;
+ $('audioPause').disabled=!chapterSpeech.active||chapterSpeech.paused;
+ $('audioStop').disabled=!chapterSpeech.active;
+}
+function stopChapterAudio(message='Playback stopped.'){
+ chapterSpeech.token++;window.speechSynthesis?.cancel();chapterSpeech.active=false;chapterSpeech.paused=false;chapterSpeech.chunks=[];chapterSpeech.index=0;audioUi();$('audioStatus').textContent=message;
+}
+function speakAudioChunk(token){
+ if(token!==chapterSpeech.token||!chapterSpeech.active)return;
+ if(chapterSpeech.index>=chapterSpeech.chunks.length){stopChapterAudio('Finished reading this chapter.');return}
+ const utterance=new SpeechSynthesisUtterance(chapterSpeech.chunks[chapterSpeech.index]);
+ const voice=audioVoice();if(voice)utterance.voice=voice;
+ utterance.rate=Number($('audioRate').value)||1;
+ utterance.onend=()=>{if(token!==chapterSpeech.token||!chapterSpeech.active)return;chapterSpeech.index++;$('audioStatus').textContent='Reading · '+chapterSpeech.index+' of '+chapterSpeech.chunks.length+' parts';speakAudioChunk(token)};
+ utterance.onerror=e=>{if(token!==chapterSpeech.token)return;if(e.error==='canceled'||e.error==='interrupted')return;stopChapterAudio('Audio playback error: '+e.error+'. Try another device voice.')};
+ $('audioStatus').textContent='Reading · '+(chapterSpeech.index+1)+' of '+chapterSpeech.chunks.length+' parts';
+ window.speechSynthesis.speak(utterance);
+}
+$('audioPlay').onclick=()=>{
+ if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){ $('audioStatus').textContent='This browser does not provide built-in speech. Try Chrome or install a device text-to-speech voice.';return}
+ if(chapterSpeech.active&&chapterSpeech.paused){window.speechSynthesis.resume();chapterSpeech.paused=false;audioUi();$('audioStatus').textContent='Resumed reading.';return}
+ const text=audioPlainText();if(!text){$('audioStatus').textContent='This chapter is empty. Add some text first.';return}
+ stopChapterAudio('Preparing chapter audio…');chapterSpeech.chunks=audioChunks(text);chapterSpeech.index=0;chapterSpeech.active=true;chapterSpeech.paused=false;const token=chapterSpeech.token;audioUi();speakAudioChunk(token);
+};
+$('audioPause').onclick=()=>{if(!chapterSpeech.active)return;window.speechSynthesis.pause();chapterSpeech.paused=true;audioUi();$('audioStatus').textContent='Paused. Tap Play to resume.'};
+$('audioStop').onclick=()=>stopChapterAudio();
+$('audioRate').onchange=()=>{if(chapterSpeech.active&&!chapterSpeech.paused){const position=chapterSpeech.index;window.speechSynthesis.cancel();chapterSpeech.index=position;speakAudioChunk(chapterSpeech.token)}};
+$('audioVoice').onchange=()=>{if(chapterSpeech.active&&!chapterSpeech.paused){const position=chapterSpeech.index;window.speechSynthesis.cancel();chapterSpeech.index=position;speakAudioChunk(chapterSpeech.token)}};
+if('speechSynthesis'in window){refreshAudioVoices();window.speechSynthesis.onvoiceschanged=refreshAudioVoices}
+
 $('backBtn').onclick=()=>{saveChapter();$('vihaanFab').classList.remove('visible');$('vihaanPanel').classList.remove('open');$('bookView').classList.add('hidden');$('libraryView').classList.remove('hidden');drawLibrary()};
 document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;drawLibrary()});
 $('newBookBtn').onclick=()=>bookForm();
