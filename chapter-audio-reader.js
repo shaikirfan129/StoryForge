@@ -114,7 +114,8 @@ function init({getHtml,saveChapter,plainText}){
  function speakAudioChunk(token){
   if(token!==speech.token||!speech.active)return;
   if(speech.index>=speech.chunks.length){stopChapterAudio('Finished reading this chapter.');return}
-  const section=speech.chunks[speech.index];\n  const utterance=new SpeechSynthesisUtterance(section.text);
+  const section=speech.chunks[speech.index];;
+  const utterance=new SpeechSynthesisUtterance(section.text);
   const voice=audioVoice();if(voice)utterance.voice=voice;
   const expressive=$('audioExpression')?.value!=='off';\n  const style=expressive?expressiveSettings(section.emotion,Number($('audioRate').value)||1):expressiveSettings('neutral',Number($('audioRate').value)||1);\n  utterance.rate=style.rate;\n  utterance.pitch=style.pitch;\n  utterance.volume=style.volume;
   utterance.onend=()=>{
@@ -146,7 +147,8 @@ function init({getHtml,saveChapter,plainText}){
  $('audioRate').onchange=()=>{
   if(speech.active&&!speech.paused){window.speechSynthesis.cancel();speakAudioChunk(speech.token)}
  };
- $('audioExpression')?.addEventListener('change',()=>{if(speech.active&&!speech.paused){window.speechSynthesis.cancel();speakAudioChunk(speech.token)}});\n $('audioVoice').onchange=()=>{
+ $('audioExpression')?.addEventListener('change',()=>{if(speech.active&&!speech.paused){window.speechSynthesis.cancel();speakAudioChunk(speech.token)}});
+ $('audioVoice').onchange=()=>{
   if(speech.active&&!speech.paused){window.speechSynthesis.cancel();speakAudioChunk(speech.token)}
  };
  if('speechSynthesis'in window){
