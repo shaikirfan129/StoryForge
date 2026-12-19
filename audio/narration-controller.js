@@ -54,7 +54,7 @@
       if (this.active && this.paused) { this.resume(); return; }
       this.stop(false);
       this.options = { ...this.options, ...options };
-      this.chunks = splitText(text);
+      this.chunks = splitText(text, this.engine.id === 'kokoro-local' ? 450 : 220);
       this.index = 0;
       if (!this.chunks.length) { this.state({ status: 'empty' }); return; }
       this.active = true;
@@ -63,7 +63,7 @@
       this.state({ status: 'starting' });
       for (; this.index < this.chunks.length; this.index++) {
         if (token !== this.token || !this.active) return;
-        this.state({ status: 'speaking', text: this.chunks[this.index] });
+        this.state({ status: this.engine.id === 'kokoro-local' ? 'generating' : 'speaking', text: this.chunks[this.index] });
         try {
           await this.engine.speak(this.chunks[this.index], this.options);
         } catch (error) {
