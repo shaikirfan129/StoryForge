@@ -50,7 +50,9 @@ function init({getHtml,saveChapter,plainText}){
   return 'neutral';
  }
  function audioChunks(text){
-  const sentences=getSentences(String(text||'').replace(/\r\n/g,'\n'));
+  const sentences=getSentences(String(text||'').replace(/\r
+/g,'
+'));
   const chunks=[];let current='',emotion='neutral';
   for(const sentence of sentences){
    const detected=detectEmotion(sentence);
@@ -114,10 +116,14 @@ function init({getHtml,saveChapter,plainText}){
  function speakAudioChunk(token){
   if(token!==speech.token||!speech.active)return;
   if(speech.index>=speech.chunks.length){stopChapterAudio('Finished reading this chapter.');return}
-  const section=speech.chunks[speech.index];;
+  const section=speech.chunks[speech.index];
   const utterance=new SpeechSynthesisUtterance(section.text);
   const voice=audioVoice();if(voice)utterance.voice=voice;
-  const expressive=$('audioExpression')?.value!=='off';\n  const style=expressive?expressiveSettings(section.emotion,Number($('audioRate').value)||1):expressiveSettings('neutral',Number($('audioRate').value)||1);\n  utterance.rate=style.rate;\n  utterance.pitch=style.pitch;\n  utterance.volume=style.volume;
+  const expressive=$('audioExpression')?.value!=='off';
+  const style=expressive?expressiveSettings(section.emotion,Number($('audioRate').value)||1):expressiveSettings('neutral',Number($('audioRate').value)||1);
+  utterance.rate=style.rate;
+  utterance.pitch=style.pitch;
+  utterance.volume=style.volume;
   utterance.onend=()=>{
    if(token!==speech.token||!speech.active)return;
    speech.index++;
