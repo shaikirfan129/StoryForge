@@ -54,7 +54,7 @@
       if (this.active && this.paused) { this.resume(); return; }
       this.stop(false);
       this.options = { ...this.options, ...options };
-      this.chunks = splitText(text, this.engine.id === 'kokoro-local' ? 450 : 220);
+      this.chunks = splitText(text, this.engine.id === 'kokoro-local' ? 260 : 220);
       this.index = 0;
       if (!this.chunks.length) { this.state({ status: 'empty' }); return; }
       this.active = true;
