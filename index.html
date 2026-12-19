@@ -66,7 +66,7 @@
 </section>
 <section id="libraryView">
 <div class="tabs"><button class="tab active" data-kind="standalone">Standalone books</button><button class="tab" data-kind="series">Series</button></div>
-<div class="head"><div><div class="muted small">YOUR LIBRARY</div><h2 id="libraryTitle">Standalone books</h2></div><div class="actions"><button id="importBtn" class="ghost">Import</button><button id="exportBtn" class="ghost">Backup</button><button id="newBookBtn" class="primary">＋ New</button></div></div>
+<div class="head"><div><div class="muted small">YOUR LIBRARY</div><h2 id="libraryTitle">Standalone books</h2></div><div class="actions"><button id="importBtn" class="ghost">Import</button><button id="exportBtn" class="ghost">Backup</button><button id="clearLibraryBtn" class="ghost" type="button">Clear data</button><button id="newBookBtn" class="primary">＋ New</button></div></div>
 <div id="bookGrid" class="grid"></div>
 </section>
 <section id="aiView" class="hidden ai-screen">
@@ -194,6 +194,7 @@ $('chapterEditor').addEventListener('input',()=>{saveChapter();$('readingPane').
 const chapterAudio=StoryForgeChapterAudio.init({getHtml:()=> $('chapterEditor').innerHTML,saveChapter,plainText});
 $('backBtn').onclick=()=>{saveChapter();$('vihaanFab').classList.remove('visible');$('vihaanPanel').classList.remove('open');$('bookView').classList.add('hidden');$('libraryView').classList.remove('hidden');drawLibrary()};
 document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;drawLibrary()});
+$('clearLibraryBtn').onclick=()=>{if(!data.books.length){toast('Library is already empty');return}const count=data.books.length;if(!confirm('Clear all '+count+' book(s) and their chapters from this device? This cannot be undone. Export a Backup first if you may need these novels later.'))return;if(!confirm('Final confirmation: permanently delete all StoryForge library books from this browser?'))return;chapterAudio.stop('Library cleared.');data.books=[];bookId=null;chapterId=null;save();$('bookView').classList.add('hidden');$('libraryView').classList.remove('hidden');$('vihaanFab').classList.remove('visible');$('vihaanPanel').classList.remove('open');drawLibrary();drawHome();toast('Library data cleared')};
 $('newBookBtn').onclick=()=>bookForm();
 function bookForm(b){const title=prompt('Story title:',b?.title||'');if(title===null||!title.trim())return;const synopsis=prompt('Short description (optional):',b?.synopsis||'')??'';const author=prompt('Author name (optional):',b?.author||'')??'';if(b){b.title=title.trim();b.synopsis=synopsis;b.author=author;save();openBook(b.id)}else{const item={id:uid(),title:title.trim(),synopsis,author,kind,chapters:[{id:uid(),title:'Chapter 1',text:''}],bible:Object.fromEntries(sheets.map(s=>[s,'']))};data.books.push(item);save();openBook(item.id)}}
 $('editBookBtn').onclick=()=>bookForm(current());
