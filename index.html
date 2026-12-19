@@ -134,6 +134,10 @@
     </div>
   </form>
 </dialog>
+<dialog id="clearDataDialog" style="background:#222;color:var(--ink);border:1px solid #806638;border-radius:16px;padding:20px;width:min(92vw,440px)">
+ <div id="clearDataStep1"><h2 style="margin-top:0">Clear StoryForge library?</h2><p>This will permanently delete <strong id="clearDataCount"></strong> from this browser.</p><p class="muted small">Your OpenRouter API key is not affected. Export a Backup before continuing if you may need these novels later.</p><div class="actions"><button type="button" id="clearDataContinue" class="danger">Continue</button><button type="button" id="clearDataCancel" class="ghost">Cancel</button></div></div>
+ <div id="clearDataStep2" class="hidden"><h2 style="margin-top:0">Final confirmation</h2><p>Are you absolutely sure? All saved books, chapters, and Story Bible notes will be deleted from this device. This cannot be undone.</p><div class="actions"><button type="button" id="clearDataFinal" class="danger">Delete all library data</button><button type="button" id="clearDataCancel" class="ghost">Cancel</button></div></div>
+</dialog>
 <script src="./api-key-storage.js"></script>
 <script src="./forge-core.js"></script>
 <script src="./vihaan.js"></script>
@@ -194,7 +198,10 @@ $('chapterEditor').addEventListener('input',()=>{saveChapter();$('readingPane').
 const chapterAudio=StoryForgeChapterAudio.init({getHtml:()=> $('chapterEditor').innerHTML,saveChapter,plainText});
 $('backBtn').onclick=()=>{saveChapter();$('vihaanFab').classList.remove('visible');$('vihaanPanel').classList.remove('open');$('bookView').classList.add('hidden');$('libraryView').classList.remove('hidden');drawLibrary()};
 document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;drawLibrary()});
-$('clearLibraryBtn').onclick=()=>{if(!data.books.length){toast('Library is already empty');return}const count=data.books.length;if(!confirm('Clear all '+count+' book(s) and their chapters from this device? This cannot be undone. Export a Backup first if you may need these novels later.'))return;if(!confirm('Final confirmation: permanently delete all StoryForge library books from this browser?'))return;chapterAudio.stop('Library cleared.');data.books=[];bookId=null;chapterId=null;save();$('bookView').classList.add('hidden');$('libraryView').classList.remove('hidden');$('vihaanFab').classList.remove('visible');$('vihaanPanel').classList.remove('open');drawLibrary();drawHome();toast('Library data cleared')};
+$('clearLibraryBtn').onclick=()=>{if(!data.books.length){toast('Library is already empty');return}$('clearDataCount').textContent=data.books.length+' book(s) and all their chapters';$('clearDataStep1').classList.remove('hidden');$('clearDataStep2').classList.add('hidden');$('clearDataDialog').showModal()};
+$('clearDataCancel').onclick=()=>$('clearDataDialog').close();
+$('clearDataContinue').onclick=()=>{$('clearDataStep1').classList.add('hidden');$('clearDataStep2').classList.remove('hidden')};
+$('clearDataFinal').onclick=()=>{chapterAudio.stop('Library cleared.');data.books=[];bookId=null;chapterId=null;save();$('bookView').classList.add('hidden');$('libraryView').classList.remove('hidden');$('vihaanFab').classList.remove('visible');$('vihaanPanel').classList.remove('open');drawLibrary();drawHome();$('clearDataDialog').close();toast('Library data cleared')};
 $('newBookBtn').onclick=()=>bookForm();
 function bookForm(b){const title=prompt('Story title:',b?.title||'');if(title===null||!title.trim())return;const synopsis=prompt('Short description (optional):',b?.synopsis||'')??'';const author=prompt('Author name (optional):',b?.author||'')??'';if(b){b.title=title.trim();b.synopsis=synopsis;b.author=author;save();openBook(b.id)}else{const item={id:uid(),title:title.trim(),synopsis,author,kind,chapters:[{id:uid(),title:'Chapter 1',text:''}],bible:Object.fromEntries(sheets.map(s=>[s,'']))};data.books.push(item);save();openBook(item.id)}}
 $('editBookBtn').onclick=()=>bookForm(current());
