@@ -72,7 +72,8 @@
     function chooseEngine(provider) {
       if (controller) controller.stop();
       selectedProvider = provider;
-      if (provider === 'kitten') {\n        if (!global.StoryForgeTTS.createKittenEngine) { status.textContent = 'KittenTTS module did not load. Refresh the app.'; return; }\n        engine = global.StoryForgeTTS.createKittenEngine(message => { status.textContent = message; });\n      } else if (provider === 'kokoro') {
+      if (provider === 'kitten') {
+        if (!global.StoryForgeTTS.createKittenEngine) { status.textContent = 'KittenTTS module did not load. Refresh the app.'; return; }\n        engine = global.StoryForgeTTS.createKittenEngine(message => { status.textContent = message; });\n      } else if (provider === 'kokoro') {
         if (!global.StoryForgeTTS.createKokoroEngine) {
           status.textContent = 'Kokoro module did not load. Refresh the app.';
           return;
