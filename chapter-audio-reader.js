@@ -3,61 +3,130 @@
 'use strict';
 function init({getHtml,saveChapter,plainText}){
  const $=id=>document.getElementById(id);
- /* Free chapter audio reader: uses the browser/device SpeechSynthesis engine. */
-const chapterSpeech={chunks:[],index:0,active:false,paused:false,token:0,voices:[]};
-function audioPlainText(){saveChapter();return plainText(getHtml())}
-function audioChunks(text,max=190){
- const sentences=String(text||'').match(/[^.!?。！？]+[.!?。！？]?/g)||[];
- const chunks=[];let part='';
- for(const sentence of sentences){const s=sentence.trim();if(!s)continue;
-  if(s.length>max){if(part){chunks.push(part);part=''}for(let i=0;i<s.length;i+=max)chunks.push(s.slice(i,i+max));continue}
-  if((part+' '+s).trim().length>max){if(part)chunks.push(part);part=s}else part=(part+' '+s).trim();
+ const speech={chunks:[],index:0,active:false,paused:false,token:0,voices:[]};
+ const MAX_CHUNK=850;
+
+ function audioPlainText(){saveChapter();return plainText(getHtml())}
+
+ // Use the browser's sentence tokenizer when available. It handles abbreviations
+ // and punctuation more reliably than splitting on every period.
+ function getSentences(text){
+  if(typeof Intl!=='undefined'&&Intl.Segmenter){
+   const segmenter=new Intl.Segmenter(undefined,{granularity:'sentence'});
+   return Array.from(segmenter.segment(text),part=>part.segment.trim()).filter(Boolean);
+  }
+  return (String(text||'').match(/[^.!?。！？]+(?:[.!?。！？]+["'”’)]*)?/g)||[]).map(s=>s.trim()).filter(Boolean);
  }
- if(part)chunks.push(part);return chunks;
-}
-function refreshAudioVoices(){
- if(!('speechSynthesis'in window))return;
- chapterSpeech.voices=window.speechSynthesis.getVoices();
- const select=document.getElementById('audioVoice'),previous=select.value;
- select.innerHTML='';
- const voices=chapterSpeech.voices;
- const preferred=voices.filter(v=>/^en(-|$)/i.test(v.lang));
- (preferred.length?preferred:voices).forEach(v=>{const option=document.createElement('option');option.value=String(voices.indexOf(v));option.textContent=v.name+' ('+v.lang+')'+(v.default?' · default':'' );select.appendChild(option)});
- if(previous&&[...select.options].some(o=>o.value===previous))select.value=previous;
-}
-function audioVoice(){const i=Number(document.getElementById('audioVoice').value);return Number.isInteger(i)?chapterSpeech.voices[i]||null:null}
-function audioUi(){
- document.getElementById('audioPlay').disabled=chapterSpeech.active&&!chapterSpeech.paused;
- document.getElementById('audioPause').disabled=!chapterSpeech.active||chapterSpeech.paused;
- document.getElementById('audioStop').disabled=!chapterSpeech.active;
-}
-function stopChapterAudio(message='Playback stopped.'){
- chapterSpeech.token++;window.speechSynthesis?.cancel();chapterSpeech.active=false;chapterSpeech.paused=false;chapterSpeech.chunks=[];chapterSpeech.index=0;audioUi();document.getElementById('audioStatus').textContent=message;
-}
-function speakAudioChunk(token){
- if(token!==chapterSpeech.token||!chapterSpeech.active)return;
- if(chapterSpeech.index>=chapterSpeech.chunks.length){stopChapterAudio('Finished reading this chapter.');return}
- const utterance=new SpeechSynthesisUtterance(chapterSpeech.chunks[chapterSpeech.index]);
- const voice=audioVoice();if(voice)utterance.voice=voice;
- utterance.rate=Number(document.getElementById('audioRate').value)||1;
- utterance.onend=()=>{if(token!==chapterSpeech.token||!chapterSpeech.active)return;chapterSpeech.index++;document.getElementById('audioStatus').textContent='Reading · '+chapterSpeech.index+' of '+chapterSpeech.chunks.length+' parts';speakAudioChunk(token)};
- utterance.onerror=e=>{if(token!==chapterSpeech.token)return;if(e.error==='canceled'||e.error==='interrupted')return;stopChapterAudio('Audio playback error: '+e.error+'. Try another device voice.')};
- document.getElementById('audioStatus').textContent='Reading · '+(chapterSpeech.index+1)+' of '+chapterSpeech.chunks.length+' parts';
- window.speechSynthesis.speak(utterance);
-}
-document.getElementById('audioPlay').onclick=()=>{
- if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){ document.getElementById('audioStatus').textContent='This browser does not provide built-in speech. Try Chrome or install a device text-to-speech voice.';return}
- if(chapterSpeech.active&&chapterSpeech.paused){window.speechSynthesis.resume();chapterSpeech.paused=false;audioUi();document.getElementById('audioStatus').textContent='Resumed reading.';return}
- const text=audioPlainText();if(!text){document.getElementById('audioStatus').textContent='This chapter is empty. Add some text first.';return}
- stopChapterAudio('Preparing chapter audio…');chapterSpeech.chunks=audioChunks(text);chapterSpeech.index=0;chapterSpeech.active=true;chapterSpeech.paused=false;const token=chapterSpeech.token;audioUi();speakAudioChunk(token);
-};
-document.getElementById('audioPause').onclick=()=>{if(!chapterSpeech.active)return;window.speechSynthesis.pause();chapterSpeech.paused=true;audioUi();document.getElementById('audioStatus').textContent='Paused. Tap Play to resume.'};
-document.getElementById('audioStop').onclick=()=>stopChapterAudio();
-document.getElementById('audioRate').onchange=()=>{if(chapterSpeech.active&&!chapterSpeech.paused){const position=chapterSpeech.index;window.speechSynthesis.cancel();chapterSpeech.index=position;speakAudioChunk(chapterSpeech.token)}};
-document.getElementById('audioVoice').onchange=()=>{if(chapterSpeech.active&&!chapterSpeech.paused){const position=chapterSpeech.index;window.speechSynthesis.cancel();chapterSpeech.index=position;speakAudioChunk(chapterSpeech.token)}};
-if('speechSynthesis'in window){refreshAudioVoices();window.speechSynthesis.onvoiceschanged=refreshAudioVoices}
-
-
+ function splitLongSentence(sentence){
+  if(sentence.length<=MAX_CHUNK)return [sentence];
+  const pieces=sentence.match(/[^,;:—–]+[,;:—–]?|[,;:—–]+/g)||[sentence];
+  const out=[];let part='';
+  for(const piece of pieces){
+   const next=(part+' '+piece).trim();
+   if(next.length>MAX_CHUNK&&part){out.push(part);part=piece.trim()}
+   else part=next;
+  }
+  if(part){
+   if(part.length<=MAX_CHUNK)out.push(part);
+   else {
+    const words=part.split(/\s+/);let line='';
+    for(const word of words){if((line+' '+word).trim().length>MAX_CHUNK&&line){out.push(line);line=word}else line=(line+' '+word).trim()}
+    if(line)out.push(line);
+   }
+  }
+  return out;
+ }
+ function audioChunks(text){
+  const sentences=getSentences(String(text||'').replace(/\r\n/g,'\n'));
+  const chunks=[];let current='';
+  for(const sentence of sentences){
+   const parts=splitLongSentence(sentence);
+   for(const part of parts){
+    const next=(current+' '+part).trim();
+    if(next.length>MAX_CHUNK&&current){chunks.push(current);current=part}
+    else current=next;
+   }
+  }
+  if(current)chunks.push(current);
+  return chunks;
+ }
+ function refreshAudioVoices(){
+  if(!('speechSynthesis'in window))return;
+  speech.voices=window.speechSynthesis.getVoices();
+  const select=$('audioVoice'),previous=select.value;
+  select.innerHTML='';
+  const voices=speech.voices;
+  const english=voices.filter(v=>/^en(-|$)/i.test(v.lang));
+  const available=english.length?english:voices;
+  // Prefer commonly higher-quality system voices in the ordering, but never
+  // force a voice: the reader remains compatible with any installed voice.
+  const quality=/google|natural|neural|enhanced|premium/i;
+  available.sort((a,b)=>Number(quality.test(b.name))-Number(quality.test(a.name)));
+  available.forEach(v=>{
+   const option=document.createElement('option');
+   option.value=String(voices.indexOf(v));
+   option.textContent=v.name+' ('+v.lang+')'+(quality.test(v.name)?' · enhanced':'')+(v.default?' · default':'');
+   select.appendChild(option);
+  });
+  if(previous&&[...select.options].some(o=>o.value===previous))select.value=previous;
+ }
+ function audioVoice(){
+  const i=Number($('audioVoice').value);
+  return Number.isInteger(i)?speech.voices[i]||null:null;
+ }
+ function audioUi(){
+  $('audioPlay').disabled=speech.active&&!speech.paused;
+  $('audioPause').disabled=!speech.active||speech.paused;
+  $('audioStop').disabled=!speech.active;
+ }
+ function stopChapterAudio(message='Playback stopped.'){
+  speech.token++;window.speechSynthesis?.cancel();speech.active=false;speech.paused=false;speech.chunks=[];speech.index=0;audioUi();$('audioStatus').textContent=message;
+ }
+ function speakAudioChunk(token){
+  if(token!==speech.token||!speech.active)return;
+  if(speech.index>=speech.chunks.length){stopChapterAudio('Finished reading this chapter.');return}
+  const utterance=new SpeechSynthesisUtterance(speech.chunks[speech.index]);
+  const voice=audioVoice();if(voice)utterance.voice=voice;
+  utterance.rate=Number($('audioRate').value)||1;
+  utterance.pitch=1;
+  utterance.volume=1;
+  utterance.onend=()=>{
+   if(token!==speech.token||!speech.active)return;
+   speech.index++;
+   $('audioStatus').textContent='Reading · '+speech.index+' of '+speech.chunks.length+' sections';
+   speakAudioChunk(token);
+  };
+  utterance.onerror=e=>{
+   if(token!==speech.token||e.error==='canceled'||e.error==='interrupted')return;
+   stopChapterAudio('Audio playback error: '+e.error+'. Try another device voice.');
+  };
+  $('audioStatus').textContent='Reading · '+(speech.index+1)+' of '+speech.chunks.length+' sections';
+  window.speechSynthesis.speak(utterance);
+ }
+ $('audioPlay').onclick=()=>{
+  if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){
+   $('audioStatus').textContent='This browser does not provide built-in speech. Try Chrome or install a device text-to-speech voice.';return;
+  }
+  if(speech.active&&speech.paused){window.speechSynthesis.resume();speech.paused=false;audioUi();$('audioStatus').textContent='Resumed reading.';return}
+  const text=audioPlainText();
+  if(!text){$('audioStatus').textContent='This chapter is empty. Add some text first.';return}
+  stopChapterAudio('Preparing chapter audio…');
+  speech.chunks=audioChunks(text);speech.index=0;speech.active=true;speech.paused=false;
+  const token=speech.token;audioUi();speakAudioChunk(token);
+ };
+ $('audioPause').onclick=()=>{if(!speech.active)return;window.speechSynthesis.pause();speech.paused=true;audioUi();$('audioStatus').textContent='Paused. Tap Play to resume.'};
+ $('audioStop').onclick=()=>stopChapterAudio();
+ $('audioRate').onchange=()=>{
+  if(speech.active&&!speech.paused){window.speechSynthesis.cancel();speakAudioChunk(speech.token)}
+ };
+ $('audioVoice').onchange=()=>{
+  if(speech.active&&!speech.paused){window.speechSynthesis.cancel();speakAudioChunk(speech.token)}
+ };
+ if('speechSynthesis'in window){
+  refreshAudioVoices();
+  window.speechSynthesis.addEventListener?.('voiceschanged',refreshAudioVoices);
+  window.speechSynthesis.onvoiceschanged=refreshAudioVoices;
+ }
  return {stop:stopChapterAudio};
 }
 global.StoryForgeChapterAudio={init};
