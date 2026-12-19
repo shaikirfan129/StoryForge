@@ -22,7 +22,7 @@
     providerSelect.setAttribute('aria-label', 'Narration engine');
     providerSelect.style.width = '100%';
     providerSelect.style.marginTop = '8px';
-    providerSelect.innerHTML = '<option value="device">Device speech (instant)</option><option value="kokoro">Kokoro neural voice (local)</option>';
+    providerSelect.innerHTML = '<option value="device">Device speech (instant)</option><option value="kokoro">Kokoro neural voice (local)</option><option value="kitten">KittenTTS Nano (local · small)</option>';
     const firstRow = reader.querySelector('.actions');
     reader.insertBefore(providerSelect, firstRow);
     reader.insertBefore(providerLabel, providerSelect);
@@ -72,7 +72,7 @@
     function chooseEngine(provider) {
       if (controller) controller.stop();
       selectedProvider = provider;
-      if (provider === 'kokoro') {
+      if (provider === 'kitten') {\n        if (!global.StoryForgeTTS.createKittenEngine) { status.textContent = 'KittenTTS module did not load. Refresh the app.'; return; }\n        engine = global.StoryForgeTTS.createKittenEngine(message => { status.textContent = message; });\n      } else if (provider === 'kokoro') {
         if (!global.StoryForgeTTS.createKokoroEngine) {
           status.textContent = 'Kokoro module did not load. Refresh the app.';
           return;
@@ -94,7 +94,7 @@
         return;
       }
       saveChapter();
-      if (selectedProvider === 'kokoro') {
+      if (selectedProvider === 'kokoro' || selectedProvider === 'kitten') {
         $('audioPlay').disabled = true;
         try { await engine.load(); }
         catch (error) {
