@@ -2,7 +2,7 @@
 (function (global) {
   'use strict';
 
-  function splitText(text, maxLength = 220) {
+  function splitText(text, maxLength = 220, maxSentencesPerChunk = Infinity) {
     const source = String(text || '').replace(/\r\n?/g, '\n').trim();
     if (!source) return [];
     let sentences;
@@ -13,6 +13,7 @@
     }
     const chunks = [];
     let current = '';
+    let sentenceCount = 0;
     for (const sentence of sentences) {
       const units = [];
       if (Array.from(sentence).length > maxLength) {
@@ -25,10 +26,14 @@
       } else units.push(sentence);
       for (const unit of units) {
         const candidate = current ? current + ' ' + unit : unit;
-        if (Array.from(candidate).length > maxLength && current) {
+        if (current && (Array.from(candidate).length > maxLength || sentenceCount >= maxSentencesPerChunk)) {
           chunks.push(current);
           current = unit;
-        } else current = candidate;
+          sentenceCount = 1;
+        } else {
+          current = candidate;
+          if (unit === units[0]) sentenceCount++;
+        }
       }
     }
     if (current) chunks.push(current);
@@ -54,7 +59,7 @@
       if (this.active && this.paused) { this.resume(); return; }
       this.stop(false);
       this.options = { ...this.options, ...options };
-      this.chunks = splitText(text, this.engine.id === 'kokoro-local' ? 260 : 220);
+      this.chunks = this.engine.id === 'kokoro-local' ? splitText(text, 220, 1) : splitText(text, 220);
       this.index = 0;
       if (!this.chunks.length) { this.state({ status: 'empty' }); return; }
       this.active = true;
