@@ -36,19 +36,48 @@ function init({getHtml,saveChapter,plainText}){
   }
   return out;
  }
+ function detectEmotion(sentence){
+  const s=sentence.toLowerCase();
+  const has=(words)=>words.some(w=>s.includes(w));
+  if(/[!?]{2,}/.test(sentence)||has(['screamed','shouted','yelled','furious','rage','enraged','damn it','how dare']))return 'anger';
+  if(has(['terrified','terrifying','afraid','fear','horrified','panic','shaking','whispered','please don’t','help me']))return 'fear';
+  if(has(['sobbed','wept','tears','heartbroken','grief','mourn','miss you','goodbye forever']))return 'sad';
+  if(has(['laughed','giggle','excited','thrilled','amazing','wonderful','fantastic','incredible','cheered']))return 'joy';
+  if(has(['love you','darling','sweetheart','gently','softly','tenderly','held her hand','kissed']))return 'tender';
+  if(has(['perhaps','maybe','wondered','curious','why would','what if','strange']))return 'curious';
+  if(has(['suddenly','silence','footsteps','shadow','darkness','behind him','heartbeat','door creaked','somewhere in the']))return 'suspense';
+  if(/[?؟]$/.test(sentence))return 'curious';
+  return 'neutral';
+ }
  function audioChunks(text){
   const sentences=getSentences(String(text||'').replace(/\r\n/g,'\n'));
-  const chunks=[];let current='';
+  const chunks=[];let current='',emotion='neutral';
   for(const sentence of sentences){
+   const detected=detectEmotion(sentence);
    const parts=splitLongSentence(sentence);
    for(const part of parts){
     const next=(current+' '+part).trim();
-    if(next.length>MAX_CHUNK&&current){chunks.push(current);current=part}
-    else current=next;
+    if(current&&(next.length>MAX_CHUNK||detected!==emotion)){
+     chunks.push({text:current,emotion});current=part;emotion=detected;
+    }else{current=next;if(!chunks.length&&current===part)emotion=detected;}
    }
   }
-  if(current)chunks.push(current);
+  if(current)chunks.push({text:current,emotion});
   return chunks;
+ }
+ function expressiveSettings(emotion,baseRate){
+  const settings={
+   neutral:{rate:1,pitch:1,volume:1,label:'Narration'},
+   joy:{rate:1.08,pitch:1.12,volume:1,label:'Joy'},
+   sad:{rate:.88,pitch:.88,volume:.9,label:'Sadness'},
+   anger:{rate:1.12,pitch:1.08,volume:1,label:'Anger'},
+   fear:{rate:1.06,pitch:1.16,volume:.92,label:'Fear'},
+   tender:{rate:.9,pitch:1.04,volume:.88,label:'Tender'},
+   curious:{rate:1.02,pitch:1.08,volume:1,label:'Curiosity'},
+   suspense:{rate:.86,pitch:.94,volume:.92,label:'Suspense'}
+  };
+  const v=settings[emotion]||settings.neutral;
+  return {...v,rate:Math.max(.65,Math.min(2,baseRate*v.rate))};
  }
  function refreshAudioVoices(){
   if(!('speechSynthesis'in window))return;
@@ -85,11 +114,9 @@ function init({getHtml,saveChapter,plainText}){
  function speakAudioChunk(token){
   if(token!==speech.token||!speech.active)return;
   if(speech.index>=speech.chunks.length){stopChapterAudio('Finished reading this chapter.');return}
-  const utterance=new SpeechSynthesisUtterance(speech.chunks[speech.index]);
+  const section=speech.chunks[speech.index];\n  const utterance=new SpeechSynthesisUtterance(section.text);
   const voice=audioVoice();if(voice)utterance.voice=voice;
-  utterance.rate=Number($('audioRate').value)||1;
-  utterance.pitch=1;
-  utterance.volume=1;
+  const expressive=$('audioExpression')?.value!=='off';\n  const style=expressive?expressiveSettings(section.emotion,Number($('audioRate').value)||1):expressiveSettings('neutral',Number($('audioRate').value)||1);\n  utterance.rate=style.rate;\n  utterance.pitch=style.pitch;\n  utterance.volume=style.volume;
   utterance.onend=()=>{
    if(token!==speech.token||!speech.active)return;
    speech.index++;
@@ -100,7 +127,7 @@ function init({getHtml,saveChapter,plainText}){
    if(token!==speech.token||e.error==='canceled'||e.error==='interrupted')return;
    stopChapterAudio('Audio playback error: '+e.error+'. Try another device voice.');
   };
-  $('audioStatus').textContent='Reading · '+(speech.index+1)+' of '+speech.chunks.length+' sections';
+  $('audioStatus').textContent='Reading · '+(speech.index+1)+' of '+speech.chunks.length+' · '+(expressive?style.label:'Standard narration');
   window.speechSynthesis.speak(utterance);
  }
  $('audioPlay').onclick=()=>{
@@ -119,7 +146,7 @@ function init({getHtml,saveChapter,plainText}){
  $('audioRate').onchange=()=>{
   if(speech.active&&!speech.paused){window.speechSynthesis.cancel();speakAudioChunk(speech.token)}
  };
- $('audioVoice').onchange=()=>{
+ $('audioExpression')?.addEventListener('change',()=>{if(speech.active&&!speech.paused){window.speechSynthesis.cancel();speakAudioChunk(speech.token)}});\n $('audioVoice').onchange=()=>{
   if(speech.active&&!speech.paused){window.speechSynthesis.cancel();speakAudioChunk(speech.token)}
  };
  if('speechSynthesis'in window){
