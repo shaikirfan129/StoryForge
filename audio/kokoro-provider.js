@@ -2,7 +2,8 @@
 (function (global) {
   'use strict';
   const MODEL_ID = 'onnx-community/Kokoro-82M-v1.0-ONNX';
-  const MODULE_URL = 'https://esm.sh/kokoro-js@1.2.1';
+  // Use Kokoro's browser-specific ESM build; esm.sh's Node polyfills can call fs.readFile in browsers.
+  const MODULE_URL = 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js';
   const VOICES = [
     ['af_heart','Heart','en-US'],['af_bella','Bella','en-US'],['af_nicole','Nicole','en-US'],
     ['af_sarah','Sarah','en-US'],['af_sky','Sky','en-US'],['am_fenrir','Fenrir','en-US'],
