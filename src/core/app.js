@@ -7,6 +7,7 @@ import {initDirectChat} from '../modules/ai/direct-chat.js';
 import {initVihaanAssistant} from '../modules/ai/vihaan-assistant.js';
 import {initImportExport} from '../modules/import-export/controller.js';
 import {initApiKeySettings} from '../modules/account/api-key-settings.js';
+import {initLibraryViews} from '../modules/library/views.js';
 (()=>{'use strict';
 const sheets=['Identity','Characters','World & Lore','Timeline','Relationships','Plot Threads','Locations','Rules & Systems','Voice & Style','Themes','Author Decisions','Open Questions'];
 let data=loadLibrary(),kind='standalone',bookId=null,chapterId=null,sheet=sheets[0];
@@ -26,27 +27,7 @@ function setSection(name){
  if(name==='home')drawHome();
  if(name==='library')drawLibrary();
 }
-function drawHome(){
- const books=[...data.books].reverse();
- const chapters=books.reduce((n,b)=>n+(b.chapters?.length||0),0);
- const words=books.reduce((n,b)=>n+(b.chapters||[]).reduce((m,c)=>m+((String(c.text||'').replace(/<[^>]*>/g,' ').trim().match(/\S+/g)||[]).length),0),0);
- $('homeBookCount').textContent=books.length;$('homeChapterCount').textContent=chapters;$('homeWordCount').textContent=words.toLocaleString();
- $('homeRecent').innerHTML=books.length?books.slice(0,4).map(b=>'<div class="home-book" data-home-open="'+esc(b.id)+'"><div class="home-book-cover">'+(b.cover?coverMarkup(b.cover,esc):esc(b.title))+'</div><div style="min-width:0;flex:1"><strong>'+esc(b.title)+'</strong><div class="muted small">'+(b.chapters?.length||0)+' chapter(s) · '+esc(b.author||'')+'</div></div><span class="muted">›</span></div>').join(''):'<div class="empty">Your stories will appear here. Create your first story to get started.</div>';
- document.querySelectorAll('[data-home-open]').forEach(el=>el.onclick=()=>{setSection('library');openBook(el.dataset.homeOpen)});
-}
-document.querySelectorAll('[data-nav]').forEach(btn=>btn.addEventListener('click',()=>setSection(btn.dataset.nav)));
-$('homeNewBtn').onclick=()=>{kind='standalone';setSection('library');bookForm()};
-$('homeLibraryBtn').onclick=()=>setSection('library');
-$('homeAiBtn').onclick=()=>setSection('ai');
-$('aiKeyBtn').onclick=()=>$('apiKeyBtn').click();
-$('accountKeyBtn').onclick=()=>$('apiKeyBtn').click();
-$('accountBackupBtn').onclick=()=>$('exportBtn').click();
-$('accountImportBtn').onclick=()=>{setSection('library');$('importBtn').click()};
-
-function drawLibrary(){ $('libraryTitle').textContent=kind==='series'?'Series':'Standalone books';document.querySelectorAll('[data-kind]').forEach(b=>b.classList.toggle('active',b.dataset.kind===kind));const books=data.books.filter(b=>b.kind===kind);$('bookGrid').innerHTML=books.length?books.map(b=>'<article class="book" data-open="'+esc(b.id)+'" role="button" tabindex="0" aria-label="Open '+esc(b.title)+'"><div class="cover">'+(b.cover?coverMarkup(b.cover,esc):esc(b.title))+'</div><div class="bookinfo"><strong>'+esc(b.title)+'</strong><span class="muted small">'+esc(b.author||'')+'</span><div class="muted small">'+(b.chapters?.length||0)+' chapter(s)</div></div></article>').join(''):'<div class="empty" style="grid-column:1/-1">No '+(kind==='series'?'series':'books')+' yet.<br>Create one to start writing.</div>'}
-// Delegated library activation: works for taps on the cover, title, image, or card background.
-$('bookGrid').addEventListener('click',event=>{const card=event.target.closest('[data-open]');if(!card||!$('bookGrid').contains(card))return;event.preventDefault();openBook(card.dataset.open)});
-$('bookGrid').addEventListener('keydown',event=>{if(event.key!=='Enter'&&event.key!==' ')return;const card=event.target.closest('[data-open]');if(!card||!$('bookGrid').contains(card))return;event.preventDefault();openBook(card.dataset.open)});
+const {drawHome,drawLibrary}=initLibraryViews({data,$,esc,coverMarkup,setSection,openBook,getKind:()=>kind});
 function openBook(id){chapterAudio.stop('Story opened. Ready to read a chapter.');bookId=id;const b=current();if(!b)return;$('vihaanFab').classList.add('visible');$('vihaanPanel').classList.remove('open');$('libraryView').classList.add('hidden');$('bookView').classList.remove('hidden');$('bookTitle').textContent=b.title;$('bookSynopsis').textContent=b.synopsis||'No description yet.';$('bookKind').textContent=b.kind==='series'?'SERIES':'STANDALONE';$('bookCover').innerHTML=b.cover?coverMarkup(b.cover):esc(b.title); $('workspace').classList.remove('hidden');$('bibleView').classList.add('hidden');if(!Array.isArray(b.chapters))b.chapters=[];if(!b.chapters.length)b.chapters.push({id:uid(),title:'Chapter 1',text:''});chapterId=b.chapters[0].id;drawChapters();refreshVihaanContext()}
 function uid(){return 'id_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7)}
 function drawChapters(){chapterAudio.stop('Chapter changed. Ready to read the selected chapter.');const b=current(),c=activeChapter();$('chapterList').innerHTML=b.chapters.map(x=>'<button data-chapter="'+x.id+'" class="'+(x.id===chapterId?'active':'')+'">'+esc(x.title)+'</button>').join('');document.querySelectorAll('[data-chapter]').forEach(el=>el.onclick=()=>{saveChapter();chapterId=el.dataset.chapter;drawChapters()});$('chapterTitle').textContent=c?.title||'Chapter';setEditorContent($('chapterEditor'),c?.text||'',esc);$('readingPane').innerHTML=safeHtml(c?.text||'');countWords()}
