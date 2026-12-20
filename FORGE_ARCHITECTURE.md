@@ -54,3 +54,10 @@ This is the first modular foundation, not a completed multi-agent system.
 
 ## Testing note
 A successful local key save is not proof that OpenRouter accepts the key. Verify with an actual request using the user's own key and a configured model. Requests may incur provider charges.
+
+
+## Browser application module layout
+
+The application now starts at `src/main.js`, which imports the existing storage, Forge, Vihaan and audio modules in an explicit order before loading `src/core/app.js`. The HTML contains no inline application script. This is a native ES-module migration with no bundler and no change to the GitHub Pages deployment model.
+
+The app coordinator remains a transitional large module. The next safe refactor is to extract library persistence/validation, navigation, manuscript editing, import/export, and AI chat into independent feature modules behind stable interfaces. Keep the existing `storyforge.library.v1` localStorage key and version-1 backup format compatible throughout; never reset or rewrite user manuscripts as part of refactoring.
