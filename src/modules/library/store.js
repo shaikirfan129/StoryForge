@@ -1,0 +1,4 @@
+export const LIBRARY_KEY='storyforge.library.v1';
+export function loadLibrary(){try{const value=JSON.parse(localStorage.getItem(LIBRARY_KEY));if(value&&Array.isArray(value.books))return value}catch(error){console.warn('StoryForge library could not be read',error)}return {books:[]}}
+export function saveLibrary(data,onStatus=()=>{}){try{localStorage.setItem(LIBRARY_KEY,JSON.stringify(data));onStatus('Saved · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));return true}catch(error){onStatus('Storage full — export a backup');return false}}
+export function countLibraryStats(books,plainText){return books.reduce((stats,book)=>{stats.books++;stats.chapters+=(book.chapters||[]).length;stats.words+=(book.chapters||[]).reduce((n,chapter)=>n+((plainText(chapter.text).match(/\S+/g)||[]).length),0);return stats},{books:0,chapters:0,words:0})}
