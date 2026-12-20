@@ -12,12 +12,22 @@ A mobile-first, installable story-writing PWA with a browser-side Forge / SFIE A
 - Import TXT and HTML stories
 - Import and export JSON library backups
 - PWA manifest and offline service-worker shell
+- Native ES-module entry point (`src/main.js`) and application coordinator (`src/core/app.js`)
 - Dedicated `vihaan.js` assistant module for identity, author intent and book-aware workflows\n- `forge-core.js` engine for provider transport, task routing and bounded context
 - Task routing for ask, suggest, continue, draft, edit, improve, continuity review and archival summary
 - Bounded Story Bible + manuscript context builder
 - Shared OpenRouter provider adapter with timeout, request-size checks and readable error handling
 - Story Bible extraction through the Archivist task
 - Responsive mobile-first interface using the StoryForge monochrome and warm-gold palette
+
+## Source layout
+
+- `index.html`: application markup and styles; no embedded application logic.
+- `src/main.js`: explicit ES-module entry point and dependency loading order.
+- `src/core/app.js`: application coordinator and existing UI workflows, extracted without changing the browser data contract.
+- `api-key-storage.js`, `forge-core.js`, `vihaan.js`, and `audio/`: reusable storage, AI, assistant, and narration modules retained at their current URLs during this compatibility phase.
+
+This is a no-build native ES-module structure. It keeps GitHub Pages deployment static and avoids a Vite/build dependency. The coordinator is still a large module; feature-level extraction is the next refactoring stage, not something this first migration claims to have finished.
 
 ## Deploy with GitHub Pages
 

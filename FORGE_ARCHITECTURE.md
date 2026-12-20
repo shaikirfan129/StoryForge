@@ -12,7 +12,20 @@
 - User API key: stored locally through `api-key-storage.js`; read only at request time.
 - No Cloudflare, custom server, Worker, D1, Pages Function or server-side secret in this architecture.
 
-## Module boundaries\n\n### Vihaan — `vihaan.js`\n- Owns the Vihaan assistant identity and behavior contract.\n- Interprets author-facing actions: ask, suggest, continue and improve.\n- Coordinates book-aware writing requests and Story Bible extraction.\n- Receives book/chapter/key/model access through injected dependencies; it does not own storage or provider credentials.\n- Returns proposed text and structured Story Bible drafts; the UI controls preview, insertion and author approval.\n\n### Forge / SFIE — `forge-core.js`\n- Reusable intelligence engine, task router, context builder and OpenRouter transport.\n- Knows capability/task types, not the StoryForge UI or Vihaan-specific state.\n\n## Current Forge core
+## Module boundaries 
+ 
+### Vihaan — `vihaan.js` 
+- Owns the Vihaan assistant identity and behavior contract. 
+- Interprets author-facing actions: ask, suggest, continue and improve. 
+- Coordinates book-aware writing requests and Story Bible extraction. 
+- Receives book/chapter/key/model access through injected dependencies; it does not own storage or provider credentials. 
+- Returns proposed text and structured Story Bible drafts; the UI controls preview, insertion and author approval. 
+ 
+### Forge / SFIE — `forge-core.js` 
+- Reusable intelligence engine, task router, context builder and OpenRouter transport. 
+- Knows capability/task types, not the StoryForge UI or Vihaan-specific state. 
+ 
+## Current Forge core
 `forge-core.js` exposes `window.StoryForge.Forge`. `vihaan.js` exposes `window.StoryForge.Vihaan.create(dependencies)`, returning `run()` and `buildStoryBible()` workflows.
 - `route(task, instruction)`: selects a task/capability prompt.
 - `buildContext(book, chapter)`: builds bounded context from metadata, Story Bible and manuscript chapters.
@@ -41,3 +54,10 @@ This is the first modular foundation, not a completed multi-agent system.
 
 ## Testing note
 A successful local key save is not proof that OpenRouter accepts the key. Verify with an actual request using the user's own key and a configured model. Requests may incur provider charges.
+
+
+## Browser application module layout
+
+The application now starts at `src/main.js`, which imports the existing storage, Forge, Vihaan and audio modules in an explicit order before loading `src/core/app.js`. The HTML contains no inline application script. This is a native ES-module migration with no bundler and no change to the GitHub Pages deployment model.
+
+The app coordinator remains a transitional large module. The next safe refactor is to extract library persistence/validation, navigation, manuscript editing, import/export, and AI chat into independent feature modules behind stable interfaces. Keep the existing `storyforge.library.v1` localStorage key and version-1 backup format compatible throughout; never reset or rewrite user manuscripts as part of refactoring.

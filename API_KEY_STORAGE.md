@@ -29,9 +29,7 @@ The bridge is intentionally required rather than silently falling back to browse
 The API-key settings UI is in the app header. The storage adapter is loaded from `api-key-storage.js`.
 ## Remaining integration tasks
 
-These are intentionally tracked as follow-up work; they are not implemented by the current API-key settings change.
-
 - [ ] **Android native secure storage:** Add and register a Capacitor native plugin that implements the `window.StoryForgeSecureStorage` bridge. Use an AES-GCM data-encryption key generated and protected by Android Keystore, and persist only encrypted values in app-private storage. Verify get, set, and remove on a real Android build.
-- [ ] **Forge AI / OpenRouter request engine:** Build the AI writing request layer and connect it to the saved-key adapter. Read the key only at request time, send it as the OpenRouter authorization credential over HTTPS, and never log, render, export, or persist it in manuscript data. Add request/error handling and test with a user-supplied key.
+- [ ] **Live OpenRouter validation:** The browser request engine is present in `forge-core.js` and is used by Vihaan. Verify an actual request using the author's own key and chosen model; a successful local key save alone does not prove provider access.
 
-Until both tasks are complete, the PWA key settings provide local key persistence only; the Android secure bridge and actual AI generation are not available yet.
+The browser PWA supports key persistence and AI requests. Android secure storage is not complete until the native bridge is implemented and tested in an APK.
