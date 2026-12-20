@@ -134,6 +134,18 @@
     </div>
   </form>
 </dialog>
+<dialog id="storyFormDialog" style="background:#222;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(92vw,480px)">
+ <form id="storyForm">
+  <h2 id="storyFormTitle" style="margin-top:0">Create a story</h2>
+  <label for="storyTitleInput">Story title</label>
+  <input id="storyTitleInput" type="text" maxlength="160" required placeholder="Enter your story title" style="width:100%;margin:8px 0 14px">
+  <label for="storySynopsisInput">Short description <span class="muted small">(optional)</span></label>
+  <textarea id="storySynopsisInput" rows="3" maxlength="2000" placeholder="What is your story about?" style="width:100%;margin:8px 0 14px"></textarea>
+  <label for="storyAuthorInput">Author <span class="muted small">(optional)</span></label>
+  <input id="storyAuthorInput" type="text" maxlength="120" placeholder="Author name" style="width:100%;margin:8px 0 18px">
+  <div class="actions"><button type="submit" class="primary">Create story</button><button type="button" id="cancelStoryForm" class="ghost">Cancel</button></div>
+ </form>
+</dialog>
 <dialog id="clearDataDialog" style="background:#222;color:var(--ink);border:1px solid #806638;border-radius:16px;padding:20px;width:min(92vw,440px)">
  <div id="clearDataStep1"><h2 style="margin-top:0">Clear StoryForge library?</h2><p>This will permanently delete <strong id="clearDataCount"></strong> from this browser. They will disappear from both Library and Home, including their chapters and Story Bible.</p><p class="muted small">Your OpenRouter API key is not affected. Export a Backup before continuing if you may need these novels later.</p><div class="actions"><button type="button" id="clearDataContinue" class="danger">Continue</button><button type="button" id="clearDataCancel" class="ghost">Cancel</button></div></div>
  <div id="clearDataStep2" class="hidden"><h2 style="margin-top:0">Final confirmation</h2><p>Are you absolutely sure? All saved books, chapters, and Story Bible notes will be deleted from this device. This cannot be undone.</p><div class="actions"><button type="button" id="clearDataFinal" class="danger">Delete all library data</button><button type="button" id="clearDataCancelFinal" class="ghost">Cancel</button></div></div>
