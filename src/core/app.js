@@ -107,7 +107,6 @@ $('storyForm').addEventListener('submit',event=>{
 });
 $('cancelStoryForm').onclick=()=>{$('storyFormDialog').close();editingBookId=null};
 $('editBookBtn').onclick=()=>bookForm(current());
-$('editBookBtn').onclick=()=>bookForm(current());
 $('bookStatus').onchange=()=>{const b=current();if(!b)return;b.status=$('bookStatus').value;save();drawLibrary();toast('Book status updated')};
 $('vihaanFab').onclick=()=>{saveChapter();refreshVihaanContext();$('vihaanPanel').classList.toggle('open')};$('vihaanClose').onclick=()=>$('vihaanPanel').classList.remove('open');
 $('deleteBookBtn').onclick=()=>{if(confirm('Delete this story and its local notes?')){contextManager.leave();data.books=data.books.filter(b=>b.id!==bookId);save();$('bookView').classList.add('hidden');$('libraryView').classList.remove('hidden');drawLibrary()}};
