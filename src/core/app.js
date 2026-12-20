@@ -5,6 +5,7 @@ import {downloadBackup,validateBackupPayload,remapConflictingIds} from '../modul
 import {registerAppServiceWorker,setupInstallPrompt} from '../modules/pwa/lifecycle.js';
 import {initDirectChat} from '../modules/ai/direct-chat.js';
 import {initVihaanAssistant} from '../modules/ai/vihaan-assistant.js';
+import {initImportExport} from '../modules/import-export/controller.js';
 (()=>{'use strict';
 const sheets=['Identity','Characters','World & Lore','Timeline','Relationships','Plot Threads','Locations','Rules & Systems','Voice & Style','Themes','Author Decisions','Open Questions'];
 let data=loadLibrary(),kind='standalone',bookId=null,chapterId=null,sheet=sheets[0];
@@ -85,9 +86,7 @@ $('editorToolbar').addEventListener('click',e=>{const b=e.target.closest('button
 
 $('sheetText').addEventListener('input',saveSheet);$('saveSheet').onclick=()=>{saveSheet();toast('Story Bible saved')};
 $('closeBible').onclick=()=>{$('bibleView').classList.add('hidden');$('workspace').classList.remove('hidden')};
-$('exportBtn').onclick=()=>{downloadBackup(data)};
-$('importBtn').onclick=()=>$('fileInput').click();
-$('fileInput').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{if(f.name.toLowerCase().endsWith('.json')){const x=JSON.parse(await f.text()),incoming=validateBackupPayload(x,validBackupBook);if(!incoming)throw Error('This backup contains invalid or incomplete story data. Nothing was imported. Your existing library has not been changed.');if(confirm('Merge '+incoming.length+' validated stories into this library? Existing stories will be kept.')){const copies=remapConflictingIds(incoming,data.books,uid);data.books.push(...copies);save();drawLibrary();drawHome();toast('Imported '+copies.length+' validated stories')}return}const extracted=await extractDocument(f,esc),html=/<(p|div|h[1-6]|br|ul|ol)\b/i.test(extracted),plain=html?new DOMParser().parseFromString(extracted,'text/html').body.innerText:extracted;if(!plain.trim())throw Error('No selectable text found. Scanned PDFs need OCR before import.');const title=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');if(!confirm('Import "'+title+'"?\n\nPreview:\n'+plain.slice(0,1800)+'\n\nContinue?'))return;let parts=[{title:'Chapter 1',text:html?safeHtml(extracted):plainToHtml(plain)}];const matches=[...plain.matchAll(/(?:^|\n)\s*(chapter\s+(?:\d+|[ivxlcdm]+|one|two|three|four|five|six|seven|eight|nine|ten)\b[^\n]*)/gim)];if(matches.length>1){parts=[];for(let i=0;i<matches.length;i++){const from=matches[i].index+(matches[i][0].startsWith('\n')?1:0),to=i+1<matches.length?matches[i+1].index:plain.length;parts.push({title:matches[i][1].trim(),text:plainToHtml(plain.slice(from,to).trim())})}}const item={id:uid(),title,author:'',synopsis:'Imported from '+f.name,kind:'standalone',chapters:parts.map(p=>({id:uid(),title:p.title,text:p.text})),bible:Object.fromEntries(sheets.map(x=>[x,''])),sourceName:f.name};data.books.push(item);save();kind='standalone';drawLibrary();openBook(item.id);toast('Imported '+parts.length+' chapter(s)')}catch(err){alert('Import failed: '+err.message)}finally{e.target.value=''}};
+initImportExport({data,$,esc,sheets,extractDocument,downloadBackup,validateBackupPayload,remapConflictingIds,validBackupBook,plainToHtml,safeHtml,save,drawLibrary,drawHome,openBook,uid,toast,setKind:value=>{kind=value}});
 window.addEventListener('beforeunload',save);
 const installApp=setupInstallPrompt({onAvailable:()=>$('installBtn').classList.remove('hidden')});
 $('installBtn').onclick=async()=>{if(await installApp())$('installBtn').classList.add('hidden')};
