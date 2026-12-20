@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {STORY_BIBLE_SHEETS,normalizeBook,addBookDefaults,createNote} from '../src/modules/library/book-model.js';
 import {addPlannerItem} from '../src/modules/library/notes-planner.js';
 import {createBookContextManager} from '../src/modules/ai/context-manager.js';
+import {loadGoals,getTodayChallenge,recordWriting,goalProgress} from '../src/modules/goals/goal-planner.js';
+const memory=new Map();globalThis.localStorage={getItem:key=>memory.get(key)||null,setItem:(key,value)=>memory.set(key,value)};
 
 test('new books receive the twelve sheets, a standard edition, notes and planner',()=>{
  const book=addBookDefaults({id:'b1',title:'Test',chapters:[{id:'c1',title:'Chapter 1',text:''}]});
@@ -41,4 +43,11 @@ test('book context is unloaded on exit and switches cleanly between books',()=>{
  manager.leave();
  assert.equal(manager.current(),null);
  assert.deepEqual(events.at(-1),['unload','two']);
+});
+
+test('random daily target is bounded and remains fixed for the day',()=>{
+ memory.clear();const goals=loadGoals();goals.dailySettings.mode='random';const first=getTodayChallenge(goals);const second=getTodayChallenge(goals);assert.ok(first.target>=100&&first.target<=2000);assert.equal(first.target,second.target);assert.equal(first.date,second.date);
+});
+test('daily writing progress increments and goal progress is bounded',()=>{
+ memory.clear();const goals=loadGoals();const today=getTodayChallenge(goals);const before=today.words;recordWriting(goals,25);assert.equal(today.words,before+25);const progress=goalProgress({targetWords:100},150);assert.equal(progress.percent,100);assert.equal(progress.remaining,0);
 });
