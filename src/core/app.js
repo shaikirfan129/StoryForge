@@ -77,8 +77,36 @@ $('clearDataFinal').onclick=()=>{
   confirmButton.disabled=false;
  }
 };
+let editingBookId=null;
 $('newBookBtn').onclick=()=>bookForm();
-function bookForm(b){const title=prompt('Story title:',b?.title||'');if(title===null||!title.trim())return;const synopsis=prompt('Short description (optional):',b?.synopsis||'')??'';const author=prompt('Author name (optional):',b?.author||'')??'';if(b){b.title=title.trim();b.synopsis=synopsis;b.author=author;save();openBook(b.id)}else{const item=addBookDefaults({id:uid(),title:title.trim(),synopsis,author,kind,chapters:[{id:uid(),title:'Chapter 1',text:''}]});data.books.push(item);save();openBook(item.id)}}
+function bookForm(b){
+ editingBookId=b?.id||null;
+ $('storyFormTitle').textContent=b?'Edit story':'Create a story';
+ $('storyTitleInput').value=b?.title||'';
+ $('storySynopsisInput').value=b?.synopsis||'';
+ $('storyAuthorInput').value=b?.author||'';
+ $('storyFormDialog').showModal();
+ $('storyTitleInput').focus();
+}
+$('storyForm').addEventListener('submit',event=>{
+ event.preventDefault();
+ const title=$('storyTitleInput').value.trim();
+ if(!title){$('storyTitleInput').focus();return}
+ const synopsis=$('storySynopsisInput').value.trim();
+ const author=$('storyAuthorInput').value.trim();
+ if(editingBookId){
+  const book=data.books.find(item=>item.id===editingBookId);
+  if(!book){toast('This story could not be found.');return}
+  book.title=title;book.synopsis=synopsis;book.author=author;save();
+  $('storyFormDialog').close();editingBookId=null;drawLibrary();openBook(book.id);
+ }else{
+  const item=addBookDefaults({id:uid(),title,synopsis,author,kind,chapters:[{id:uid(),title:'Chapter 1',text:''}]});
+  data.books.push(item);save();
+  $('storyFormDialog').close();editingBookId=null;drawLibrary();drawHome();openBook(item.id);
+ }
+});
+$('cancelStoryForm').onclick=()=>{$('storyFormDialog').close();editingBookId=null};
+$('editBookBtn').onclick=()=>bookForm(current());
 $('editBookBtn').onclick=()=>bookForm(current());
 $('bookStatus').onchange=()=>{const b=current();if(!b)return;b.status=$('bookStatus').value;save();drawLibrary();toast('Book status updated')};
 $('vihaanFab').onclick=()=>{saveChapter();refreshVihaanContext();$('vihaanPanel').classList.toggle('open')};$('vihaanClose').onclick=()=>$('vihaanPanel').classList.remove('open');
