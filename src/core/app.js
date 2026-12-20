@@ -3,6 +3,7 @@ import {plainText,safeHtml,safeCover,coverMarkup,validBackupBook,setEditorConten
 import {extractDocument} from '../modules/import-export/document-importer.js';
 import {downloadBackup,validateBackupPayload,remapConflictingIds} from '../modules/import-export/backup-manager.js';
 import {registerAppServiceWorker,setupInstallPrompt} from '../modules/pwa/lifecycle.js';
+import {initDirectChat} from '../modules/ai/direct-chat.js';
 (()=>{'use strict';
 const KEY=LIBRARY_KEY,sheets=['Identity','Characters','World & Lore','Timeline','Relationships','Plot Threads','Locations','Rules & Systems','Voice & Style','Themes','Author Decisions','Open Questions'];
 let data=loadLibrary(),kind='standalone',bookId=null,chapterId=null,sheet=sheets[0],deferredInstall=null;
@@ -140,17 +141,7 @@ $('vihaanInsert').onclick=()=>{
 $('chapterEditor').addEventListener('mouseup',()=>{const sel=window.getSelection();if(sel?.rangeCount&&$('chapterEditor').contains(sel.anchorNode))vihaanRange=sel.getRangeAt(0).cloneRange()});
 $('chapterEditor').addEventListener('keyup',()=>{const sel=window.getSelection();if(sel?.rangeCount&&$('chapterEditor').contains(sel.anchorNode))vihaanRange=sel.getRangeAt(0).cloneRange()});
 
-// Direct Vihaan chat in the AI tab. Uses existing local OpenRouter credentials.
-const aiChatHistory=[];
-function refreshAiBookOptions(){const select=$('aiBookSelect'),previous=select.value;select.innerHTML='<option value="">General conversation · no book selected</option>'+data.books.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.title)+'</option>').join('');if(data.books.some(b=>b.id===previous))select.value=previous;}
-function addAiMessage(role,content){const chat=$('aiChat');const welcome=chat.querySelector('.chat-welcome');if(welcome)welcome.remove();const node=document.createElement('div');node.className='chat-message '+role;const name=document.createElement('span');name.className='chat-name';name.textContent=role==='user'?'YOU':'VIHAAN';node.appendChild(name);node.appendChild(document.createTextNode(content));chat.appendChild(node);chat.scrollTop=chat.scrollHeight;}
-async function sendAiMessage(){const input=$('aiMessage'),message=input.value.trim();if(!message)return;const messageSent=message;const send=$('aiSend');send.disabled=true;input.value='';addAiMessage('user',message);aiChatHistory.push({role:'user',content:message});$('aiView').classList.add('thinking');$('aiPresence').textContent='Thinking…';
- try{const key=await StoryForgeApiKeyStorage.get();if(!key)throw new Error('Add your OpenRouter API key using the API key button above.');const chosen=data.books.find(b=>b.id===$('aiBookSelect').value);let context='No manuscript selected. This is a general conversation with the author. Be helpful as Vihaan, their writing partner.';if(chosen){const built=StoryForge.Forge.buildContext(chosen,null);context=built.text+'\n\nThe author selected this manuscript for context. Treat its Story Bible and chapters as canon reference.';}const transcript=aiChatHistory.slice(-16).map(m=>(m.role==='user'?'AUTHOR':'VIHAAN')+': '+m.content).join('\n\n');const result=await StoryForge.Forge.request({apiKey:key,model:'openai/gpt-4o-mini',task:'ask',context,instruction:'You are Vihaan, the author’s direct conversational writing partner. Speak naturally and warmly. Maintain continuity with the conversation transcript. Do not claim suggestions are canon.\n\nCONVERSATION:\n'+transcript});aiChatHistory.push({role:'assistant',content:result.content});addAiMessage('assistant',result.content);}
- catch(error){const message=error?.message||String(error);addAiMessage('assistant','I couldn’t respond: '+message);const last=aiChatHistory[aiChatHistory.length-1];if(last?.role==='user'&&last.content===messageSent)aiChatHistory.pop();}
- finally{$('aiView').classList.remove('thinking');$('aiPresence').textContent='Ready when you are';send.disabled=false;input.focus();}}
-$('aiSend').onclick=sendAiMessage;$('aiMessage').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAiMessage()}});$('aiBookSelect').onchange=()=>{const b=data.books.find(x=>x.id===$('aiBookSelect').value);$('aiPresence').textContent=b?'Context: '+b.title:'Ready when you are'};const originalSetSection=setSection;setSection=function(name){originalSetSection(name);if(name==='ai')refreshAiBookOptions()};
-
-
+initDirectChat({data,$,esc,setSection,refreshAiBookOptions});
 
 $('uploadCoverBtn').onclick=()=>$('coverInput').click();
 $('removeCoverBtn').onclick=()=>{const b=current();if(!b)return;b.cover='';save();openBook(b.id);drawLibrary();toast('Cover removed')};
