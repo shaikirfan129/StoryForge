@@ -1,4 +1,4 @@
-const CACHE='storyforge-shell-v36';
+const CACHE='storyforge-shell-v37';
 const CORE=['./','./index.html','./manifest.webmanifest','./icons/icon.svg','./api-key-storage.js','./forge-core.js','./vihaan.js','./chapter-audio-reader.js','./src/main.js','./src/core/app.js','./src/modules/library/store.js','./src/modules/library/book-model.js','./src/modules/library/notes-planner.js','./src/modules/goals/goal-planner.js','./src/modules/ai/context-manager.js','./src/modules/editor/content.js','./src/modules/import-export/document-importer.js','./src/modules/import-export/backup-manager.js','./src/modules/pwa/lifecycle.js','./src/modules/ai/direct-chat.js','./src/modules/ai/vihaan-assistant.js','./src/modules/import-export/controller.js','./src/modules/account/api-key-settings.js','./src/modules/library/views.js','./audio/tts-adapter.js','./audio/kokoro-provider.js','./audio/kitten-provider.js','./audio/narration-controller.js'];
 self.addEventListener('install',event=>{
   self.skipWaiting();
