@@ -74,7 +74,7 @@ $('bibleBtn').onclick=()=>{saveChapter();$('workspace').classList.add('hidden');
 function drawSheets(){const b=current();$('sheetTabs').innerHTML=sheets.map(n=>'<button data-sheet="'+esc(n)+'" class="'+(n===sheet?'active':'')+'">'+esc(n)+'</button>').join('');document.querySelectorAll('[data-sheet]').forEach(el=>el.onclick=()=>{saveSheet();sheet=el.dataset.sheet;drawSheets()});$('sheetLabel').textContent=sheet;$('sheetText').value=b.bible?.[sheet]||''}
 function saveSheet(){const b=current();b.bible=b.bible||{};b.bible[sheet]=$('sheetText').value;save()}
 
-const {refreshVihaanContext}=initVihaanAssistant({data,current,activeChapter,saveChapter,refreshVihaanContext:()=>{},$,sheets,plainText,safeHtml,toast,countWords});
+const {refreshVihaanContext}=initVihaanAssistant({data,current,activeChapter,saveChapter,$,sheets,plainText,safeHtml,toast,countWords});
 
 initDirectChat({data,$,esc,setSection,refreshAiBookOptions});
 
