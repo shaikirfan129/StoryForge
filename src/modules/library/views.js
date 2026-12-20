@@ -1,0 +1,25 @@
+export function initLibraryViews({data,$,esc,coverMarkup,setSection,openBook,getKind}){
+function drawHome(){
+ const books=[...data.books].reverse();
+ const chapters=books.reduce((n,b)=>n+(b.chapters?.length||0),0);
+ const words=books.reduce((n,b)=>n+(b.chapters||[]).reduce((m,c)=>m+((String(c.text||'').replace(/<[^>]*>/g,' ').trim().match(/\S+/g)||[]).length),0),0);
+ $('homeBookCount').textContent=books.length;$('homeChapterCount').textContent=chapters;$('homeWordCount').textContent=words.toLocaleString();
+ $('homeRecent').innerHTML=books.length?books.slice(0,4).map(b=>'<div class="home-book" data-home-open="'+esc(b.id)+'"><div class="home-book-cover">'+(b.cover?coverMarkup(b.cover,esc):esc(b.title))+'</div><div style="min-width:0;flex:1"><strong>'+esc(b.title)+'</strong><div class="muted small">'+(b.chapters?.length||0)+' chapter(s) · '+esc(b.author||'')+'</div></div><span class="muted">›</span></div>').join(''):'<div class="empty">Your stories will appear here. Create your first story to get started.</div>';
+ document.querySelectorAll('[data-home-open]').forEach(el=>el.onclick=()=>{setSection('library');openBook(el.dataset.homeOpen)});
+}
+document.querySelectorAll('[data-nav]').forEach(btn=>btn.addEventListener('click',()=>setSection(btn.dataset.nav)));
+$('homeNewBtn').onclick=()=>{kind='standalone';setSection('library');bookForm()};
+$('homeLibraryBtn').onclick=()=>setSection('library');
+$('homeAiBtn').onclick=()=>setSection('ai');
+$('aiKeyBtn').onclick=()=>$('apiKeyBtn').click();
+$('accountKeyBtn').onclick=()=>$('apiKeyBtn').click();
+$('accountBackupBtn').onclick=()=>$('exportBtn').click();
+$('accountImportBtn').onclick=()=>{setSection('library');$('importBtn').click()};
+
+function drawLibrary(){ $('libraryTitle').textContent=getKind()==='series'?'Series':'Standalone books';document.querySelectorAll('[data-kind]').forEach(b=>b.classList.toggle('active',b.dataset.kind===kind));const books=data.books.filter(b=>b.kind===getKind());$('bookGrid').innerHTML=books.length?books.map(b=>'<article class="book" data-open="'+esc(b.id)+'" role="button" tabindex="0" aria-label="Open '+esc(b.title)+'"><div class="cover">'+(b.cover?coverMarkup(b.cover,esc):esc(b.title))+'</div><div class="bookinfo"><strong>'+esc(b.title)+'</strong><span class="muted small">'+esc(b.author||'')+'</span><div class="muted small">'+(b.chapters?.length||0)+' chapter(s)</div></div></article>').join(''):'<div class="empty" style="grid-column:1/-1">No '+(getKind()==='series'?'series':'books')+' yet.<br>Create one to start writing.</div>'}
+// Delegated library activation: works for taps on the cover, title, image, or card background.
+$('bookGrid').addEventListener('click',event=>{const card=event.target.closest('[data-open]');if(!card||!$('bookGrid').contains(card))return;event.preventDefault();openBook(card.dataset.open)});
+$('bookGrid').addEventListener('keydown',event=>{if(event.key!=='Enter'&&event.key!==' ')return;const card=event.target.closest('[data-open]');if(!card||!$('bookGrid').contains(card))return;event.preventDefault();openBook(card.dataset.open)});
+
+return {drawHome,drawLibrary};
+}
