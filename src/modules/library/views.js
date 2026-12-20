@@ -8,7 +8,7 @@ function drawHome(){
  document.querySelectorAll('[data-home-open]').forEach(el=>el.onclick=()=>{setSection('library');openBook(el.dataset.homeOpen)});
 }
 document.addEventListener('click',event=>{const btn=event.target.closest('[data-nav]');if(!btn)return;event.preventDefault();setSection(btn.dataset.nav)});
-$('homeNewBtn').onclick=()=>{setKind('standalone');setSection('library');$('newBookBtn').click()};
+
 $('homeLibraryBtn').onclick=()=>setSection('library');
 $('homeAiBtn').onclick=()=>setSection('ai');
 $('aiKeyBtn').onclick=()=>$('apiKeyBtn').click();
