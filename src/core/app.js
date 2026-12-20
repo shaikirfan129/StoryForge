@@ -53,7 +53,7 @@ function bookForm(b){const title=prompt('Story title:',b?.title||'');if(title===
 $('editBookBtn').onclick=()=>bookForm(current());
 $('bookStatus').onchange=()=>{const b=current();if(!b)return;b.status=$('bookStatus').value;save();drawLibrary();toast('Book status updated')};
 $('vihaanFab').onclick=()=>{saveChapter();refreshVihaanContext();$('vihaanPanel').classList.toggle('open')};$('vihaanClose').onclick=()=>$('vihaanPanel').classList.remove('open');
-$('deleteBookBtn').onclick=()=>{if(confirm('Delete this story and its local notes?')){data.books=data.books.filter(b=>b.id!==bookId);save();$('bookView').classList.add('hidden');$('libraryView').classList.remove('hidden');drawLibrary()}};
+$('deleteBookBtn').onclick=()=>{if(confirm('Delete this story and its local notes?')){contextManager.leave();data.books=data.books.filter(b=>b.id!==bookId);save();$('bookView').classList.add('hidden');$('libraryView').classList.remove('hidden');drawLibrary()}};
 $('addChapterBtn').onclick=()=>{saveChapter();const b=current(),c={id:uid(),title:'Chapter '+(b.chapters.length+1),text:''};b.chapters.push(c);chapterId=c.id;save();drawChapters()};
 $('deleteChapterBtn').onclick=()=>{const b=current(),c=activeChapter();if(!b||!c)return;if(!confirm('Permanently delete “'+c.title+'”? This chapter text cannot be recovered from the app.'))return;saveChapter();const index=b.chapters.findIndex(x=>x.id===chapterId);b.chapters=b.chapters.filter(x=>x.id!==chapterId);chapterId=b.chapters.length?b.chapters[Math.min(index,b.chapters.length-1)].id:null;save();drawChapters();toast('Chapter deleted')};
 $('importChapterBtn').onclick=()=>{const b=current();if(!b){alert('Open a story first.');return}$('chapterFileInput').click()};
