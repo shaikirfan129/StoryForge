@@ -48,7 +48,35 @@ document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{kind=b.datase
 $('clearLibraryBtn').onclick=()=>{if(!data.books.length){toast('Library is already empty');return}$('clearDataCount').textContent=data.books.length+' book(s) and all their chapters';$('clearDataStep1').classList.remove('hidden');$('clearDataStep2').classList.add('hidden');$('clearDataDialog').showModal()};
 $('clearDataCancel').onclick=()=>$('clearDataDialog').close();$('clearDataCancelFinal').onclick=()=>$('clearDataDialog').close();
 $('clearDataContinue').onclick=()=>{$('clearDataStep1').classList.add('hidden');$('clearDataStep2').classList.remove('hidden')};
-$('clearDataFinal').onclick=()=>{chapterAudio.stop('All stories cleared.');contextManager.leave();data.books=[];bookId=null;chapterId=null;save();$('bookView').classList.add('hidden');$('libraryView').classList.remove('hidden');$('vihaanFab').classList.remove('visible');$('vihaanPanel').classList.remove('open');$('bibleView').classList.add('hidden');$('notesView').classList.add('hidden');$('plannerView').classList.add('hidden');$('workspace').classList.remove('hidden');drawLibrary();drawHome();$('clearDataDialog').close();toast('All stories removed from Library and Home')};
+$('clearDataFinal').onclick=()=>{
+ const confirmButton=$('clearDataFinal');
+ confirmButton.disabled=true;
+ try{
+  data.books=[];
+  bookId=null;
+  chapterId=null;
+  const saved=saveLibrary(data,message=>{$('saveStatus').textContent=message});
+  contextManager.leave();
+  try{chapterAudio.stop('All stories cleared.')}catch(error){console.warn('Audio stop skipped',error)}
+  $('bookView').classList.add('hidden');
+  $('libraryView').classList.remove('hidden');
+  $('vihaanFab').classList.remove('visible');
+  $('vihaanPanel').classList.remove('open');
+  $('bibleView').classList.add('hidden');
+  $('notesView').classList.add('hidden');
+  $('plannerView').classList.add('hidden');
+  $('workspace').classList.remove('hidden');
+  drawLibrary();
+  drawHome();
+  $('clearDataDialog').close();
+  toast(saved?'All stories removed from Library and Home':'Stories cleared in this session, but browser storage could not be updated. Check available device storage.');
+ }catch(error){
+  console.error('StoryForge clear-data failed',error);
+  toast('Could not clear library data. Please try again.');
+ }finally{
+  confirmButton.disabled=false;
+ }
+};
 $('newBookBtn').onclick=()=>bookForm();
 function bookForm(b){const title=prompt('Story title:',b?.title||'');if(title===null||!title.trim())return;const synopsis=prompt('Short description (optional):',b?.synopsis||'')??'';const author=prompt('Author name (optional):',b?.author||'')??'';if(b){b.title=title.trim();b.synopsis=synopsis;b.author=author;save();openBook(b.id)}else{const item=addBookDefaults({id:uid(),title:title.trim(),synopsis,author,kind,chapters:[{id:uid(),title:'Chapter 1',text:''}]});data.books.push(item);save();openBook(item.id)}}
 $('editBookBtn').onclick=()=>bookForm(current());
