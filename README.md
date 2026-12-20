@@ -26,9 +26,12 @@ A mobile-first, installable story-writing PWA with a browser-side Forge / SFIE A
 - `src/main.js`: explicit ES-module entry point and dependency loading order.
 - `src/core/app.js`: thin application composition layer and remaining screen event wiring.
 - `src/modules/library/store.js`: local library persistence and aggregate statistics.
+- `src/modules/library/views.js`: Home and Library rendering and interactions.
 - `src/modules/editor/content.js`: safe rich-text rendering, cover validation, text conversion and backup record validation.
 - `src/modules/import-export/document-importer.js`: TXT, HTML, RTF, DOCX, PDF, EPUB and ODT extraction.
 - `src/modules/import-export/backup-manager.js`: versioned backup creation, validation and ID collision handling.
+- `src/modules/import-export/controller.js`: import/export UI and workflow orchestration.
+- `src/modules/account/api-key-settings.js`: OpenRouter key settings UI and local storage workflow.
 - `src/modules/ai/vihaan-assistant.js`: book-aware Vihaan actions and Story Bible workflow.
 - `src/modules/ai/direct-chat.js`: direct Vihaan chat and selected-manuscript context.
 - `src/modules/pwa/lifecycle.js`: service-worker registration and install prompt lifecycle.
