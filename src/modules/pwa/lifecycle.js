@@ -1,0 +1,2 @@
+export function registerAppServiceWorker(){if(!('serviceWorker'in navigator))return;navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'}).then(registration=>registration.update()).catch(error=>console.warn('StoryForge update check failed',error))}
+export function setupInstallPrompt({onAvailable}){let deferred=null;window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferred=event;onAvailable()});return async function install(){if(!deferred)return false;deferred.prompt();await deferred.userChoice;deferred=null;return true}}
