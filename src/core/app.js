@@ -78,15 +78,17 @@ $('clearDataFinal').onclick=()=>{
  }
 };
 let editingBookId=null;
-$('newBookBtn').onclick=()=>bookForm();
+document.addEventListener('click',event=>{const trigger=event.target.closest('#newBookBtn');if(!trigger)return;event.preventDefault();event.stopPropagation();bookForm()});
 function bookForm(b){
  editingBookId=b?.id||null;
  $('storyFormTitle').textContent=b?'Edit story':'Create a story';
  $('storyTitleInput').value=b?.title||'';
  $('storySynopsisInput').value=b?.synopsis||'';
  $('storyAuthorInput').value=b?.author||'';
- $('storyFormDialog').showModal();
- $('storyTitleInput').focus();
+ $('storyFormDialog').classList.remove('hidden');
+ $('storyFormDialog').setAttribute('aria-hidden','false');
+ document.body.style.overflow='hidden';
+ requestAnimationFrame(()=>$('storyTitleInput').focus());
 }
 $('storyForm').addEventListener('submit',event=>{
  event.preventDefault();
@@ -98,14 +100,17 @@ $('storyForm').addEventListener('submit',event=>{
   const book=data.books.find(item=>item.id===editingBookId);
   if(!book){toast('This story could not be found.');return}
   book.title=title;book.synopsis=synopsis;book.author=author;save();
-  $('storyFormDialog').close();editingBookId=null;drawLibrary();openBook(book.id);
+  closeStoryForm();drawLibrary();openBook(book.id);
  }else{
   const item=addBookDefaults({id:uid(),title,synopsis,author,kind,chapters:[{id:uid(),title:'Chapter 1',text:''}]});
   data.books.push(item);save();
-  $('storyFormDialog').close();editingBookId=null;drawLibrary();drawHome();openBook(item.id);
+  closeStoryForm();drawLibrary();drawHome();openBook(item.id);
  }
 });
-$('cancelStoryForm').onclick=()=>{$('storyFormDialog').close();editingBookId=null};
+function closeStoryForm(){$('storyFormDialog').classList.add('hidden');$('storyFormDialog').setAttribute('aria-hidden','true');document.body.style.overflow='';editingBookId=null}
+$('cancelStoryForm').onclick=closeStoryForm;
+$('storyFormDialog').addEventListener('click',event=>{if(event.target===$('storyFormDialog'))closeStoryForm()});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('storyFormDialog').classList.contains('hidden'))closeStoryForm()});
 $('editBookBtn').onclick=()=>bookForm(current());
 $('bookStatus').onchange=()=>{const b=current();if(!b)return;b.status=$('bookStatus').value;save();drawLibrary();toast('Book status updated')};
 $('vihaanFab').onclick=()=>{saveChapter();refreshVihaanContext();$('vihaanPanel').classList.toggle('open')};$('vihaanClose').onclick=()=>$('vihaanPanel').classList.remove('open');
