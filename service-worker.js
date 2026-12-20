@@ -1,4 +1,4 @@
-const CACHE='storyforge-shell-v30';
+const CACHE='storyforge-shell-v31';
 const CORE=['./','./index.html','./manifest.webmanifest','./icons/icon.svg','./api-key-storage.js','./forge-core.js','./vihaan.js','./chapter-audio-reader.js','./audio/tts-adapter.js','./audio/kokoro-provider.js','./audio/kitten-provider.js','./audio/narration-controller.js'];
 self.addEventListener('install',event=>{
   self.skipWaiting();
@@ -23,8 +23,14 @@ self.addEventListener('fetch',event=>{
     }).catch(()=>caches.match(event.request).then(cached=>cached||caches.match('./index.html'))));
     return;
   }
-  event.respondWith(caches.match(event.request).then(cached=>cached||fetch(event.request).then(response=>{
-    if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy));}
-    return response;
-  }).catch(()=>caches.match('./index.html'))));
+  event.respondWith(caches.match(event.request).then(async cached=>{
+    if(cached)return cached;
+    try{
+      const response=await fetch(event.request);
+      if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy));}
+      return response;
+    }catch(error){
+      return new Response('This resource is unavailable offline.',{status:503,statusText:'Service Unavailable',headers:{'Content-Type':'text/plain; charset=utf-8'}});
+    }
+  }));
 });
