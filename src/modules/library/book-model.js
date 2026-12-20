@@ -7,7 +7,7 @@ export const STORY_BIBLE_SHEETS = [
 const LEGACY_SHEET_MAP = {
   'Identity':'Story Overview',
   'Characters':'Characters',
-  'World & Lore':'World-building',
+  'World & Lore':['Lore and History','World-building'],
   'Timeline':'Timeline',
   'Relationships':'Factions and Relationships',
   'Plot Threads':'Story Arcs',
