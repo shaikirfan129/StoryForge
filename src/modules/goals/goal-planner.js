@@ -1,10 +1,10 @@
 const STORAGE_KEY='storyforge.goals.v1';
 const today=()=>new Date().toLocaleDateString('en-CA');
-export function loadGoals(){try{const value=JSON.parse(localStorage.getItem(STORAGE_KEY));if(value&&Array.isArray(value.goals)&&Array.isArray(value.dailyHistory))return value}catch(error){console.warn('Goal data unavailable',error)}return {goals:[],dailyHistory:[],dailySettings:{mode:'manual',target:500,weeklyPlan:{}}}}
+export function loadGoals(){try{const value=JSON.parse(localStorage.getItem(STORAGE_KEY));if(value&&Array.isArray(value.goals)&&Array.isArray(value.dailyHistory))return {...value,dailySettings:{mode:'manual',target:500,weeklyPlan:{},...(value.dailySettings||{})}}}catch(error){console.warn('Goal data unavailable',error)}return {goals:[],dailyHistory:[],dailySettings:{mode:'manual',target:500,weeklyPlan:{}}}}
 export function saveGoals(data){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));return true}catch(error){console.warn('Goal data could not be saved',error);return false}}
 export function getTodayChallenge(data){
  const key=today();let record=data.dailyHistory.find(item=>item.date===key);
- if(!record){let target=Number(data.dailySettings.target)||500;if(data.dailySettings.mode==='random')target=100+Math.floor(Math.random()*1901);if(data.dailySettings.mode==='weekly'){const day=new Date().getDay();target=Number(data.dailySettings.weeklyPlan?.[day])||target;}record={date:key,target,words:0,status:'active'};data.dailyHistory.push(record);saveGoals(data);}
+ if(!record){data.dailyHistory.forEach(item=>{if(item.status==='active'&&item.date<key)item.status='missed'});let target=Number(data.dailySettings.target)||500;if(data.dailySettings.mode==='random')target=100+Math.floor(Math.random()*1901);if(data.dailySettings.mode==='weekly'){const day=new Date().getDay();target=Number(data.dailySettings.weeklyPlan?.[day])||target;}record={date:key,target,words:0,status:'active'};data.dailyHistory.push(record);saveGoals(data);}
  return record;
 }
 export function recordWriting(data,wordDelta){
