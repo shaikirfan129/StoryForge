@@ -4,6 +4,7 @@ import {addBookNote,addPlannerItem} from '../modules/library/notes-planner.js';
 import {loadGoals,saveGoals,getTodayChallenge,recordWriting,goalProgress} from '../modules/goals/goal-planner.js';
 import {createBookContextManager} from '../modules/ai/context-manager.js';
 import {plainText,safeHtml,coverMarkup,validBackupBook,setEditorContent,plainToHtml} from '../modules/editor/content.js';
+import {countWords as countWordsInText} from '../modules/editor/word-count.js';
 import {extractDocument} from '../modules/import-export/document-importer.js';
 import {downloadBackup,validateBackupPayload,remapConflictingIds} from '../modules/import-export/backup-manager.js';
 import {registerAppServiceWorker,setupInstallPrompt} from '../modules/pwa/lifecycle.js';
@@ -37,9 +38,9 @@ function setSection(name){
 const {drawHome,drawLibrary}=initLibraryViews({data,$,esc,coverMarkup,setSection,openBook,getKind:()=>kind,setKind:value=>{kind=value}});
 function openBook(id){chapterAudio.stop('Story opened. Ready to read a chapter.');bookId=id;const b=current();if(!b)return;contextManager.enter(b);if($('bookStatus'))$('bookStatus').value=b.status||'priority-1';$('vihaanFab').classList.add('visible');$('vihaanPanel').classList.remove('open');$('libraryView').classList.add('hidden');$('bookView').classList.remove('hidden');$('bookTitle').textContent=b.title;$('bookSynopsis').textContent=b.synopsis||'No description yet.';$('bookKind').textContent=b.kind==='series'?'SERIES':'STANDALONE';$('bookCover').innerHTML=b.cover?coverMarkup(b.cover):esc(b.title); $('workspace').classList.remove('hidden');$('bibleView').classList.add('hidden');$('notesView').classList.add('hidden');$('plannerView').classList.add('hidden');if(!Array.isArray(b.chapters))b.chapters=[];if(!b.chapters.length)b.chapters.push({id:uid(),title:'Chapter 1',text:''});chapterId=b.chapters[0].id;drawChapters();refreshVihaanContext()}
 function uid(){return 'id_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7)}
-function drawChapters(){chapterAudio.stop('Chapter changed. Ready to read the selected chapter.');const b=current(),c=activeChapter();contextManager.update(b?.editions?.[0]||null,c);$('chapterList').innerHTML=b.chapters.map(x=>'<button data-chapter="'+x.id+'" class="'+(x.id===chapterId?'active':'')+'">'+esc(x.title)+'</button>').join('');document.querySelectorAll('[data-chapter]').forEach(el=>el.onclick=()=>{saveChapter();chapterId=el.dataset.chapter;drawChapters()});$('chapterTitle').textContent=c?.title||'Chapter';setEditorContent($('chapterEditor'),c?.text||'',esc);$('readingPane').innerHTML=safeHtml(c?.text||'');lastSavedWords=plainText(c?.text||'').match(/\\S+/g)?.length||0;countWords()}
+function drawChapters(){chapterAudio.stop('Chapter changed. Ready to read the selected chapter.');const b=current(),c=activeChapter();contextManager.update(b?.editions?.[0]||null,c);$('chapterList').innerHTML=b.chapters.map(x=>'<button data-chapter="'+x.id+'" class="'+(x.id===chapterId?'active':'')+'">'+esc(x.title)+'</button>').join('');document.querySelectorAll('[data-chapter]').forEach(el=>el.onclick=()=>{saveChapter();chapterId=el.dataset.chapter;drawChapters()});$('chapterTitle').textContent=c?.title||'Chapter';setEditorContent($('chapterEditor'),c?.text||'',esc);$('readingPane').innerHTML=safeHtml(c?.text||'');lastSavedWords=countWordsInText(plainText(c?.text||''));countWords()}
 function countWords(){const t=$('chapterEditor').innerText.trim();$('wordCount').textContent=(t?t.split(/\s+/).length:0)+' words'}
-function saveChapter(){const c=activeChapter();if(c){const next=$('chapterEditor').innerHTML;const words=plainText(next).match(/\\S+/g)?.length||0;const delta=words-lastSavedWords;if(delta>0){recordWriting(goals,delta);drawGoalWidgets()}lastSavedWords=words;c.text=next;save()}}
+function saveChapter(){const c=activeChapter();if(c){const next=$('chapterEditor').innerHTML;const words=countWordsInText(plainText(next));const delta=words-lastSavedWords;if(delta>0){recordWriting(goals,delta);drawGoalWidgets()}lastSavedWords=words;c.text=next;save()}}
 $('chapterEditor').addEventListener('input',()=>{saveChapter();$('readingPane').innerHTML=safeHtml($('chapterEditor').innerHTML);countWords()});
 
 const chapterAudio=StoryForgeChapterAudio.init({getHtml:()=> $('chapterEditor').innerHTML,saveChapter,plainText});
@@ -78,15 +79,17 @@ $('clearDataFinal').onclick=()=>{
  }
 };
 let editingBookId=null;
-$('newBookBtn').onclick=()=>bookForm();
+document.addEventListener('click',event=>{const trigger=event.target.closest('#newBookBtn');if(!trigger)return;event.preventDefault();event.stopPropagation();bookForm()});
 function bookForm(b){
  editingBookId=b?.id||null;
  $('storyFormTitle').textContent=b?'Edit story':'Create a story';
  $('storyTitleInput').value=b?.title||'';
  $('storySynopsisInput').value=b?.synopsis||'';
  $('storyAuthorInput').value=b?.author||'';
- $('storyFormDialog').showModal();
- $('storyTitleInput').focus();
+ $('storyFormDialog').classList.remove('hidden');
+ $('storyFormDialog').setAttribute('aria-hidden','false');
+ document.body.style.overflow='hidden';
+ requestAnimationFrame(()=>$('storyTitleInput').focus());
 }
 $('storyForm').addEventListener('submit',event=>{
  event.preventDefault();
@@ -98,14 +101,17 @@ $('storyForm').addEventListener('submit',event=>{
   const book=data.books.find(item=>item.id===editingBookId);
   if(!book){toast('This story could not be found.');return}
   book.title=title;book.synopsis=synopsis;book.author=author;save();
-  $('storyFormDialog').close();editingBookId=null;drawLibrary();openBook(book.id);
+  closeStoryForm();drawLibrary();openBook(book.id);
  }else{
   const item=addBookDefaults({id:uid(),title,synopsis,author,kind,chapters:[{id:uid(),title:'Chapter 1',text:''}]});
   data.books.push(item);save();
-  $('storyFormDialog').close();editingBookId=null;drawLibrary();drawHome();openBook(item.id);
+  closeStoryForm();drawLibrary();drawHome();openBook(item.id);
  }
 });
-$('cancelStoryForm').onclick=()=>{$('storyFormDialog').close();editingBookId=null};
+function closeStoryForm(){$('storyFormDialog').classList.add('hidden');$('storyFormDialog').setAttribute('aria-hidden','true');document.body.style.overflow='';editingBookId=null}
+$('cancelStoryForm').onclick=closeStoryForm;
+$('storyFormDialog').addEventListener('click',event=>{if(event.target===$('storyFormDialog'))closeStoryForm()});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('storyFormDialog').classList.contains('hidden'))closeStoryForm()});
 $('editBookBtn').onclick=()=>bookForm(current());
 $('bookStatus').onchange=()=>{const b=current();if(!b)return;b.status=$('bookStatus').value;save();drawLibrary();toast('Book status updated')};
 $('vihaanFab').onclick=()=>{saveChapter();refreshVihaanContext();$('vihaanPanel').classList.toggle('open')};$('vihaanClose').onclick=()=>$('vihaanPanel').classList.remove('open');

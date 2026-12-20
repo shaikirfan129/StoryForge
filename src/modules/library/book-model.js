@@ -34,7 +34,10 @@ export function normalizeBook(book) {
   Object.entries(LEGACY_SHEET_MAP).forEach(([oldName,newName]) => {
     const value=typeof legacy[oldName]==='string'?legacy[oldName]:'';
     if (!value.trim()) return;
-    (Array.isArray(newName)?newName:[newName]).forEach(target => { migrated[target] = [migrated[target], value].filter(Boolean).join('\n\n'); });
+    (Array.isArray(newName)?newName:[newName]).forEach(target => {
+      if (migrated[target] === value) return;
+      migrated[target] = [migrated[target], value].filter(Boolean).join('\n\n');
+    });
   });
   book.bible = migrated;
   if (!Array.isArray(book.notes)) book.notes=[];
