@@ -24,16 +24,17 @@ function activeChapter(){return current()?.chapters.find(c=>c.id===chapterId)}
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',1800)}
 let activeSection='home';
 function setSection(name){
+ if(!['home','library','ai','account'].includes(name))return;
  if(name==='library'&&$('bookView').classList.contains('hidden')===false){saveChapter();contextManager.leave();$('vihaanFab').classList.remove('visible');$('vihaanPanel').classList.remove('open');$('bookView').classList.add('hidden');}
  if(name!=='library'&&!$('bookView').classList.contains('hidden')){saveChapter();contextManager.leave();$('bookView').classList.add('hidden');$('vihaanFab').classList.remove('visible');$('vihaanPanel').classList.remove('open');}
  if(name!=='library'&&$('bibleView').classList.contains('hidden')===false){saveSheet();$('bibleView').classList.add('hidden');$('workspace').classList.remove('hidden');}
  activeSection=name;
  ['home','library','ai','account'].forEach(key=>$(key+'View').classList.toggle('hidden',key!==name));
- document.querySelectorAll('[data-nav]').forEach(btn=>{const on=btn.dataset.nav===name;btn.classList.toggle('active',on);if(on)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current')});
+ document.querySelectorAll('[data-nav]').forEach(btn=>{const on=btn.dataset.nav===name;btn.classList.toggle('active',on);btn.setAttribute('aria-current',on?'page':'false');});
  if(name==='home'){drawHome();drawGoalWidgets();}
  if(name==='library')drawLibrary();
 }
-const {drawHome,drawLibrary}=initLibraryViews({data,$,esc,coverMarkup,setSection,openBook,getKind:()=>kind});
+const {drawHome,drawLibrary}=initLibraryViews({data,$,esc,coverMarkup,setSection,openBook,getKind:()=>kind,setKind:value=>{kind=value}});
 function openBook(id){chapterAudio.stop('Story opened. Ready to read a chapter.');bookId=id;const b=current();if(!b)return;contextManager.enter(b);if($('bookStatus'))$('bookStatus').value=b.status||'priority-1';$('vihaanFab').classList.add('visible');$('vihaanPanel').classList.remove('open');$('libraryView').classList.add('hidden');$('bookView').classList.remove('hidden');$('bookTitle').textContent=b.title;$('bookSynopsis').textContent=b.synopsis||'No description yet.';$('bookKind').textContent=b.kind==='series'?'SERIES':'STANDALONE';$('bookCover').innerHTML=b.cover?coverMarkup(b.cover):esc(b.title); $('workspace').classList.remove('hidden');$('bibleView').classList.add('hidden');$('notesView').classList.add('hidden');$('plannerView').classList.add('hidden');if(!Array.isArray(b.chapters))b.chapters=[];if(!b.chapters.length)b.chapters.push({id:uid(),title:'Chapter 1',text:''});chapterId=b.chapters[0].id;drawChapters();refreshVihaanContext()}
 function uid(){return 'id_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7)}
 function drawChapters(){chapterAudio.stop('Chapter changed. Ready to read the selected chapter.');const b=current(),c=activeChapter();contextManager.update(b?.editions?.[0]||null,c);$('chapterList').innerHTML=b.chapters.map(x=>'<button data-chapter="'+x.id+'" class="'+(x.id===chapterId?'active':'')+'">'+esc(x.title)+'</button>').join('');document.querySelectorAll('[data-chapter]').forEach(el=>el.onclick=()=>{saveChapter();chapterId=el.dataset.chapter;drawChapters()});$('chapterTitle').textContent=c?.title||'Chapter';setEditorContent($('chapterEditor'),c?.text||'',esc);$('readingPane').innerHTML=safeHtml(c?.text||'');lastSavedWords=plainText(c?.text||'').match(/\\S+/g)?.length||0;countWords()}
@@ -47,7 +48,35 @@ document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{kind=b.datase
 $('clearLibraryBtn').onclick=()=>{if(!data.books.length){toast('Library is already empty');return}$('clearDataCount').textContent=data.books.length+' book(s) and all their chapters';$('clearDataStep1').classList.remove('hidden');$('clearDataStep2').classList.add('hidden');$('clearDataDialog').showModal()};
 $('clearDataCancel').onclick=()=>$('clearDataDialog').close();$('clearDataCancelFinal').onclick=()=>$('clearDataDialog').close();
 $('clearDataContinue').onclick=()=>{$('clearDataStep1').classList.add('hidden');$('clearDataStep2').classList.remove('hidden')};
-$('clearDataFinal').onclick=()=>{chapterAudio.stop('Library cleared.');data.books=[];bookId=null;chapterId=null;save();$('bookView').classList.add('hidden');$('libraryView').classList.remove('hidden');$('vihaanFab').classList.remove('visible');$('vihaanPanel').classList.remove('open');drawLibrary();drawHome();$('clearDataDialog').close();toast('Library data cleared')};
+$('clearDataFinal').onclick=()=>{
+ const confirmButton=$('clearDataFinal');
+ confirmButton.disabled=true;
+ try{
+  data.books=[];
+  bookId=null;
+  chapterId=null;
+  const saved=saveLibrary(data,message=>{$('saveStatus').textContent=message});
+  contextManager.leave();
+  try{chapterAudio.stop('All stories cleared.')}catch(error){console.warn('Audio stop skipped',error)}
+  $('bookView').classList.add('hidden');
+  $('libraryView').classList.remove('hidden');
+  $('vihaanFab').classList.remove('visible');
+  $('vihaanPanel').classList.remove('open');
+  $('bibleView').classList.add('hidden');
+  $('notesView').classList.add('hidden');
+  $('plannerView').classList.add('hidden');
+  $('workspace').classList.remove('hidden');
+  drawLibrary();
+  drawHome();
+  $('clearDataDialog').close();
+  toast(saved?'All stories removed from Library and Home':'Stories cleared in this session, but browser storage could not be updated. Check available device storage.');
+ }catch(error){
+  console.error('StoryForge clear-data failed',error);
+  toast('Could not clear library data. Please try again.');
+ }finally{
+  confirmButton.disabled=false;
+ }
+};
 $('newBookBtn').onclick=()=>bookForm();
 function bookForm(b){const title=prompt('Story title:',b?.title||'');if(title===null||!title.trim())return;const synopsis=prompt('Short description (optional):',b?.synopsis||'')??'';const author=prompt('Author name (optional):',b?.author||'')??'';if(b){b.title=title.trim();b.synopsis=synopsis;b.author=author;save();openBook(b.id)}else{const item=addBookDefaults({id:uid(),title:title.trim(),synopsis,author,kind,chapters:[{id:uid(),title:'Chapter 1',text:''}]});data.books.push(item);save();openBook(item.id)}}
 $('editBookBtn').onclick=()=>bookForm(current());

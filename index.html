@@ -58,15 +58,15 @@
 <header class="top"><div class="brand"><img src="./icons/icon.svg" alt="" style="width:34px;height:34px;object-fit:cover;border-radius:10px;vertical-align:middle;margin-right:8px">StoryForge</div><div class="row"><span class="status" id="saveStatus">Saved on this device</span><button id="apiKeyBtn" class="ghost">AI key</button><button id="installBtn" class="ghost hidden">Install</button></div></header>
 <main class="wrap">
 <section id="homeView">
-<div class="home-hero"><div class="muted small">YOUR WRITING SPACE</div><h1>Every story starts somewhere.</h1><p class="muted">Your ideas, worlds, and chapters — all in one place.</p><button id="homeNewBtn" class="primary">＋ Create a story</button></div>
+<div class="home-hero"><div class="muted small">YOUR WRITING SPACE</div><h1>Every story starts somewhere.</h1><p class="muted">Your ideas, worlds, and chapters — all in one place.</p></div>
 <div id="homeGoalPanel" class="card"><h2 style="margin-top:0">Today’s writing challenge</h2><div class="row" style="justify-content:space-between"><strong id="homeGoalCount">0 / 500 words</strong><span id="homeGoalPercent" class="muted small">0%</span></div><div style="height:9px;background:#555;border-radius:20px;overflow:hidden;margin:9px 0"><div id="homeGoalBar" style="height:100%;width:0;background:var(--gold);border-radius:20px"></div></div><p id="homeGoalStatus" class="muted small">Set your daily target in Account.</p></div><div class="home-stats"><div class="home-stat"><strong id="homeBookCount">0</strong><span>Stories</span></div><div class="home-stat"><strong id="homeChapterCount">0</strong><span>Chapters</span></div><div class="home-stat"><strong id="homeWordCount">0</strong><span>Words</span></div></div>
 <div class="head"><h2>Pick up where you left off</h2><button id="homeLibraryBtn" class="ghost">All stories</button></div>
 <div id="homeRecent"></div>
 <div class="feature-panel"><div class="feature-icon">✦</div><h2 style="margin:0 0 6px">Forge AI</h2><p class="muted small">Chat with Vihaan, use your Story Bible, and get book-aware writing help. Add an OpenRouter key to start.</p><button id="homeAiBtn" class="ghost">Explore AI</button></div>
 </section>
-<section id="libraryView">
+<section id="libraryView" class="hidden">
 <div class="tabs"><button class="tab active" data-kind="standalone">Standalone books</button><button class="tab" data-kind="series">Series</button></div>
-<div class="head"><div><div class="muted small">YOUR LIBRARY</div><h2 id="libraryTitle">Standalone books</h2></div><div class="actions"><button id="importBtn" class="ghost">Import</button><button id="exportBtn" class="ghost">Backup</button><button id="clearLibraryBtn" class="ghost" type="button">Clear data</button><button id="newBookBtn" class="primary">＋ New</button></div></div>
+<div class="head"><div><div class="muted small">YOUR LIBRARY</div><h2 id="libraryTitle">Standalone books</h2></div><div class="actions"><button id="importBtn" class="ghost">Import</button><button id="exportBtn" class="ghost">Backup</button><button id="clearLibraryBtn" class="ghost" type="button">Clear data</button><button id="newBookBtn" class="primary">＋ Create a story</button></div></div>
 <div id="bookGrid" class="grid"></div>
 </section>
 <section id="aiView" class="hidden ai-screen">
@@ -135,7 +135,7 @@
   </form>
 </dialog>
 <dialog id="clearDataDialog" style="background:#222;color:var(--ink);border:1px solid #806638;border-radius:16px;padding:20px;width:min(92vw,440px)">
- <div id="clearDataStep1"><h2 style="margin-top:0">Clear StoryForge library?</h2><p>This will permanently delete <strong id="clearDataCount"></strong> from this browser.</p><p class="muted small">Your OpenRouter API key is not affected. Export a Backup before continuing if you may need these novels later.</p><div class="actions"><button type="button" id="clearDataContinue" class="danger">Continue</button><button type="button" id="clearDataCancel" class="ghost">Cancel</button></div></div>
+ <div id="clearDataStep1"><h2 style="margin-top:0">Clear StoryForge library?</h2><p>This will permanently delete <strong id="clearDataCount"></strong> from this browser. They will disappear from both Library and Home, including their chapters and Story Bible.</p><p class="muted small">Your OpenRouter API key is not affected. Export a Backup before continuing if you may need these novels later.</p><div class="actions"><button type="button" id="clearDataContinue" class="danger">Continue</button><button type="button" id="clearDataCancel" class="ghost">Cancel</button></div></div>
  <div id="clearDataStep2" class="hidden"><h2 style="margin-top:0">Final confirmation</h2><p>Are you absolutely sure? All saved books, chapters, and Story Bible notes will be deleted from this device. This cannot be undone.</p><div class="actions"><button type="button" id="clearDataFinal" class="danger">Delete all library data</button><button type="button" id="clearDataCancelFinal" class="ghost">Cancel</button></div></div>
 </dialog>
 <input id="fileInput" type="file" accept=".json,.txt,.html,.htm,.docx,.pdf,.epub,.odt,.rtf,application/json,text/plain,text/html,application/pdf,application/vnd.oasis.opendocument.text" class="hidden">
