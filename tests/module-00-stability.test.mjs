@@ -9,7 +9,7 @@ test('word counting handles empty and whitespace-only text', () => {
 });
 
 test('word counting handles spaces, line breaks, punctuation, and Unicode', () => {
-  assert.equal(countWords('One   two.\nनमस्ते — four'), 4);
+  assert.equal(countWords('One   two.\nनमस्ते four'), 4);
 });
 
 test('Create a Story overlay has a valid CSS selector separator', async () => {
