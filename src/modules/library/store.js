@@ -17,6 +17,9 @@ export function createLibraryStore({
   now = () => Date.now(),
   saveDelayMs = 150
 } = {}) {
+  let localLibraryStateKnown = false;
+  let localLibraryNeedsRecovery = false;
+
   function getLocalStorage() {
     try {
       return localStorageRef();
@@ -41,6 +44,8 @@ export function createLibraryStore({
     }
 
     if (raw === null) {
+      localLibraryStateKnown = true;
+      localLibraryNeedsRecovery = false;
       return { status: 'missing', data: null, updatedAt: 0, raw: null };
     }
 
@@ -48,8 +53,13 @@ export function createLibraryStore({
       const data = JSON.parse(raw);
 
       if (!isLibrary(data)) {
+        localLibraryStateKnown = true;
+        localLibraryNeedsRecovery = true;
         return { status: 'invalid', data: null, updatedAt: 0, raw };
       }
+
+      localLibraryStateKnown = true;
+      localLibraryNeedsRecovery = false;
 
       let updatedAt = 0;
 
@@ -61,6 +71,8 @@ export function createLibraryStore({
 
       return { status: 'valid', data, updatedAt, raw };
     } catch (error) {
+      localLibraryStateKnown = true;
+      localLibraryNeedsRecovery = true;
       return { status: 'invalid', data: null, updatedAt: 0, raw, error };
     }
   }
@@ -81,16 +93,29 @@ export function createLibraryStore({
 
     if (!storage) return false;
 
-    const existing = readLocalLibrary();
+    if (!localLibraryStateKnown) {
+      const existing = readLocalLibrary();
 
-    if (existing.status === 'invalid') {
+      if (existing.status === 'unavailable') return false;
+    }
+
+    if (localLibraryNeedsRecovery) {
+      const existing = readLocalLibrary();
+
+      if (existing.status === 'unavailable') return false;
+      if (existing.status !== 'invalid') localLibraryNeedsRecovery = false;
+
+      if (existing.status === 'invalid') {
       const archived = archiveInvalidData(storage, existing.raw, updatedAt);
 
-      if (!archived) return false;
+        if (!archived) return false;
+      }
     }
 
     try {
       storage.setItem(LIBRARY_KEY, JSON.stringify(data));
+      localLibraryStateKnown = true;
+      localLibraryNeedsRecovery = false;
 
       try {
         storage.setItem(LIBRARY_UPDATED_AT_KEY, String(updatedAt));
