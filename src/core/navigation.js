@@ -17,8 +17,6 @@ export function createNavigationController({
 
   function navigate(nextRoute) {
     if (!allowedRoutes.has(nextRoute)) return false;
-    if (nextRoute === currentRoute) return true;
-
     const previousRoute = currentRoute;
     if (onBeforeNavigate({ from: previousRoute, to: nextRoute }) === false) {
       return false;
