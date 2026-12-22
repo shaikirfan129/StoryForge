@@ -24,7 +24,8 @@ A mobile-first, installable story-writing PWA with a browser-side Forge / SFIE A
 
 - `index.html`: application markup and styles; no embedded application logic.
 - `src/main.js`: explicit ES-module entry point and dependency loading order.
-- `src/core/app.js`: thin application composition layer and remaining screen event wiring.
+- `src/core/app.js`: application composition layer and feature lifecycle coordination.
+- `src/core/navigation.js`: centralized Home, Library, AI and Account navigation, view visibility, accessible active-state updates and delegated navigation events.
 - `src/modules/library/store.js`: local library persistence and aggregate statistics.
 - `src/modules/library/views.js`: Home and Library rendering and interactions.
 - `src/modules/editor/content.js`: safe rich-text rendering, cover validation, text conversion and backup record validation.
