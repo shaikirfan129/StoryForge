@@ -14,7 +14,8 @@ function isLibrary(value) {
 export function createLibraryStore({
   localStorageRef = () => globalThis.localStorage,
   indexedDb = appDataStore,
-  now = () => Date.now()
+  now = () => Date.now(),
+  saveDelayMs = 150
 } = {}) {
   function getLocalStorage() {
     try {
@@ -112,6 +113,44 @@ export function createLibraryStore({
     );
   }
 
+  let pendingWriteTimer = null;
+  let pendingRecord = null;
+  let pendingWriteWaiters = [];
+
+  function scheduleIndexedDbWrite(record) {
+    pendingRecord = record;
+
+    if (pendingWriteTimer) {
+      clearTimeout(pendingWriteTimer);
+    }
+
+    const result = new Promise(resolve => {
+      pendingWriteWaiters.push(resolve);
+    });
+
+    pendingWriteTimer = setTimeout(async () => {
+      const recordToWrite = pendingRecord;
+      const waiters = pendingWriteWaiters;
+
+      pendingRecord = null;
+      pendingWriteWaiters = [];
+      pendingWriteTimer = null;
+
+      let saved = false;
+
+      try {
+        await indexedDb.set(LIBRARY_RECORD_KEY, recordToWrite);
+        saved = true;
+      } catch (error) {
+        console.warn('StoryForge IndexedDB library save failed:', error);
+      }
+
+      waiters.forEach(resolve => resolve(saved));
+    }, Math.max(0, Number(saveDelayMs) || 0));
+
+    return result;
+  }
+
   async function load(onStatus = () => {}) {
     const local = readLocalLibrary();
     let indexedRecord = null;
@@ -183,19 +222,11 @@ export function createLibraryStore({
 
     const updatedAt = now();
     const localSaved = writeLocalLibrary(data, updatedAt);
-    let indexedDbSaved = false;
-
-    try {
-      await indexedDb.set(LIBRARY_RECORD_KEY, {
-        version: STORAGE_RECORD_VERSION,
-        updatedAt,
-        data
-      });
-
-      indexedDbSaved = true;
-    } catch (error) {
-      console.warn('StoryForge IndexedDB library save failed:', error);
-    }
+    const indexedDbSaved = await scheduleIndexedDbWrite({
+      version: STORAGE_RECORD_VERSION,
+      updatedAt,
+      data
+    });
 
     if (indexedDbSaved && localSaved) {
       onStatus('Saved · ' + new Date(updatedAt).toLocaleTimeString([], {
