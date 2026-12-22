@@ -53,7 +53,18 @@
 
 #bookGrid .book[data-open]{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}#bookGrid .book[data-open]:active{transform:scale(.985)}#bookGrid .book[data-open]:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
  .orb-stage{width:100%;border:0;cursor:pointer;position:relative;background:transparent;color:inherit}.ai-chat.chat-hidden,.ai-composer.chat-hidden{display:none!important}
-.story-form-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:#000b;overflow:auto}.story-form-overlay.hidden{display:none!important}.story-form-panel{width:min(100%,480px);max-height:calc(100dvh - 36px);overflow:auto;background:#222;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 18px 60px #000b}.story-form-panel label{display:block;font-size:13px;font-weight:700;color:#ddd;margin-top:6px}.story-form-panel input,.story-form-panel textarea{box-sizing:border-box}</style>
+.story-form-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:#000b;overflow:auto}.story-form-overlay.hidden{display:none!important}.story-form-panel{width:min(100%,480px);max-height:calc(100dvh - 36px);overflow:auto;background:#222;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 18px 60px #000b}.story-form-panel label{display:block;font-size:13px;font-weight:700;color:#ddd;margin-top:6px}.story-form-panel input,.story-form-panel textarea{box-sizing:border-box}
+.library-tools{display:grid;grid-template-columns:minmax(0,2fr) minmax(120px,1fr) minmax(120px,1fr);gap:10px;align-items:end;margin:14px 0 8px}
+.library-tools label{display:block;min-width:0}
+.library-tools label>span{display:block;margin:0 0 5px;color:var(--muted)}
+.library-tools input,.library-tools select{min-width:0;padding:10px}
+.library-status-group{grid-column:1/-1;margin:8px 0 12px}
+.library-status-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}
+.library-status-heading h3{margin:0}
+.library-empty{grid-column:1/-1}
+@media(max-width:600px){.library-tools{grid-template-columns:1fr 1fr}.library-search{grid-column:1/-1}}
+
+</style>
 </head>
 <body>
 <header class="top"><div class="brand"><img src="./icons/icon.svg" alt="" style="width:34px;height:34px;object-fit:cover;border-radius:10px;vertical-align:middle;margin-right:8px">StoryForge</div><div class="row"><span class="status" id="saveStatus">Saved on this device</span><button id="apiKeyBtn" class="ghost">AI key</button><button id="installBtn" class="ghost hidden">Install</button></div></header>
@@ -67,6 +78,32 @@
 </section>
 <section id="libraryView" class="hidden">
 <div class="tabs"><button class="tab active" data-kind="standalone">Standalone books</button><button class="tab" data-kind="series">Series</button></div>
+<div class="library-tools" aria-label="Library filters">
+  <label class="library-search">
+    <span class="small">Search your library</span>
+    <input id="librarySearch" type="search" placeholder="Search title, author or description" autocomplete="off">
+  </label>
+  <label>
+    <span class="small">Status</span>
+    <select id="libraryStatusFilter">
+      <option value="all">All statuses</option>
+      <option value="priority-1">Priority 1</option>
+      <option value="priority-2">Priority 2</option>
+      <option value="priority-3">Priority 3</option>
+      <option value="idea-stage">Idea Stage</option>
+      <option value="completed">Completed</option>
+    </select>
+  </label>
+  <label>
+    <span class="small">Sort by</span>
+    <select id="librarySort">
+      <option value="priority">Priority</option>
+      <option value="title-ascending">Title A–Z</option>
+      <option value="title-descending">Title Z–A</option>
+    </select>
+  </label>
+</div>
+<p id="libraryResultSummary" class="muted small" aria-live="polite"></p>
 <div class="head"><div><div class="muted small">YOUR LIBRARY</div><h2 id="libraryTitle">Standalone books</h2></div><div class="actions"><button id="importBtn" class="ghost">Import</button><button id="exportBtn" class="ghost">Backup</button><button id="clearLibraryBtn" class="ghost" type="button">Clear data</button><button id="newBookBtn" class="primary" type="button">＋ Create a story</button></div></div>
 <div id="bookGrid" class="grid"></div>
 </section>
