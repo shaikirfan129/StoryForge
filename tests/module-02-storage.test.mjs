@@ -235,3 +235,18 @@ test('backup import remaps chapter IDs in every edition without changing source 
   assert.equal(remapped[0].editions[1].chapters[0].text, 'Second edition text');
   assert.equal(incoming.editions[0].chapters[0].id, 'chapter-1');
 });
+
+test('backup validation rejects malformed edition data before import', () => {
+  const valid = createLibraryFixture().books[0];
+  valid.editions = [{
+    id: 'edition-1',
+    name: 'Standard Edition',
+    chapters: valid.chapters
+  }];
+
+  assert.equal(validBackupBook(valid), true);
+  assert.equal(validBackupBook({
+    ...valid,
+    editions: [{ id: 'edition-2', name: 'Broken Edition', chapters: 'not-an-array' }]
+  }), false);
+});
