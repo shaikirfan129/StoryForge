@@ -83,9 +83,14 @@ export function initLibraryViews({
         ? 'Showing ' + sortedBooks.length + ' of ' + booksOfKind.length + ' ' + totalLabel
         : booksOfKind.length + ' ' + totalLabel;
 
-    const groups = controls.status === 'all'
+    const groups = controls.status === 'all' && controls.sort === 'priority'
       ? LIBRARY_STATUSES
-      : LIBRARY_STATUSES.filter(status => status.value === controls.status);
+      : [{
+        value: controls.status,
+        label: controls.status === 'all'
+          ? 'Matching stories'
+          : LIBRARY_STATUSES.find(status => status.value === controls.status)?.label || 'Filtered stories'
+      }];
 
     if (!sortedBooks.length) {
       const hasFilters = Boolean(controls.search) || controls.status !== 'all';
@@ -96,7 +101,9 @@ export function initLibraryViews({
     }
 
     $('bookGrid').innerHTML = groups.map(status => {
-      const rows = sortedBooks.filter(book => (book.status || 'priority-1') === status.value);
+      const rows = status.value === 'all'
+        ? sortedBooks
+        : sortedBooks.filter(book => (book.status || 'priority-1') === status.value);
       if (!rows.length) return '';
 
       const cards = rows.map(book => {
