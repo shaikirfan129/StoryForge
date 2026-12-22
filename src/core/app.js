@@ -14,12 +14,12 @@ import {initVihaanAssistant} from '../modules/ai/vihaan-assistant.js';
 import {initImportExport} from '../modules/import-export/controller.js';
 import {initApiKeySettings} from '../modules/account/api-key-settings.js';
 import {initLibraryViews} from '../modules/library/views.js';
-(()=>{'use strict';
+(async()=>{'use strict';
 const sheets=STORY_BIBLE_SHEETS;
-let data=normalizeLibrary(loadLibrary()),goals=loadGoals(),kind='standalone',bookId=null,chapterId=null,sheet=sheets[0],lastSavedWords=0;
+let data=normalizeLibrary(await loadLibrary(message=>{$('saveStatus').textContent=message})),goals=loadGoals(),kind='standalone',bookId=null,chapterId=null,sheet=sheets[0],lastSavedWords=0;\nawait saveLibrary(data,message=>{$('saveStatus').textContent=message});
 const contextManager=createBookContextManager();
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function save(){saveLibrary(data,message=>{$('saveStatus').textContent=message})}
+function save(){return saveLibrary(data,message=>{$('saveStatus').textContent=message})}
 function drawGoalWidgets(){const today=getTodayChallenge(goals);const pct=Math.min(100,Math.round(today.words/Math.max(1,today.target)*100));if($('homeGoalCount'))$('homeGoalCount').textContent=today.words.toLocaleString()+' / '+today.target.toLocaleString()+' words';if($('homeGoalPercent'))$('homeGoalPercent').textContent=pct+'%';if($('homeGoalBar'))$('homeGoalBar').style.width=pct+'%';if($('homeGoalStatus'))$('homeGoalStatus').textContent=today.status==='completed'?'Daily challenge completed!':Math.max(0,today.target-today.words).toLocaleString()+' words remaining today.';if($('dailyMode'))$('dailyMode').value=goals.dailySettings.mode;if($('dailyTarget'))$('dailyTarget').value=today.target;}
 function current(){return data.books.find(b=>b.id===bookId)}
 function activeChapter(){return current()?.chapters.find(c=>c.id===chapterId)}
@@ -61,14 +61,14 @@ document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{kind=b.datase
 $('clearLibraryBtn').onclick=()=>{if(!data.books.length){toast('Library is already empty');return}$('clearDataCount').textContent=data.books.length+' book(s) and all their chapters';$('clearDataStep1').classList.remove('hidden');$('clearDataStep2').classList.add('hidden');$('clearDataDialog').showModal()};
 $('clearDataCancel').onclick=()=>$('clearDataDialog').close();$('clearDataCancelFinal').onclick=()=>$('clearDataDialog').close();
 $('clearDataContinue').onclick=()=>{$('clearDataStep1').classList.add('hidden');$('clearDataStep2').classList.remove('hidden')};
-$('clearDataFinal').onclick=()=>{
+$('clearDataFinal').onclick=async()=>{
  const confirmButton=$('clearDataFinal');
  confirmButton.disabled=true;
  try{
   data.books=[];
   bookId=null;
   chapterId=null;
-  const saved=saveLibrary(data,message=>{$('saveStatus').textContent=message});
+  const saved=await saveLibrary(data,message=>{$('saveStatus').textContent=message});
   contextManager.leave();
   try{chapterAudio.stop('All stories cleared.')}catch(error){console.warn('Audio stop skipped',error)}
   $('bookView').classList.add('hidden');
@@ -164,4 +164,4 @@ $('aiChat').classList.add('chat-hidden');document.querySelector('.ai-composer')?
 $('dailyTarget').disabled=$('dailyMode').value==='random';
 drawLibrary();
 setSection('home');
-})();
+})().catch(error=>{\n console.error('StoryForge could not safely load saved data:',error);\n const status=document.getElementById('saveStatus');\n if(status)status.textContent=error?.message||'StoryForge could not load saved data. Your stored data has not been intentionally cleared.';\n});
