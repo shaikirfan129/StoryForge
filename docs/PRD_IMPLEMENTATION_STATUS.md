@@ -48,7 +48,7 @@ Implemented on the `module-01-core-navigation` branch:
 
 ## Module 02 — Storage and Data Management
 
-**Status: In Progress.** Work is being developed on the `module-02-storage-data` branch.
+**Status: Implementation merged.** The IndexedDB migration and backup improvements are on `main` in merge commit `c6fcb198b28fe54fb3271da6ec7fa3285e657099`. Real-browser storage and backup smoke testing remains a separate verification step.
 
 Implemented in this module:
 - Added a small IndexedDB adapter with explicit database and object-store ownership.
@@ -77,3 +77,28 @@ The migration is deliberately non-destructive: the existing localStorage key is 
 
 ## Data safety
 The migration retains legacy Bible text by mapping and combining it into the closest canonical sheets. Existing chapter arrays are retained as the Standard Edition manuscript. No existing books are deleted by migration.
+
+
+## Module 03 — Library Management
+
+**Status: In progress** on the `module-03-library-management` branch.
+
+Scope for this module:
+- Keep Standalone books and Series as separate library collections.
+- Search the current collection by title, author or synopsis.
+- Filter the current collection by its existing workflow status.
+- Sort results by workflow priority or title in either direction.
+- Keep the existing status-grouped presentation and make group counts clear.
+- Preserve existing create, document import, JSON backup import/export, edit and delete flows.
+- Keep search and organization controls in the Library view rather than mixing them into the manuscript workspace.
+
+Implementation boundaries:
+- Catalog filtering and sorting are pure functions in `src/modules/library/catalog.js`.
+- The Library view owns rendering and delegated card activation.
+- Search, filter and sort are view state only; they do not rewrite or migrate saved books.
+- Existing storage keys, book records, chapter data, editions and backup formats remain unchanged.
+
+Verification:
+- Automated tests cover search fields, standalone/series separation, status filtering, priority ordering and title sorting.
+- Full JavaScript syntax checks and the complete module test suite must pass before merge.
+- Browser checks must verify search/filter/sort behavior, create/edit/delete, document import, backup import/export and existing-book preservation.
