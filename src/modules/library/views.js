@@ -70,7 +70,6 @@ export function initLibraryViews({
       status: controls.status
     });
     const sortedBooks = sortLibraryBooks(matchingBooks, controls.sort);
-    const statusCounts = countLibraryBooksByStatus(booksOfKind);
 
     $('libraryTitle').textContent = kind === 'series' ? 'Series' : 'Standalone books';
 
