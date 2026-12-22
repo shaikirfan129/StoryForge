@@ -55,6 +55,7 @@ Implemented in this module:
 - Moved the library repository to IndexedDB while retaining the existing `storyforge.library.v1` localStorage key as a compatibility copy.
 - Added timestamp comparison so startup selects the newest valid library copy.
 - Added automatic migration of existing localStorage-only libraries into IndexedDB.
+- Preserved the existing daily-goal storage key (`storyforge.goals.v1`) and the separate API-key IndexedDB database; API keys are not part of manuscript backups.
 - Added recovery behavior: if IndexedDB has a valid copy, it can restore the compatibility copy; malformed local data is archived before replacement.
 - If the library is malformed and no valid IndexedDB copy exists, startup stops with an explanatory message instead of silently loading an empty library over the original data.
 - Updated app startup to wait for library hydration before drawing screens.
@@ -66,6 +67,7 @@ Still required before completion:
 - Run the full GitHub Actions syntax and regression suite against the final branch head.
 - Verify IndexedDB migration and recovery in a real browser using a copy of existing StoryForge data.
 - Test browser storage quota and unavailable-storage behavior.
+- Verify that normalized legacy Story Bible data is saved after the first successful library edit.
 - Confirm backup export/import in the deployed PWA and verify that API keys remain excluded.
 - Inspect all changes for readability and remove any superseded active storage paths only after their replacements pass regression tests.
 
