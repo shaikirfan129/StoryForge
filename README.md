@@ -42,6 +42,10 @@ A mobile-first, installable story-writing PWA with a browser-side Forge / SFIE A
 
 This is a no-build native ES-module structure. It keeps GitHub Pages deployment static and avoids a Vite/build dependency. The application composition file still owns some DOM event wiring and screen transitions; the domain services and AI workflows are separated into feature modules. The remaining UI controllers can be further decomposed without changing the public data format.
 
+## Code style
+
+StoryForge uses descriptive names, focused functions, consistent formatting and comments that explain non-obvious decisions. Every module follows the same readability, compatibility and regression-testing rules in [docs/CODE_STYLE.md](docs/CODE_STYLE.md).
+
 ## Deploy with GitHub Pages
 
 1. Open **Settings → Pages**.
