@@ -64,14 +64,31 @@ $('clearDataCancel').onclick=()=>$('clearDataDialog').close();$('clearDataCancel
 $('clearDataContinue').onclick=()=>{$('clearDataStep1').classList.add('hidden');$('clearDataStep2').classList.remove('hidden')};
 $('clearDataFinal').onclick=async()=>{
  const confirmButton=$('clearDataFinal');
+ const previousBooks=data.books;
  confirmButton.disabled=true;
+
  try{
   data.books=[];
+  const saved=await saveLibrary(data,message=>{$('saveStatus').textContent=message});
+
+  if(!saved){
+   data.books=previousBooks;
+   drawLibrary();
+   drawHome();
+   toast('Could not save the change. Your existing stories are still intact.');
+   return;
+  }
+
   bookId=null;
   chapterId=null;
-  const saved=await saveLibrary(data,message=>{$('saveStatus').textContent=message});
   contextManager.leave();
-  try{chapterAudio.stop('All stories cleared.')}catch(error){console.warn('Audio stop skipped',error)}
+
+  try{
+   chapterAudio.stop('All stories cleared.');
+  }catch(error){
+   console.warn('Audio stop skipped',error);
+  }
+
   $('bookView').classList.add('hidden');
   $('libraryView').classList.remove('hidden');
   $('vihaanFab').classList.remove('visible');
@@ -80,13 +97,15 @@ $('clearDataFinal').onclick=async()=>{
   $('notesView').classList.add('hidden');
   $('plannerView').classList.add('hidden');
   $('workspace').classList.remove('hidden');
+
   drawLibrary();
   drawHome();
   $('clearDataDialog').close();
-  toast(saved?'All stories removed from Library and Home':'Stories cleared in this session, but browser storage could not be updated. Check available device storage.');
+  toast('All stories removed from Library and Home.');
  }catch(error){
+  data.books=previousBooks;
   console.error('StoryForge clear-data failed',error);
-  toast('Could not clear library data. Please try again.');
+  toast('Could not clear library data. Your existing stories are still intact.');
  }finally{
   confirmButton.disabled=false;
  }
