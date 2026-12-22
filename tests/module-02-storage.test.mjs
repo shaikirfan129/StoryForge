@@ -223,7 +223,7 @@ test('backup import remaps chapter IDs in every edition without changing source 
     [incoming],
     [{
       id: 'book-1',
-      chapters: [{ id: 'chapter-1' }]
+      chapters: [{ id: 'chapter-1' }, { id: 'chapter-2' }]
     }],
     () => 'new-' + (++nextId)
   );
