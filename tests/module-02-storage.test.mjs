@@ -328,3 +328,32 @@ test('rapid editor saves are coalesced into one IndexedDB write', async () => {
   assert.equal(records.get('library').data.books[0].title, 'Latest edit');
   assert.equal(JSON.parse(localStorage.getItem(LIBRARY_KEY)).books[0].title, 'Latest edit');
 });
+
+test('IndexedDB wins when the legacy compatibility copy cannot be updated', async () => {
+  const oldLibrary = createLibraryFixture('Older local copy');
+  const newLibrary = createLibraryFixture('Newer IndexedDB copy');
+  const values = new Map([[LIBRARY_KEY, JSON.stringify(oldLibrary)]]);
+  const localStorage = {
+    getItem(key) {
+      return values.has(key) ? values.get(key) : null;
+    },
+    setItem(key, value) {
+      if (key === LIBRARY_KEY) {
+        throw new Error('Browser storage quota exceeded');
+      }
+
+      values.set(key, String(value));
+    }
+  };
+  const indexedDb = createMemoryDatabase();
+  const store = createLibraryStore({
+    localStorageRef: () => localStorage,
+    indexedDb,
+    now: () => 1000
+  });
+
+  assert.equal(await store.save(newLibrary), true);
+  assert.equal(localStorage.getItem('storyforge.library.updated-at.v1'), '999');
+  assert.deepEqual(await store.load(), newLibrary);
+  assert.equal(localStorage.getItem(LIBRARY_KEY), JSON.stringify(oldLibrary));
+});
