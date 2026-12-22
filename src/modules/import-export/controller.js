@@ -134,7 +134,7 @@ export function initImportExport({
       return [{
         id: uid(),
         title: 'Chapter 1',
-        text: containsHtml ? safeHtml(extracted) : plainToHtml(plainText)
+        text: containsHtml ? safeHtml(extracted) : plainToHtml(plainText, esc)
       }];
     }
 
@@ -148,7 +148,7 @@ export function initImportExport({
       return {
         id: uid(),
         title: match[1].trim(),
-        text: plainToHtml(chapterText)
+        text: plainToHtml(chapterText, esc)
       };
     });
   }
