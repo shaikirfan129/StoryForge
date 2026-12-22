@@ -57,7 +57,7 @@ Implemented in this module:
 - Added automatic migration of existing localStorage-only libraries into IndexedDB.
 - Preserved the existing daily-goal storage key (`storyforge.goals.v1`) and the separate API-key IndexedDB database; API keys are not part of manuscript backups.
 - Added recovery behavior: if IndexedDB has a valid copy, it can restore the compatibility copy; malformed local data is archived before replacement.
-- If the library is malformed and no valid IndexedDB copy exists, startup stops with an explanatory message instead of silently loading an empty library over the original data.
+- If the library is malformed and no valid IndexedDB copy exists, the app opens with an explanatory recovery warning and an empty in-memory library; the original stored value is left untouched. A later save must first archive the malformed value or successfully persist to IndexedDB.
 - Updated app startup to wait for library hydration before drawing screens.
 - Introduced version 2 JSON backups while keeping version 1 backup imports compatible.
 - Improved import ID collision handling for chapters across editions.
