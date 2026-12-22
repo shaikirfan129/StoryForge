@@ -129,6 +129,16 @@ export function initLibraryViews({
     }).join('');
   }
 
+  $('homeLibraryBtn').onclick = () => setSection('library');
+  $('homeAiBtn').onclick = () => setSection('ai');
+  $('aiKeyBtn').onclick = () => $('apiKeyBtn').click();
+  $('accountKeyBtn').onclick = () => $('apiKeyBtn').click();
+  $('accountBackupBtn').onclick = () => $('exportBtn').click();
+  $('accountImportBtn').onclick = () => {
+    setSection('library');
+    $('importBtn').click();
+  };
+
   $('bookGrid').addEventListener('click', event => {
     const card = event.target.closest('[data-open]');
     if (!card || !$('bookGrid').contains(card)) return;
