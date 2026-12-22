@@ -1,8 +1,7 @@
 import {
   LIBRARY_STATUSES,
   filterLibraryBooks,
-  sortLibraryBooks,
-  countLibraryBooksByStatus
+  sortLibraryBooks
 } from './catalog.js';
 
 export function initLibraryViews({
