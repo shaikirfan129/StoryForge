@@ -229,7 +229,7 @@ test('backup import remaps chapter IDs in every edition without changing source 
     () => 'new-' + (++nextId)
   );
 
-  assert.notEqual(remapped[0].id, 'book-1');
+  assert.notEqual(remapped[0].id, 'book-1');\n  assert.notEqual(remapped[0].editions[0].id, 'edition-1');
   assert.notEqual(remapped[0].editions[0].chapters[0].id, 'chapter-1');
   assert.notEqual(remapped[0].editions[1].chapters[0].id, 'chapter-2');
   assert.equal(remapped[0].chapters, remapped[0].editions[0].chapters);
