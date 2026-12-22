@@ -9,5 +9,52 @@ export function safeHtml(html){
 }
 export function safeCover(value){const source=String(value||'');if(/^data:image\/(png|jpeg|webp|gif);base64,/i.test(source)&&source.length<8000000)return source;try{const url=new URL(source);if(url.protocol==='https:'||url.protocol==='http:')return url.href}catch(_){}return ''}
 export function coverMarkup(value,escapeHtml,className='cover-image'){const source=safeCover(value);return source?'<img class="'+className+'" src="'+escapeHtml(source)+'" alt="" loading="lazy">':''}
-export function validBackupBook(book){return !!book&&typeof book==='object'&&!Array.isArray(book)&&typeof book.id==='string'&&!!book.id&&typeof book.title==='string'&&Array.isArray(book.chapters)&&book.chapters.every(chapter=>chapter&&typeof chapter==='object'&&typeof chapter.id==='string'&&typeof chapter.title==='string'&&typeof chapter.text==='string')&&(book.bible==null||(typeof book.bible==='object'&&!Array.isArray(book.bible)))}
+function isValidChapter(chapter) {
+ return Boolean(
+  chapter &&
+  typeof chapter === 'object' &&
+  typeof chapter.id === 'string' &&
+  typeof chapter.title === 'string' &&
+  typeof chapter.text === 'string'
+ );
+}
+
+function isValidEdition(edition) {
+ if (!edition || typeof edition !== 'object' || Array.isArray(edition)) return false;
+ if (edition.id !== undefined && typeof edition.id !== 'string') return false;
+ if (edition.name !== undefined && typeof edition.name !== 'string') return false;
+
+ return edition.chapters === undefined ||
+  (Array.isArray(edition.chapters) && edition.chapters.every(isValidChapter));
+}
+
+export function validBackupBook(book) {
+ if (!book || typeof book !== 'object' || Array.isArray(book)) return false;
+ if (typeof book.id !== 'string' || !book.id || typeof book.title !== 'string') return false;
+ if (!Array.isArray(book.chapters) || !book.chapters.every(isValidChapter)) return false;
+
+ if (book.bible != null && (
+  typeof book.bible !== 'object' ||
+  Array.isArray(book.bible)
+ )) return false;
+
+ if (book.editions !== undefined && (
+  !Array.isArray(book.editions) ||
+  !book.editions.every(isValidEdition)
+ )) return false;
+
+ if (book.notes !== undefined && (
+  !Array.isArray(book.notes) ||
+  !book.notes.every(note => note && typeof note === 'object' && !Array.isArray(note))
+ )) return false;
+
+ if (book.planner !== undefined && (
+  !book.planner ||
+  typeof book.planner !== 'object' ||
+  Array.isArray(book.planner) ||
+  (book.planner.items !== undefined && !Array.isArray(book.planner.items))
+ )) return false;
+
+ return true;
+}
 export function setEditorContent(element,value,escapeHtml){const raw=String(value||'');element.innerHTML=/<(p|div|h[1-6]|ul|ol|blockquote|br)\b/i.test(raw)?safeHtml(raw):plainToHtml(raw,escapeHtml)}
