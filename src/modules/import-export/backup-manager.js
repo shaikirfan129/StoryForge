@@ -7,7 +7,7 @@ function cloneBook(book) {
 
 function chapterCollections(book) {
   if (Array.isArray(book.editions) && book.editions.length) {
-    return book.editions.map(edition => edition.chapters || []);
+    return book.editions.map(edition => Array.isArray(edition.chapters) ? edition.chapters : []);
   }
 
   return [book.chapters || []];
@@ -80,7 +80,7 @@ export function validateBackupPayload(payload, validateBook) {
 
 export function remapConflictingIds(incoming, existingBooks, makeId) {
   const usedBookIds = new Set(existingBooks.map(book => book.id));
-  const usedChapterIds = collectChapterIds(existingBooks);
+  const usedChapterIds = collectChapterIds(existingBooks);\n  const usedEditionIds = new Set(existingBooks.flatMap(book =>\n    Array.isArray(book.editions) ? book.editions.map(edition => edition.id).filter(Boolean) : []\n  ));
 
   return incoming.map(source => {
     const book = cloneBook(source);
