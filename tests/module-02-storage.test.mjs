@@ -164,18 +164,20 @@ test('corrupt browser data is archived before restoring a valid IndexedDB copy',
   assert.equal(localStorage.getItem('storyforge.library.recovery.500'), '{not valid json');
 });
 
-test('corrupt browser data is not overwritten when no valid IndexedDB copy exists', async () => {
+test('corrupt browser data remains untouched when no valid IndexedDB copy exists', async () => {
   const originalData = '{not valid json';
   const localStorage = createMemoryStorage({
     [LIBRARY_KEY]: originalData
   });
+  const messages = [];
   const store = createLibraryStore({
     localStorageRef: () => localStorage,
     indexedDb: createMemoryDatabase()
   });
 
-  await assert.rejects(store.load(), /left the original data untouched/);
+  assert.deepEqual(await store.load(message => messages.push(message)), { books: [] });
   assert.equal(localStorage.getItem(LIBRARY_KEY), originalData);
+  assert.match(messages[0], /original data was left untouched/);
 });
 
 test('version 2 backups are created and version 1 backups remain importable', () => {
