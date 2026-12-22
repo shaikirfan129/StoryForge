@@ -1,0 +1,237 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  createLibraryStore,
+  LIBRARY_KEY
+} from '../src/modules/library/store.js';
+import {
+  createBackup,
+  remapConflictingIds,
+  validateBackupPayload
+} from '../src/modules/import-export/backup-manager.js';
+
+function createMemoryStorage(initialValues = {}) {
+  const values = new Map(Object.entries(initialValues));
+
+  return {
+    values,
+    getItem(key) {
+      return values.has(key) ? values.get(key) : null;
+    },
+    setItem(key, value) {
+      values.set(key, String(value));
+    },
+    removeItem(key) {
+      values.delete(key);
+    }
+  };
+}
+
+function createMemoryDatabase(initialRecords = {}) {
+  const records = new Map(Object.entries(initialRecords));
+
+  return {
+    records,
+    async get(key) {
+      return records.get(key);
+    },
+    async set(key, value) {
+      records.set(key, value);
+    },
+    async remove(key) {
+      records.delete(key);
+    }
+  };
+}
+
+function createLibraryFixture(title = 'Saved story') {
+  return {
+    books: [{
+      id: 'book-1',
+      title,
+      chapters: [{
+        id: 'chapter-1',
+        title: 'Chapter 1',
+        text: '<p>Keep this manuscript.</p>'
+      }]
+    }]
+  };
+}
+
+test('legacy localStorage data migrates to IndexedDB without changing its key', async () => {
+  const library = createLibraryFixture();
+  const localStorage = createMemoryStorage({
+    [LIBRARY_KEY]: JSON.stringify(library)
+  });
+  const indexedDb = createMemoryDatabase();
+  const store = createLibraryStore({
+    localStorageRef: () => localStorage,
+    indexedDb,
+    now: () => 100
+  });
+
+  assert.deepEqual(await store.load(), library);
+  assert.equal(indexedDb.records.get('library').data.books[0].title, 'Saved story');
+  assert.equal(localStorage.getItem(LIBRARY_KEY), JSON.stringify(library));
+  assert.equal(localStorage.getItem('storyforge.library.updated-at.v1'), '100');
+});
+
+test('newer IndexedDB data restores the compatibility copy', async () => {
+  const olderLibrary = createLibraryFixture('Older browser copy');
+  const newerLibrary = createLibraryFixture('Newer IndexedDB copy');
+  const localStorage = createMemoryStorage({
+    [LIBRARY_KEY]: JSON.stringify(olderLibrary),
+    'storyforge.library.updated-at.v1': '100'
+  });
+  const indexedDb = createMemoryDatabase({
+    library: {
+      version: 1,
+      updatedAt: 200,
+      data: newerLibrary
+    }
+  });
+  const store = createLibraryStore({
+    localStorageRef: () => localStorage,
+    indexedDb,
+    now: () => 300
+  });
+
+  assert.deepEqual(await store.load(), newerLibrary);
+  assert.deepEqual(JSON.parse(localStorage.getItem(LIBRARY_KEY)), newerLibrary);
+  assert.equal(localStorage.getItem('storyforge.library.updated-at.v1'), '200');
+});
+
+test('saving writes IndexedDB and preserves the legacy library key', async () => {
+  const localStorage = createMemoryStorage();
+  const indexedDb = createMemoryDatabase();
+  const store = createLibraryStore({
+    localStorageRef: () => localStorage,
+    indexedDb,
+    now: () => 400
+  });
+  const library = createLibraryFixture();
+  const messages = [];
+
+  assert.equal(await store.save(library, message => messages.push(message)), true);
+  assert.deepEqual(JSON.parse(localStorage.getItem(LIBRARY_KEY)), library);
+  assert.deepEqual(indexedDb.records.get('library').data, library);
+  assert.match(messages[0], /Saved/);
+});
+
+test('browser storage remains a working fallback when IndexedDB is unavailable', async () => {
+  const localStorage = createMemoryStorage();
+  const indexedDb = {
+    async get() {
+      throw new Error('IndexedDB unavailable');
+    },
+    async set() {
+      throw new Error('IndexedDB unavailable');
+    },
+    async remove() {}
+  };
+  const store = createLibraryStore({
+    localStorageRef: () => localStorage,
+    indexedDb
+  });
+  const library = createLibraryFixture();
+
+  assert.equal(await store.save(library), true);
+  assert.deepEqual(JSON.parse(localStorage.getItem(LIBRARY_KEY)), library);
+});
+
+test('corrupt browser data is archived before restoring a valid IndexedDB copy', async () => {
+  const recoveredLibrary = createLibraryFixture('Recovered story');
+  const localStorage = createMemoryStorage({
+    [LIBRARY_KEY]: '{not valid json'
+  });
+  const indexedDb = createMemoryDatabase({
+    library: {
+      version: 1,
+      updatedAt: 500,
+      data: recoveredLibrary
+    }
+  });
+  const store = createLibraryStore({
+    localStorageRef: () => localStorage,
+    indexedDb,
+    now: () => 600
+  });
+
+  assert.deepEqual(await store.load(), recoveredLibrary);
+  assert.deepEqual(JSON.parse(localStorage.getItem(LIBRARY_KEY)), recoveredLibrary);
+  assert.equal(localStorage.getItem('storyforge.library.recovery.500'), '{not valid json');
+});
+
+test('corrupt browser data is not overwritten when no valid IndexedDB copy exists', async () => {
+  const originalData = '{not valid json';
+  const localStorage = createMemoryStorage({
+    [LIBRARY_KEY]: originalData
+  });
+  const store = createLibraryStore({
+    localStorageRef: () => localStorage,
+    indexedDb: createMemoryDatabase()
+  });
+
+  await assert.rejects(store.load(), /left the original data untouched/);
+  assert.equal(localStorage.getItem(LIBRARY_KEY), originalData);
+});
+
+test('version 2 backups are created and version 1 backups remain importable', () => {
+  const library = createLibraryFixture();
+  const backup = createBackup(library);
+  const validateBook = book => Boolean(book?.id && book?.title && Array.isArray(book.chapters));
+
+  assert.equal(backup.format, 'storyforge-backup');
+  assert.equal(backup.version, 2);
+  assert.deepEqual(validateBackupPayload(backup, validateBook), library.books);
+  assert.deepEqual(
+    validateBackupPayload({
+      format: 'storyforge-backup',
+      version: 1,
+      data: library
+    }, validateBook),
+    library.books
+  );
+  assert.equal(validateBackupPayload({
+    format: 'storyforge-backup',
+    version: 99,
+    data: library
+  }, validateBook), null);
+});
+
+test('backup import remaps chapter IDs in every edition without changing source data', () => {
+  const incoming = {
+    id: 'book-1',
+    title: 'Imported story',
+    chapters: [{ id: 'chapter-1', title: 'Chapter 1', text: 'First edition text' }],
+    editions: [
+      {
+        id: 'edition-1',
+        name: 'First Edition',
+        chapters: [{ id: 'chapter-1', title: 'Chapter 1', text: 'First edition text' }]
+      },
+      {
+        id: 'edition-2',
+        name: 'Second Edition',
+        chapters: [{ id: 'chapter-2', title: 'Chapter 1', text: 'Second edition text' }]
+      }
+    ]
+  };
+  let nextId = 0;
+  const remapped = remapConflictingIds(
+    [incoming],
+    [{
+      id: 'book-1',
+      chapters: [{ id: 'chapter-1' }]
+    }],
+    () => 'new-' + (++nextId)
+  );
+
+  assert.notEqual(remapped[0].id, 'book-1');
+  assert.notEqual(remapped[0].editions[0].chapters[0].id, 'chapter-1');
+  assert.notEqual(remapped[0].editions[1].chapters[0].id, 'chapter-2');
+  assert.equal(remapped[0].chapters, remapped[0].editions[0].chapters);
+  assert.equal(remapped[0].editions[1].chapters[0].text, 'Second edition text');
+  assert.equal(incoming.editions[0].chapters[0].id, 'chapter-1');
+});
