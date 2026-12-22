@@ -57,7 +57,7 @@ GitHub Pages is available for public repositories on GitHub Free. Private-reposi
 
 ## Local data and backups
 
-Stories are stored on this device in IndexedDB. StoryForge also maintains the existing `storyforge.library.v1` browser-storage key as a compatibility copy. On startup, the app compares saved timestamps and uses the newest valid copy. Older localStorage-only libraries migrate automatically. If browser data is unreadable and no valid IndexedDB copy exists, StoryForge stops startup rather than silently replacing the original data. Export a JSON backup regularly, especially before clearing browser data or switching phones. Daily writing goals and history retain their existing `storyforge.goals.v1` storage key. OpenRouter API keys remain in their separate secure-settings store and are never included in story backups.
+Stories are stored on this device in IndexedDB. StoryForge also maintains the existing `storyforge.library.v1` browser-storage key as a compatibility copy. On startup, the app compares saved timestamps and uses the newest valid copy. Older localStorage-only libraries migrate automatically. If browser data is unreadable and no valid IndexedDB copy exists, StoryForge opens with a recovery warning while leaving the original stored value untouched. It will not replace that value unless a recovery copy can be made or IndexedDB successfully stores the new data. Export a JSON backup regularly, especially before clearing browser data or switching phones. Daily writing goals and history retain their existing `storyforge.goals.v1` storage key. OpenRouter API keys remain in their separate secure-settings store and are never included in story backups.
 
 ## AI architecture
 
