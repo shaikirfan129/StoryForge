@@ -13,7 +13,8 @@ A mobile-first, installable story-writing PWA with a browser-side Forge / SFIE A
 - Import and export JSON library backups
 - PWA manifest and offline service-worker shell
 - Native ES-module entry point (`src/main.js`) and application coordinator (`src/core/app.js`)
-- Dedicated `vihaan.js` assistant module for identity, author intent and book-aware workflows\n- `forge-core.js` engine for provider transport, task routing and bounded context
+- Dedicated `vihaan.js` assistant module for identity, author intent and book-aware workflows
+- `forge-core.js` engine for provider transport, task routing and bounded context
 - Task routing for ask, suggest, continue, draft, edit, improve, continuity review and archival summary
 - Bounded Story Bible + manuscript context builder
 - Shared OpenRouter provider adapter with timeout, request-size checks and readable error handling
@@ -26,7 +27,8 @@ A mobile-first, installable story-writing PWA with a browser-side Forge / SFIE A
 - `src/main.js`: explicit ES-module entry point and dependency loading order.
 - `src/core/app.js`: application composition layer and feature lifecycle coordination.
 - `src/core/navigation.js`: centralized Home, Library, AI and Account navigation, view visibility, accessible active-state updates and delegated navigation events.
-- `src/modules/storage/indexed-db.js`: small IndexedDB adapter for application data.\n- `src/modules/library/store.js`: library repository, legacy localStorage migration, compatibility mirror and recovery handling.
+- `src/modules/storage/indexed-db.js`: small IndexedDB adapter for application data.
+- `src/modules/library/store.js`: library repository, legacy localStorage migration, compatibility mirror and recovery handling.
 - `src/modules/library/views.js`: Home and Library rendering and interactions.
 - `src/modules/editor/content.js`: safe rich-text rendering, cover validation, text conversion and backup record validation.
 - `src/modules/import-export/document-importer.js`: TXT, HTML, RTF, DOCX, PDF, EPUB and ODT extraction.
