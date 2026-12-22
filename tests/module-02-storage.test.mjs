@@ -255,3 +255,36 @@ test('backup validation rejects malformed edition data before import', () => {
     editions: [{ id: 'edition-2', name: 'Broken Edition', chapters: 'not-an-array' }]
   }), false);
 });
+
+test('a failed recovery archive prevents replacing the original browser data', async () => {
+  const originalData = '{not valid json';
+  const values = new Map([[LIBRARY_KEY, originalData]]);
+  const localStorage = {
+    getItem(key) {
+      return values.has(key) ? values.get(key) : null;
+    },
+    setItem(key, value) {
+      if (key.startsWith('storyforge.library.recovery.')) {
+        throw new Error('Storage quota exceeded');
+      }
+
+      values.set(key, String(value));
+    }
+  };
+  const indexedDb = {
+    async get() {
+      throw new Error('IndexedDB unavailable');
+    },
+    async set() {
+      throw new Error('IndexedDB unavailable');
+    },
+    async remove() {}
+  };
+  const store = createLibraryStore({
+    localStorageRef: () => localStorage,
+    indexedDb
+  });
+
+  assert.equal(await store.save(createLibraryFixture()), false);
+  assert.equal(localStorage.getItem(LIBRARY_KEY), originalData);
+});
