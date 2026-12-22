@@ -26,6 +26,7 @@ test('service worker caches the word-count module and uses a versioned shell cac
   const source = await readFile(new URL('../service-worker.js', import.meta.url), 'utf8');
   assert.match(source, /storyforge-shell-v\d+/);
   assert.match(source, /\.\/src\/modules\/editor\/word-count\.js/);
+  assert.match(source, /\.\/src\/modules\/storage\/indexed-db\.js/);
 });
 
 
