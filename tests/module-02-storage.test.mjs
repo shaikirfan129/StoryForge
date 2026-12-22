@@ -288,3 +288,43 @@ test('a failed recovery archive prevents replacing the original browser data', a
   assert.equal(await store.save(createLibraryFixture()), false);
   assert.equal(localStorage.getItem(LIBRARY_KEY), originalData);
 });
+
+test('rapid editor saves are coalesced into one IndexedDB write', async () => {
+  const localStorage = createMemoryStorage();
+  const records = new Map();
+  let writeCount = 0;
+  let timestamp = 0;
+  const indexedDb = {
+    async get(key) {
+      return records.get(key);
+    },
+    async set(key, value) {
+      writeCount += 1;
+      records.set(key, value);
+    },
+    async remove(key) {
+      records.delete(key);
+    }
+  };
+  const store = createLibraryStore({
+    localStorageRef: () => localStorage,
+    indexedDb,
+    now: () => ++timestamp,
+    saveDelayMs: 20
+  });
+
+  const first = createLibraryFixture('First edit');
+  const second = createLibraryFixture('Second edit');
+  const latest = createLibraryFixture('Latest edit');
+
+  const results = await Promise.all([
+    store.save(first),
+    store.save(second),
+    store.save(latest)
+  ]);
+
+  assert.deepEqual(results, [true, true, true]);
+  assert.equal(writeCount, 1);
+  assert.equal(records.get('library').data.books[0].title, 'Latest edit');
+  assert.equal(JSON.parse(localStorage.getItem(LIBRARY_KEY)).books[0].title, 'Latest edit');
+});
