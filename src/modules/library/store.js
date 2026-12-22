@@ -93,20 +93,13 @@ export function createLibraryStore({
 
     if (!storage) return false;
 
-    if (!localLibraryStateKnown) {
+    if (!localLibraryStateKnown || localLibraryNeedsRecovery) {
       const existing = readLocalLibrary();
 
       if (existing.status === 'unavailable') return false;
-    }
-
-    if (localLibraryNeedsRecovery) {
-      const existing = readLocalLibrary();
-
-      if (existing.status === 'unavailable') return false;
-      if (existing.status !== 'invalid') localLibraryNeedsRecovery = false;
 
       if (existing.status === 'invalid') {
-      const archived = archiveInvalidData(storage, existing.raw, updatedAt);
+        const archived = archiveInvalidData(storage, existing.raw, updatedAt);
 
         if (!archived) return false;
       }
