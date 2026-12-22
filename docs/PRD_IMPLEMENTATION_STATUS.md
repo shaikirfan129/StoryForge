@@ -34,5 +34,17 @@ Not yet complete:
 - A true spear illustration/animation and polished chat transition.
 - Browser/device end-to-end, PWA offline, OpenRouter and Android runtime testing.
 
+## Module 01 — Core Application and Navigation
+
+Implemented on the `module-01-core-navigation` branch:
+- A dedicated core navigation controller owns the four locked primary destinations: Home, Library, AI and Account.
+- Primary screen visibility and active navigation state are updated in one place, including `aria-current` for assistive technology.
+- Navigation events are delegated centrally rather than owned by the Library view module.
+- Application-level transition hooks preserve book/chapter and Story Bible cleanup when switching destinations. Re-selecting the current destination still runs cleanup so secondary book screens can be exited safely.
+- The navigation controller is included in the PWA precache list with a new shell cache version.
+- Automated tests cover allowed destinations, view state, accessible state, invalid/cancelled transitions, same-destination cleanup and delegated event teardown.
+
+This module is being validated before merge; passing CI and a deployed smoke test are required before it is marked complete.
+
 ## Data safety
 The migration retains legacy Bible text by mapping and combining it into the closest canonical sheets. Existing chapter arrays are retained as the Standard Edition manuscript. No existing books are deleted by migration.
