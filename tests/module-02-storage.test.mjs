@@ -201,7 +201,7 @@ test('version 2 backups are created and version 1 backups remain importable', ()
   }, validateBook), null);
 });
 
-test('backup import remaps chapter IDs in every edition without changing source data', () => {
+test('backup import remaps book, edition and chapter IDs without changing source data', () => {
   const incoming = {
     id: 'book-1',
     title: 'Imported story',
@@ -224,12 +224,14 @@ test('backup import remaps chapter IDs in every edition without changing source 
     [incoming],
     [{
       id: 'book-1',
-      chapters: [{ id: 'chapter-1' }, { id: 'chapter-2' }]
+      chapters: [{ id: 'chapter-1' }, { id: 'chapter-2' }],
+      editions: [{ id: 'edition-1' }]
     }],
     () => 'new-' + (++nextId)
   );
 
-  assert.notEqual(remapped[0].id, 'book-1');\n  assert.notEqual(remapped[0].editions[0].id, 'edition-1');
+  assert.notEqual(remapped[0].id, 'book-1');
+  assert.notEqual(remapped[0].editions[0].id, 'edition-1');
   assert.notEqual(remapped[0].editions[0].chapters[0].id, 'chapter-1');
   assert.notEqual(remapped[0].editions[1].chapters[0].id, 'chapter-2');
   assert.equal(remapped[0].chapters, remapped[0].editions[0].chapters);
