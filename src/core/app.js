@@ -174,7 +174,7 @@ $('editorToolbar').addEventListener('click',e=>{const b=e.target.closest('button
 
 $('sheetText').addEventListener('input',saveSheet);$('saveSheet').onclick=()=>{saveSheet();toast('Story Bible saved')};
 $('closeBible').onclick=()=>{$('bibleView').classList.add('hidden');$('workspace').classList.remove('hidden')};
-initImportExport({data,$,esc,sheets,extractDocument,downloadBackup,validateBackupPayload,remapConflictingIds,validBackupBook,plainToHtml,safeHtml,save,drawLibrary,drawHome,openBook,uid,toast,setKind:value=>{kind=value}});
+initImportExport({data,$,esc,sheets,normalizeLibrary,extractDocument,downloadBackup,validateBackupPayload,remapConflictingIds,validBackupBook,plainToHtml,safeHtml,save,drawLibrary,drawHome,openBook,uid,toast,setKind:value=>{kind=value}});
 window.addEventListener('beforeunload',save);
 const installApp=setupInstallPrompt({onAvailable:()=>$('installBtn').classList.remove('hidden')});
 $('installBtn').onclick=async()=>{if(await installApp())$('installBtn').classList.add('hidden')};
