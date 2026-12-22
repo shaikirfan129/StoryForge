@@ -44,7 +44,32 @@ Implemented on the `module-01-core-navigation` branch:
 - The navigation controller is included in the PWA precache list with a new shell cache version.
 - Automated tests cover allowed destinations, view state, accessible state, invalid/cancelled transitions, same-destination cleanup and delegated event teardown.
 
-This module is being validated before merge; passing CI and a deployed smoke test are required before it is marked complete.
+**Status: Completed implementation and merged.** The navigation controller and its regression tests are on `main` in merge commit `650f3adb445ee80fbc72a6dcef6066faa126a447`. A deployed browser smoke test remains a separate verification step.
+
+## Module 02 — Storage and Data Management
+
+**Status: In Progress.** Work is being developed on the `module-02-storage-data` branch.
+
+Implemented in this module:
+- Added a small IndexedDB adapter with explicit database and object-store ownership.
+- Moved the library repository to IndexedDB while retaining the existing `storyforge.library.v1` localStorage key as a compatibility copy.
+- Added timestamp comparison so startup selects the newest valid library copy.
+- Added automatic migration of existing localStorage-only libraries into IndexedDB.
+- Added recovery behavior: if IndexedDB has a valid copy, it can restore the compatibility copy; malformed local data is archived before replacement.
+- If the library is malformed and no valid IndexedDB copy exists, startup stops with an explanatory message instead of silently loading an empty library over the original data.
+- Updated app startup to wait for library hydration before drawing screens.
+- Introduced version 2 JSON backups while keeping version 1 backup imports compatible.
+- Improved import ID collision handling for chapters across editions.
+- Added automated tests for migration, newest-copy selection, fallback saves, recovery, backup compatibility and edition chapter ID collisions.
+
+Still required before completion:
+- Run the full GitHub Actions syntax and regression suite against the final branch head.
+- Verify IndexedDB migration and recovery in a real browser using a copy of existing StoryForge data.
+- Test browser storage quota and unavailable-storage behavior.
+- Confirm backup export/import in the deployed PWA and verify that API keys remain excluded.
+- Inspect all changes for readability and remove any superseded active storage paths only after their replacements pass regression tests.
+
+The migration is deliberately non-destructive: the existing localStorage key is retained, old data is not deleted, and API-key storage remains separate from manuscript data.
 
 ## Data safety
 The migration retains legacy Bible text by mapping and combining it into the closest canonical sheets. Existing chapter arrays are retained as the Standard Edition manuscript. No existing books are deleted by migration.
