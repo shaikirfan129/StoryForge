@@ -1,7 +1,7 @@
-import {LIBRARY_KEY,loadLibrary,saveLibrary} from '../modules/library/store.js';
+import {loadLibrary,saveLibrary} from '../modules/library/store.js';
 import {STORY_BIBLE_SHEETS,normalizeLibrary,addBookDefaults} from '../modules/library/book-model.js';
 import {addBookNote,addPlannerItem} from '../modules/library/notes-planner.js';
-import {loadGoals,saveGoals,getTodayChallenge,recordWriting,goalProgress} from '../modules/goals/goal-planner.js';
+import {loadGoals,saveGoals,getTodayChallenge,recordWriting} from '../modules/goals/goal-planner.js';
 import {createBookContextManager} from '../modules/ai/context-manager.js';
 import {plainText,safeHtml,coverMarkup,validBackupBook,setEditorContent,plainToHtml} from '../modules/editor/content.js';
 import {countWords as countWordsInText} from '../modules/editor/word-count.js';
@@ -14,12 +14,19 @@ import {initVihaanAssistant} from '../modules/ai/vihaan-assistant.js';
 import {initImportExport} from '../modules/import-export/controller.js';
 import {initApiKeySettings} from '../modules/account/api-key-settings.js';
 import {initLibraryViews} from '../modules/library/views.js';
-(()=>{'use strict';
+(async()=>{'use strict';
 const sheets=STORY_BIBLE_SHEETS;
-let data=normalizeLibrary(loadLibrary()),goals=loadGoals(),kind='standalone',bookId=null,chapterId=null,sheet=sheets[0],lastSavedWords=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+window.addEventListener('load',registerAppServiceWorker,{once:true});
+const installApp=setupInstallPrompt({onAvailable:()=>$('installBtn').classList.remove('hidden')});
+$('installBtn').onclick=async()=>{if(await installApp())$('installBtn').classList.add('hidden')};
+let data=normalizeLibrary(await loadLibrary(message=>{$('saveStatus').textContent=message})),goals=loadGoals(),kind='standalone',bookId=null,chapterId=null,sheet=sheets[0],lastSavedWords=0;
+if(data.books.length){
+ await saveLibrary(data,message=>{$('saveStatus').textContent=message});
+}
 const contextManager=createBookContextManager();
-const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function save(){saveLibrary(data,message=>{$('saveStatus').textContent=message})}
+function save(){return saveLibrary(data,message=>{$('saveStatus').textContent=message})}
 function drawGoalWidgets(){const today=getTodayChallenge(goals);const pct=Math.min(100,Math.round(today.words/Math.max(1,today.target)*100));if($('homeGoalCount'))$('homeGoalCount').textContent=today.words.toLocaleString()+' / '+today.target.toLocaleString()+' words';if($('homeGoalPercent'))$('homeGoalPercent').textContent=pct+'%';if($('homeGoalBar'))$('homeGoalBar').style.width=pct+'%';if($('homeGoalStatus'))$('homeGoalStatus').textContent=today.status==='completed'?'Daily challenge completed!':Math.max(0,today.target-today.words).toLocaleString()+' words remaining today.';if($('dailyMode'))$('dailyMode').value=goals.dailySettings.mode;if($('dailyTarget'))$('dailyTarget').value=today.target;}
 function current(){return data.books.find(b=>b.id===bookId)}
 function activeChapter(){return current()?.chapters.find(c=>c.id===chapterId)}
@@ -61,16 +68,33 @@ document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{kind=b.datase
 $('clearLibraryBtn').onclick=()=>{if(!data.books.length){toast('Library is already empty');return}$('clearDataCount').textContent=data.books.length+' book(s) and all their chapters';$('clearDataStep1').classList.remove('hidden');$('clearDataStep2').classList.add('hidden');$('clearDataDialog').showModal()};
 $('clearDataCancel').onclick=()=>$('clearDataDialog').close();$('clearDataCancelFinal').onclick=()=>$('clearDataDialog').close();
 $('clearDataContinue').onclick=()=>{$('clearDataStep1').classList.add('hidden');$('clearDataStep2').classList.remove('hidden')};
-$('clearDataFinal').onclick=()=>{
+$('clearDataFinal').onclick=async()=>{
  const confirmButton=$('clearDataFinal');
+ const previousBooks=data.books;
  confirmButton.disabled=true;
+
  try{
   data.books=[];
+  const saved=await saveLibrary(data,message=>{$('saveStatus').textContent=message});
+
+  if(!saved){
+   data.books=previousBooks;
+   drawLibrary();
+   drawHome();
+   toast('Could not save the change. Your existing stories are still intact.');
+   return;
+  }
+
   bookId=null;
   chapterId=null;
-  const saved=saveLibrary(data,message=>{$('saveStatus').textContent=message});
   contextManager.leave();
-  try{chapterAudio.stop('All stories cleared.')}catch(error){console.warn('Audio stop skipped',error)}
+
+  try{
+   chapterAudio.stop('All stories cleared.');
+  }catch(error){
+   console.warn('Audio stop skipped',error);
+  }
+
   $('bookView').classList.add('hidden');
   $('libraryView').classList.remove('hidden');
   $('vihaanFab').classList.remove('visible');
@@ -79,13 +103,15 @@ $('clearDataFinal').onclick=()=>{
   $('notesView').classList.add('hidden');
   $('plannerView').classList.add('hidden');
   $('workspace').classList.remove('hidden');
+
   drawLibrary();
   drawHome();
   $('clearDataDialog').close();
-  toast(saved?'All stories removed from Library and Home':'Stories cleared in this session, but browser storage could not be updated. Check available device storage.');
+  toast('All stories removed from Library and Home.');
  }catch(error){
+  data.books=previousBooks;
   console.error('StoryForge clear-data failed',error);
-  toast('Could not clear library data. Please try again.');
+  toast('Could not clear library data. Your existing stories are still intact.');
  }finally{
   confirmButton.disabled=false;
  }
@@ -154,14 +180,15 @@ $('editorToolbar').addEventListener('click',e=>{const b=e.target.closest('button
 
 $('sheetText').addEventListener('input',saveSheet);$('saveSheet').onclick=()=>{saveSheet();toast('Story Bible saved')};
 $('closeBible').onclick=()=>{$('bibleView').classList.add('hidden');$('workspace').classList.remove('hidden')};
-initImportExport({data,$,esc,sheets,extractDocument,downloadBackup,validateBackupPayload,remapConflictingIds,validBackupBook,plainToHtml,safeHtml,save,drawLibrary,drawHome,openBook,uid,toast,setKind:value=>{kind=value}});
+initImportExport({data,$,esc,sheets,normalizeLibrary,extractDocument,downloadBackup,validateBackupPayload,remapConflictingIds,validBackupBook,plainToHtml,safeHtml,save,drawLibrary,drawHome,openBook,uid,toast,setKind:value=>{kind=value}});
 window.addEventListener('beforeunload',save);
-const installApp=setupInstallPrompt({onAvailable:()=>$('installBtn').classList.remove('hidden')});
-$('installBtn').onclick=async()=>{if(await installApp())$('installBtn').classList.add('hidden')};
-window.addEventListener('load',registerAppServiceWorker);
 initApiKeySettings({$,toast});
 $('aiChat').classList.add('chat-hidden');document.querySelector('.ai-composer')?.classList.add('chat-hidden');$('vihaanSpear').onclick=()=>{$('aiChat').classList.remove('chat-hidden');document.querySelector('.ai-composer')?.classList.remove('chat-hidden');$('vihaanSpear').classList.add('hidden');$('aiMessage').focus()};
 $('dailyTarget').disabled=$('dailyMode').value==='random';
 drawLibrary();
 setSection('home');
-})();
+})().catch(error=>{
+ console.error('StoryForge could not safely load saved data:',error);
+ const status=document.getElementById('saveStatus');
+ if(status)status.textContent=error?.message||'StoryForge could not load saved data. Your stored data has not been intentionally cleared.';
+});

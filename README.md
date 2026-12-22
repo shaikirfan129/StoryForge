@@ -8,12 +8,13 @@ A mobile-first, installable story-writing PWA with a browser-side Forge / SFIE A
 - Create and edit story details
 - Chapter-based writing and reading views
 - 12-section Story Bible for canon and continuity notes
-- Local autosave in browser storage
+- Local autosave in IndexedDB with a compatibility copy under the existing browser storage key
 - Import TXT and HTML stories
 - Import and export JSON library backups
 - PWA manifest and offline service-worker shell
 - Native ES-module entry point (`src/main.js`) and application coordinator (`src/core/app.js`)
-- Dedicated `vihaan.js` assistant module for identity, author intent and book-aware workflows\n- `forge-core.js` engine for provider transport, task routing and bounded context
+- Dedicated `vihaan.js` assistant module for identity, author intent and book-aware workflows
+- `forge-core.js` engine for provider transport, task routing and bounded context
 - Task routing for ask, suggest, continue, draft, edit, improve, continuity review and archival summary
 - Bounded Story Bible + manuscript context builder
 - Shared OpenRouter provider adapter with timeout, request-size checks and readable error handling
@@ -26,7 +27,8 @@ A mobile-first, installable story-writing PWA with a browser-side Forge / SFIE A
 - `src/main.js`: explicit ES-module entry point and dependency loading order.
 - `src/core/app.js`: application composition layer and feature lifecycle coordination.
 - `src/core/navigation.js`: centralized Home, Library, AI and Account navigation, view visibility, accessible active-state updates and delegated navigation events.
-- `src/modules/library/store.js`: local library persistence and aggregate statistics.
+- `src/modules/storage/indexed-db.js`: small IndexedDB adapter for application data.
+- `src/modules/library/store.js`: library repository, legacy localStorage migration, compatibility mirror and recovery handling.
 - `src/modules/library/views.js`: Home and Library rendering and interactions.
 - `src/modules/editor/content.js`: safe rich-text rendering, cover validation, text conversion and backup record validation.
 - `src/modules/import-export/document-importer.js`: TXT, HTML, RTF, DOCX, PDF, EPUB and ODT extraction.
@@ -40,6 +42,10 @@ A mobile-first, installable story-writing PWA with a browser-side Forge / SFIE A
 
 This is a no-build native ES-module structure. It keeps GitHub Pages deployment static and avoids a Vite/build dependency. The application composition file still owns some DOM event wiring and screen transitions; the domain services and AI workflows are separated into feature modules. The remaining UI controllers can be further decomposed without changing the public data format.
 
+## Code style
+
+StoryForge uses descriptive names, focused functions, consistent formatting and comments that explain non-obvious decisions. Every module follows the same readability, compatibility and regression-testing rules in [docs/CODE_STYLE.md](docs/CODE_STYLE.md).
+
 ## Deploy with GitHub Pages
 
 1. Open **Settings → Pages**.
@@ -51,7 +57,7 @@ GitHub Pages is available for public repositories on GitHub Free. Private-reposi
 
 ## Local data and backups
 
-Stories are stored in this browser on this device. They are not automatically synchronized between browsers or devices. Export a JSON backup regularly, especially before clearing browser data or switching phones.
+Stories are stored on this device in IndexedDB. StoryForge also maintains the existing `storyforge.library.v1` browser-storage key as a compatibility copy. On startup, the app compares saved timestamps and uses the newest valid copy. Older localStorage-only libraries migrate automatically. If browser data is unreadable and no valid IndexedDB copy exists, StoryForge opens with a recovery warning while leaving the original stored value untouched. It will not replace that value unless a recovery copy can be made or IndexedDB successfully stores the new data. Export a JSON backup regularly, especially before clearing browser data or switching phones. Daily writing goals and history retain their existing `storyforge.goals.v1` storage key. OpenRouter API keys remain in their separate secure-settings store and are never included in story backups.
 
 ## AI architecture
 
