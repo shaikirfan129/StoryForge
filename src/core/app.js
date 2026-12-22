@@ -33,8 +33,14 @@ navigation=createNavigationController({
   if(!$('bookView').classList.contains('hidden')){
    saveChapter();contextManager.leave();$('vihaanFab').classList.remove('visible');$('vihaanPanel').classList.remove('open');$('bookView').classList.add('hidden');
   }
-  if(to!=='library'&&!$('bibleView').classList.contains('hidden')){
+  if(!$('bibleView').classList.contains('hidden')){
    saveSheet();$('bibleView').classList.add('hidden');$('workspace').classList.remove('hidden');
+  }
+  if(!$('notesView').classList.contains('hidden')){
+   $('notesView').classList.add('hidden');$('workspace').classList.remove('hidden');
+  }
+  if(!$('plannerView').classList.contains('hidden')){
+   $('plannerView').classList.add('hidden');$('workspace').classList.remove('hidden');
   }
  },
  onAfterNavigate:({to})=>{
