@@ -66,7 +66,7 @@ Implemented in this module:
 - Added automated tests for migration, newest-copy selection, fallback saves, recovery, backup compatibility and edition chapter ID collisions.
 
 Still required before completion:
-- Run the full GitHub Actions syntax and regression suite against the final branch head.
+- GitHub Actions run [#47](https://github.com/shaikirfan129/StoryForge/actions/runs/51186986158) passed on the latest branch head, including JavaScript syntax checks and all module tests.
 - Verify IndexedDB migration and recovery in a real browser using a copy of existing StoryForge data.
 - Test browser storage quota and unavailable-storage behavior.
 - Verify that normalized legacy Story Bible data is saved after the first successful library edit.
