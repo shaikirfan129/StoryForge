@@ -54,6 +54,7 @@ Implemented in this module:
 - Added a small IndexedDB adapter with explicit database and object-store ownership.
 - Moved the library repository to IndexedDB while retaining the existing `storyforge.library.v1` localStorage key as a compatibility copy.
 - Added timestamp comparison so startup selects the newest valid library copy.
+- If a library save reaches IndexedDB but the compatibility copy cannot be updated, a stale-copy marker makes the newer IndexedDB record win on the next startup.
 - Coalesced rapid editor input saves into a single IndexedDB write while keeping the compatibility copy current.
 - Added automatic migration of existing localStorage-only libraries into IndexedDB.
 - Preserved the existing daily-goal storage key (`storyforge.goals.v1`) and the separate API-key IndexedDB database; API keys are not part of manuscript backups.
