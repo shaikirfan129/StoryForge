@@ -1,7 +1,7 @@
 import {loadLibrary,saveLibrary} from '../modules/library/store.js';
 import {STORY_BIBLE_SHEETS,normalizeLibrary,addBookDefaults} from '../modules/library/book-model.js';
 import {addBookNote,addPlannerItem} from '../modules/library/notes-planner.js';
-import {loadGoals,saveGoals,getTodayChallenge,recordWriting,goalProgress} from '../modules/goals/goal-planner.js';
+import {loadGoals,saveGoals,getTodayChallenge,recordWriting} from '../modules/goals/goal-planner.js';
 import {createBookContextManager} from '../modules/ai/context-manager.js';
 import {plainText,safeHtml,coverMarkup,validBackupBook,setEditorContent,plainToHtml} from '../modules/editor/content.js';
 import {countWords as countWordsInText} from '../modules/editor/word-count.js';
