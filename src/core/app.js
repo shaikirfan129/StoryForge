@@ -19,8 +19,7 @@ const sheets=STORY_BIBLE_SHEETS;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let data=normalizeLibrary(await loadLibrary(message=>{$('saveStatus').textContent=message})),goals=loadGoals(),kind='standalone',bookId=null,chapterId=null,sheet=sheets[0],lastSavedWords=0;
-await saveLibrary(data,message=>{$('saveStatus').textContent=message});
-const contextManager=createBookContextManager();
+if(data.books.length){\n await saveLibrary(data,message=>{$('saveStatus').textContent=message});\n}\nconst contextManager=createBookContextManager();
 function save(){return saveLibrary(data,message=>{$('saveStatus').textContent=message})}
 function drawGoalWidgets(){const today=getTodayChallenge(goals);const pct=Math.min(100,Math.round(today.words/Math.max(1,today.target)*100));if($('homeGoalCount'))$('homeGoalCount').textContent=today.words.toLocaleString()+' / '+today.target.toLocaleString()+' words';if($('homeGoalPercent'))$('homeGoalPercent').textContent=pct+'%';if($('homeGoalBar'))$('homeGoalBar').style.width=pct+'%';if($('homeGoalStatus'))$('homeGoalStatus').textContent=today.status==='completed'?'Daily challenge completed!':Math.max(0,today.target-today.words).toLocaleString()+' words remaining today.';if($('dailyMode'))$('dailyMode').value=goals.dailySettings.mode;if($('dailyTarget'))$('dailyTarget').value=today.target;}
 function current(){return data.books.find(b=>b.id===bookId)}
