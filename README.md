@@ -8,7 +8,7 @@ A mobile-first, installable story-writing PWA with a browser-side Forge / SFIE A
 - Create and edit story details
 - Chapter-based writing and reading views
 - 12-section Story Bible for canon and continuity notes
-- Local autosave in browser storage
+- Local autosave in IndexedDB with a compatibility copy under the existing browser storage key
 - Import TXT and HTML stories
 - Import and export JSON library backups
 - PWA manifest and offline service-worker shell
@@ -26,7 +26,7 @@ A mobile-first, installable story-writing PWA with a browser-side Forge / SFIE A
 - `src/main.js`: explicit ES-module entry point and dependency loading order.
 - `src/core/app.js`: application composition layer and feature lifecycle coordination.
 - `src/core/navigation.js`: centralized Home, Library, AI and Account navigation, view visibility, accessible active-state updates and delegated navigation events.
-- `src/modules/library/store.js`: local library persistence and aggregate statistics.
+- `src/modules/storage/indexed-db.js`: small IndexedDB adapter for application data.\n- `src/modules/library/store.js`: library repository, legacy localStorage migration, compatibility mirror and recovery handling.
 - `src/modules/library/views.js`: Home and Library rendering and interactions.
 - `src/modules/editor/content.js`: safe rich-text rendering, cover validation, text conversion and backup record validation.
 - `src/modules/import-export/document-importer.js`: TXT, HTML, RTF, DOCX, PDF, EPUB and ODT extraction.
@@ -51,7 +51,7 @@ GitHub Pages is available for public repositories on GitHub Free. Private-reposi
 
 ## Local data and backups
 
-Stories are stored in this browser on this device. They are not automatically synchronized between browsers or devices. Export a JSON backup regularly, especially before clearing browser data or switching phones.
+Stories are stored on this device in IndexedDB. StoryForge also maintains the existing `storyforge.library.v1` browser-storage key as a compatibility copy. On startup, the app compares saved timestamps and uses the newest valid copy. Older localStorage-only libraries migrate automatically. If browser data is unreadable and no valid IndexedDB copy exists, StoryForge stops startup rather than silently replacing the original data. Export a JSON backup regularly, especially before clearing browser data or switching phones. OpenRouter API keys remain in their separate secure-settings store and are never included in story backups.
 
 ## AI architecture
 
