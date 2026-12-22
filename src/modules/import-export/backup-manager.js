@@ -80,7 +80,14 @@ export function validateBackupPayload(payload, validateBook) {
 
 export function remapConflictingIds(incoming, existingBooks, makeId) {
   const usedBookIds = new Set(existingBooks.map(book => book.id));
-  const usedChapterIds = collectChapterIds(existingBooks);\n  const usedEditionIds = new Set(existingBooks.flatMap(book =>\n    Array.isArray(book.editions) ? book.editions.map(edition => edition.id).filter(Boolean) : []\n  ));
+  const usedChapterIds = collectChapterIds(existingBooks);
+  const usedEditionIds = new Set(
+    existingBooks.flatMap(book =>
+      Array.isArray(book.editions)
+        ? book.editions.map(edition => edition.id).filter(Boolean)
+        : []
+    )
+  );
 
   return incoming.map(source => {
     const book = cloneBook(source);
@@ -90,6 +97,18 @@ export function remapConflictingIds(incoming, existingBooks, makeId) {
     }
 
     usedBookIds.add(book.id);
+
+    if (Array.isArray(book.editions)) {
+      book.editions.forEach(edition => {
+        if (!edition.id) return;
+
+        if (usedEditionIds.has(edition.id)) {
+          edition.id = makeId();
+        }
+
+        usedEditionIds.add(edition.id);
+      });
+    }
 
     chapterCollections(book).forEach(chapters => {
       chapters.forEach(chapter => {
