@@ -64,3 +64,184 @@ export function createLibraryStore({
     }
   }
 
+  function archiveInvalidData(storage, raw, timestamp) {
+    if (!storage || typeof raw !== 'string') return false;
+
+    try {
+      storage.setItem(RECOVERY_KEY_PREFIX + timestamp, raw);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function writeLocalLibrary(data, updatedAt) {
+    const storage = getLocalStorage();
+
+    if (!storage) return false;
+
+    const existing = readLocalLibrary();
+
+    if (existing.status === 'invalid') {
+      const archived = archiveInvalidData(storage, existing.raw, updatedAt);
+
+      if (!archived) return false;
+    }
+
+    try {
+      storage.setItem(LIBRARY_KEY, JSON.stringify(data));
+
+      try {
+        storage.setItem(LIBRARY_UPDATED_AT_KEY, String(updatedAt));
+      } catch {
+        // The library data is saved; this timestamp is only a sync hint.
+      }
+
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function isValidIndexedRecord(record) {
+    return Boolean(
+      record &&
+      record.version === STORAGE_RECORD_VERSION &&
+      Number.isFinite(Number(record.updatedAt)) &&
+      isLibrary(record.data)
+    );
+  }
+
+  async function load(onStatus = () => {}) {
+    const local = readLocalLibrary();
+    let indexedRecord = null;
+
+    try {
+      indexedRecord = await indexedDb.get(LIBRARY_RECORD_KEY);
+    } catch (error) {
+      console.warn('StoryForge IndexedDB library could not be read:', error);
+    }
+
+    if (!isValidIndexedRecord(indexedRecord)) {
+      indexedRecord = null;
+    }
+
+    const localIsPreferred = local.status === 'valid' && (
+      !indexedRecord ||
+      local.updatedAt === 0 ||
+      local.updatedAt >= Number(indexedRecord.updatedAt)
+    );
+
+    if (localIsPreferred) {
+      const updatedAt = local.updatedAt || now();
+
+      try {
+        await indexedDb.set(LIBRARY_RECORD_KEY, {
+          version: STORAGE_RECORD_VERSION,
+          updatedAt,
+          data: local.data
+        });
+
+        const storage = getLocalStorage();
+
+        if (storage && local.updatedAt === 0) {
+          try {
+            storage.setItem(LIBRARY_UPDATED_AT_KEY, String(updatedAt));
+          } catch {
+            // The original library remains readable without this sync hint.
+          }
+        }
+
+        onStatus('Existing library is now backed by IndexedDB.');
+      } catch (error) {
+        console.warn('StoryForge library migration to IndexedDB was deferred:', error);
+      }
+
+      return local.data;
+    }
+
+    if (indexedRecord) {
+      writeLocalLibrary(indexedRecord.data, Number(indexedRecord.updatedAt));
+      onStatus('Library restored from IndexedDB.');
+      return indexedRecord.data;
+    }
+
+    if (local.status === 'invalid') {
+      onStatus(
+        'Saved library could not be read. The original data was left untouched; import a JSON backup to recover your stories.'
+      );
+    }
+
+    return { books: [] };
+  }
+
+  async function save(data, onStatus = () => {}) {
+    if (!isLibrary(data)) {
+      onStatus('Could not save: library data is invalid.');
+      return false;
+    }
+
+    const updatedAt = now();
+    const localSaved = writeLocalLibrary(data, updatedAt);
+    let indexedDbSaved = false;
+
+    try {
+      await indexedDb.set(LIBRARY_RECORD_KEY, {
+        version: STORAGE_RECORD_VERSION,
+        updatedAt,
+        data
+      });
+
+      indexedDbSaved = true;
+    } catch (error) {
+      console.warn('StoryForge IndexedDB library save failed:', error);
+    }
+
+    if (indexedDbSaved && localSaved) {
+      onStatus('Saved · ' + new Date(updatedAt).toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit'
+      }));
+      return true;
+    }
+
+    if (indexedDbSaved) {
+      onStatus('Saved in IndexedDB. Browser compatibility copy could not be updated.');
+      return true;
+    }
+
+    if (localSaved) {
+      onStatus('Saved in browser storage. IndexedDB backup could not be updated.');
+      return true;
+    }
+
+    onStatus('Could not save. Export a backup and check device storage permissions.');
+    return false;
+  }
+
+  return Object.freeze({ load, save });
+}
+
+const libraryStore = createLibraryStore();
+
+export function loadLibrary(onStatus) {
+  return libraryStore.load(onStatus);
+}
+
+export function saveLibrary(data, onStatus) {
+  return libraryStore.save(data, onStatus);
+}
+
+export function countLibraryStats(books, plainText) {
+  return books.reduce((stats, book) => {
+    const chapters = book.chapters || [];
+
+    stats.books += 1;
+    stats.chapters += chapters.length;
+    stats.words += chapters.reduce((total, chapter) => {
+      return total + ((plainText(chapter.text).match(/\S+/g) || []).length);
+    }, 0);
+
+    return stats;
+  }, { books: 0, chapters: 0, words: 0 });
+}
