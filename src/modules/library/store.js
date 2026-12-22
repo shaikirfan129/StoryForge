@@ -255,6 +255,19 @@ export function createLibraryStore({
     }
 
     if (indexedDbSaved) {
+      const storage = getLocalStorage();
+
+      if (storage) {
+        try {
+          storage.setItem(
+            LIBRARY_UPDATED_AT_KEY,
+            String(Math.max(0, updatedAt - 1))
+          );
+        } catch {
+          // If the hint cannot be written, the IndexedDB copy is still safe.
+        }
+      }
+
       onStatus('Saved in IndexedDB. Browser compatibility copy could not be updated.');
       return true;
     }
