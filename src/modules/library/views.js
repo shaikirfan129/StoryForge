@@ -19,7 +19,7 @@ export function initLibraryViews({
     const words = books.reduce((total, book) => {
       return total + (book.chapters || []).reduce((chapterTotal, chapter) => {
         const text = String(chapter.text || '').replace(/<[^>]*>/g, ' ').trim();
-        return chapterTotal + (text.match(/\\S+/g) || []).length;
+        return chapterTotal + (text.match(/\S+/g) || []).length;
       }, 0);
     }, 0);
 
