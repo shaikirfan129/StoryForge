@@ -225,7 +225,7 @@ test('backup import remaps book, edition and chapter IDs without changing source
     [{
       id: 'book-1',
       chapters: [{ id: 'chapter-1' }, { id: 'chapter-2' }],
-      editions: [{ id: 'edition-1' }]
+      editions: [{ id: 'edition-1', chapters: [{ id: 'chapter-1' }, { id: 'chapter-2' }] }]
     }],
     () => 'new-' + (++nextId)
   );
