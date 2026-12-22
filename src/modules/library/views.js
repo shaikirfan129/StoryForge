@@ -7,8 +7,6 @@ function drawHome(){
  $('homeRecent').innerHTML=books.length?books.slice(0,4).map(b=>'<div class="home-book" data-home-open="'+esc(b.id)+'"><div class="home-book-cover">'+(b.cover?coverMarkup(b.cover,esc):esc(b.title))+'</div><div style="min-width:0;flex:1"><strong>'+esc(b.title)+'</strong><div class="muted small">'+(b.chapters?.length||0)+' chapter(s) · '+esc(b.author||'')+'</div></div><span class="muted">›</span></div>').join(''):'<div class="empty">Your stories will appear here. Create your first story to get started.</div>';
  document.querySelectorAll('[data-home-open]').forEach(el=>el.onclick=()=>{setSection('library');openBook(el.dataset.homeOpen)});
 }
-document.addEventListener('click',event=>{const btn=event.target.closest('[data-nav]');if(!btn)return;event.preventDefault();setSection(btn.dataset.nav)});
-
 $('homeLibraryBtn').onclick=()=>setSection('library');
 $('homeAiBtn').onclick=()=>setSection('ai');
 $('aiKeyBtn').onclick=()=>$('apiKeyBtn').click();
