@@ -16,7 +16,8 @@ import {initApiKeySettings} from '../modules/account/api-key-settings.js';
 import {initLibraryViews} from '../modules/library/views.js';
 (async()=>{'use strict';
 const sheets=STORY_BIBLE_SHEETS;
-let data=normalizeLibrary(await loadLibrary(message=>{$('saveStatus').textContent=message})),goals=loadGoals(),kind='standalone',bookId=null,chapterId=null,sheet=sheets[0],lastSavedWords=0;\nawait saveLibrary(data,message=>{$('saveStatus').textContent=message});
+let data=normalizeLibrary(await loadLibrary(message=>{$('saveStatus').textContent=message})),goals=loadGoals(),kind='standalone',bookId=null,chapterId=null,sheet=sheets[0],lastSavedWords=0;
+await saveLibrary(data,message=>{$('saveStatus').textContent=message});
 const contextManager=createBookContextManager();
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){return saveLibrary(data,message=>{$('saveStatus').textContent=message})}
@@ -164,4 +165,8 @@ $('aiChat').classList.add('chat-hidden');document.querySelector('.ai-composer')?
 $('dailyTarget').disabled=$('dailyMode').value==='random';
 drawLibrary();
 setSection('home');
-})().catch(error=>{\n console.error('StoryForge could not safely load saved data:',error);\n const status=document.getElementById('saveStatus');\n if(status)status.textContent=error?.message||'StoryForge could not load saved data. Your stored data has not been intentionally cleared.';\n});
+})().catch(error=>{
+ console.error('StoryForge could not safely load saved data:',error);
+ const status=document.getElementById('saveStatus');
+ if(status)status.textContent=error?.message||'StoryForge could not load saved data. Your stored data has not been intentionally cleared.';
+});
