@@ -20,6 +20,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 window.addEventListener('load',registerAppServiceWorker,{once:true});
 const installApp=setupInstallPrompt({onAvailable:()=>$('installBtn').classList.remove('hidden')});
+$('installBtn').onclick=async()=>{if(await installApp())$('installBtn').classList.add('hidden')};
 let data=normalizeLibrary(await loadLibrary(message=>{$('saveStatus').textContent=message})),goals=loadGoals(),kind='standalone',bookId=null,chapterId=null,sheet=sheets[0],lastSavedWords=0;
 if(data.books.length){
  await saveLibrary(data,message=>{$('saveStatus').textContent=message});
@@ -181,7 +182,6 @@ $('sheetText').addEventListener('input',saveSheet);$('saveSheet').onclick=()=>{s
 $('closeBible').onclick=()=>{$('bibleView').classList.add('hidden');$('workspace').classList.remove('hidden')};
 initImportExport({data,$,esc,sheets,normalizeLibrary,extractDocument,downloadBackup,validateBackupPayload,remapConflictingIds,validBackupBook,plainToHtml,safeHtml,save,drawLibrary,drawHome,openBook,uid,toast,setKind:value=>{kind=value}});
 window.addEventListener('beforeunload',save);
-$('installBtn').onclick=async()=>{if(await installApp())$('installBtn').classList.add('hidden')};
 initApiKeySettings({$,toast});
 $('aiChat').classList.add('chat-hidden');document.querySelector('.ai-composer')?.classList.add('chat-hidden');$('vihaanSpear').onclick=()=>{$('aiChat').classList.remove('chat-hidden');document.querySelector('.ai-composer')?.classList.remove('chat-hidden');$('vihaanSpear').classList.add('hidden');$('aiMessage').focus()};
 $('dailyTarget').disabled=$('dailyMode').value==='random';
