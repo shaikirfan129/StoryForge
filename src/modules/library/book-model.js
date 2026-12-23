@@ -26,6 +26,8 @@ export function createId(prefix='item') {
 export function normalizeBook(book) {
   if (!book || typeof book !== 'object') return book;
   if (!book.status) book.status = 'priority-1';
+  const savedGenres = Array.isArray(book.genres) ? book.genres : (book.genre ? [book.genre] : []);
+  book.genres = [...new Map(savedGenres.map(value => String(value || '').trim()).filter(Boolean).map(value => [value.toLocaleLowerCase(), value])).values()];
   if (!['priority-1','priority-2','priority-3','idea-stage','completed'].includes(book.status)) book.status='priority-1';
   if (!book.bible || typeof book.bible !== 'object' || Array.isArray(book.bible)) book.bible={};
   const legacy = book.bible;
@@ -61,6 +63,7 @@ export function addBookDefaults(book) {
   return normalizeBook({
     ...book,
     status:book.status||'priority-1',
+    genres:Array.isArray(book.genres)?book.genres:[],
     bible:Object.fromEntries(STORY_BIBLE_SHEETS.map(name=>[name,''])),
     notes:[],
     planner:{items:[]},
