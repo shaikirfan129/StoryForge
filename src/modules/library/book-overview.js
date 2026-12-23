@@ -13,7 +13,7 @@ export function getBookOverviewStats(book, plainText = value => String(value || 
 
   const wordCount = chapters.reduce((total, chapter) => {
     const text = plainText(chapter.text || '');
-    return total + ((String(text).match(/\\S+/g) || []).length);
+    return total + ((String(text).match(/\S+/g) || []).length);
   }, 0);
 
   const bible = book?.bible && typeof book.bible === 'object' ? book.bible : {};
