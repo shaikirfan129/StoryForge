@@ -59,6 +59,7 @@ navigation=createNavigationController({
 function drawBookOverview(book){
  const stats=getBookOverviewStats(book,plainText);
  $('bookAuthor').textContent=book.author||'Author not set';
+ $('bookGenres').textContent=(Array.isArray(book.genres)?book.genres:[]).join(' · ')||'Genre not set';
  $('overviewEditionCount').textContent=stats.editionCount;
  $('overviewChapterCount').textContent=stats.chapterCount;
  $('overviewWordCount').textContent=stats.wordCount.toLocaleString();
@@ -135,6 +136,7 @@ function bookForm(b){
  $('storyTitleInput').value=b?.title||'';
  $('storySynopsisInput').value=b?.synopsis||'';
  $('storyAuthorInput').value=b?.author||'';
+ $('storyGenresInput').value=Array.isArray(b?.genres)?b.genres.join(', '):'';
  $('storyFormDialog').classList.remove('hidden');
  $('storyFormDialog').setAttribute('aria-hidden','false');
  document.body.style.overflow='hidden';
@@ -146,13 +148,14 @@ $('storyForm').addEventListener('submit',event=>{
  if(!title){$('storyTitleInput').focus();return}
  const synopsis=$('storySynopsisInput').value.trim();
  const author=$('storyAuthorInput').value.trim();
+ const genres=[...new Map($('storyGenresInput').value.split(',').map(value=>value.trim()).filter(Boolean).map(value=>[value.toLocaleLowerCase(),value])).values()];
  if(editingBookId){
   const book=data.books.find(item=>item.id===editingBookId);
   if(!book){toast('This story could not be found.');return}
-  book.title=title;book.synopsis=synopsis;book.author=author;save();
+  book.title=title;book.synopsis=synopsis;book.author=author;book.genres=genres;save();
   closeStoryForm();drawLibrary();openBook(book.id);
  }else{
-  const item=addBookDefaults({id:uid(),title,synopsis,author,kind,chapters:[{id:uid(),title:'Chapter 1',text:''}]});
+  const item=addBookDefaults({id:uid(),title,synopsis,author,genres,kind,chapters:[{id:uid(),title:'Chapter 1',text:''}]});
   data.books.push(item);save();
   closeStoryForm();drawLibrary();drawHome();openBook(item.id);
  }
