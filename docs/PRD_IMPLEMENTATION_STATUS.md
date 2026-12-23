@@ -102,3 +102,25 @@ Verification:
 - Automated tests cover search fields, standalone/series separation, status filtering, priority ordering and title sorting.
 - Full JavaScript syntax checks and the complete module test suite must pass before merge.
 - Browser checks must verify search/filter/sort behavior, create/edit/delete, document import, backup import/export and existing-book preservation.
+
+
+## Module 04 — Book Overview
+
+**Status: In progress** on the `module-04-book-overview` branch, stacked on the Module 03 Library Management branch.
+
+Scope for this module:
+- Provide a clear at-a-glance overview when a book is opened.
+- Show the author alongside the existing title, synopsis, cover and writing status.
+- Summarize edition count, chapter count, total words, populated Story Bible sheets, notes and completed planner tasks.
+- Keep manuscript editing, Story Bible, Notes, Planner and Vihaan workflows available as they are today.
+
+Implementation boundaries:
+- Read-only statistics are calculated in `src/modules/library/book-overview.js`.
+- The application shell renders the summary; the calculation module does not own UI or mutate book data.
+- Existing book records, storage keys, chapter text, editions and backup formats remain unchanged.
+- The new module is included in the service-worker precache with shell cache version v42.
+
+Verification:
+- Focused tests cover multi-edition chapter/word totals, missing optional data, Bible sheet counts, notes and planner completion.
+- Full syntax checks and the complete test suite must pass before merge.
+- Browser testing must verify the overview against existing books, including multi-edition books, and confirm manuscript, Bible, Notes, Planner and Vihaan actions remain usable.
