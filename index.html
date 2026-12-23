@@ -124,6 +124,21 @@
 <section id="bookView" class="hidden">
 <div class="row"><button id="backBtn" class="ghost">← Library</button><span class="muted small" id="bookKind"></span></div>
 <div class="card"><div class="row"><div class="cover" id="bookCover" style="width:76px;aspect-ratio:3/4;border-radius:8px;font-size:13px"></div><div style="flex:1;min-width:0"><h1 class="book-title" id="bookTitle"></h1><p class="muted small" id="bookSynopsis"></p></div></div><div class="row" style="margin-top:10px"><button id="uploadCoverBtn" class="ghost">Upload cover</button><button id="removeCoverBtn" class="ghost">Remove cover</button><input id="coverInput" type="file" accept="image/*" class="hidden"></div><div class="field"><label for="bookStatus">Writing status</label><select id="bookStatus"><option value="priority-1">Priority 1</option><option value="priority-2">Priority 2</option><option value="priority-3">Priority 3</option><option value="idea-stage">Idea Stage</option><option value="completed">Completed</option></select></div><div class="actions" style="margin-top:12px"><button id="bibleBtn">Story Bible</button><button id="notesBtn" class="ghost">Notes</button><button id="plannerBtn" class="ghost">Planner</button><button id="editBookBtn" class="ghost">Details</button><button id="deleteBookBtn" class="danger">Delete</button></div></div>
+<section class="card book-overview" aria-labelledby="bookOverviewTitle">
+ <div class="row" style="justify-content:space-between;align-items:center">
+  <div><h2 id="bookOverviewTitle" style="margin:0">Book Overview</h2><p id="bookAuthor" class="muted small">Author not set</p></div>
+  <span class="muted small">Your book at a glance</span>
+ </div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-top:12px">
+  <div class="card"><strong id="overviewEditionCount">1</strong><div class="muted small">Editions</div></div>
+  <div class="card"><strong id="overviewChapterCount">0</strong><div class="muted small">Chapters</div></div>
+  <div class="card"><strong id="overviewWordCount">0</strong><div class="muted small">Words</div></div>
+  <div class="card"><strong id="overviewBibleCount">0 / 12</strong><div class="muted small">Story Bible sheets</div></div>
+  <div class="card"><strong id="overviewNotesCount">0</strong><div class="muted small">Notes</div></div>
+  <div class="card"><strong id="overviewPlannerCount">0 / 0</strong><div class="muted small">Planner tasks done</div></div>
+ </div>
+ <p class="muted small" style="margin-bottom:0">Statistics update when you open the book. This overview reads existing data and does not change your manuscript.</p>
+</section>
 <div id="workspace">
 <div class="head"><h2>Manuscript</h2><div class="actions"><button id="importChapterBtn" class="ghost">Import document</button><button id="addChapterBtn" class="primary">＋ Chapter</button></div></div><input id="chapterFileInput" type="file" accept=".txt,.md,.html,.htm,.docx,.pdf,.epub,.odt,.rtf,text/plain,text/html,application/pdf,application/vnd.oasis.opendocument.text" class="hidden">
 <div class="chapter-list" id="chapterList"></div>
