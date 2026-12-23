@@ -85,15 +85,16 @@ The migration retains legacy Bible text by mapping and combining it into the clo
 
 Scope:
 - Show a clear at-a-glance overview when a book is opened.
-- Show author alongside the existing title, synopsis, cover and writing status.
+- Show author and one or more genres alongside the existing title, synopsis, cover and writing status.
+- Allow genres to be entered and edited as comma-separated values, stored as a normalized array, and display them in the overview.
 - Summarize edition count, chapter count, total words, populated Story Bible sheets, notes and completed planner tasks.
 - Keep manuscript editing, Story Bible, Notes, Planner and Vihaan workflows available.
 
 Implementation boundaries:
 - Read-only statistics are calculated in `src/modules/library/book-overview.js`.
 - The application shell renders the summary; the calculation module does not mutate saved book data.
-- Existing book records, storage keys, chapter text, editions and backup formats remain unchanged.
-- The new module is included in the PWA precache with shell cache version v41.
+- Existing book records, storage keys, chapter text, editions and backup formats remain compatible; older single-genre values are normalized into the new genre array.
+- The new module is included in the PWA precache with shell cache version v42.
 
 Verification:
 - Focused tests cover multi-edition chapter/word totals, missing optional data, Bible sheet counts, notes and planner completion.
