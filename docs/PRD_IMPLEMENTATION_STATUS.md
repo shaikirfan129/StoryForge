@@ -77,3 +77,25 @@ The migration is deliberately non-destructive: the existing localStorage key is 
 
 ## Data safety
 The migration retains legacy Bible text by mapping and combining it into the closest canonical sheets. Existing chapter arrays are retained as the Standard Edition manuscript. No existing books are deleted by migration.
+
+
+## Module 04 — Book Overview
+
+**Status: In progress** on the `module-04-book-overview-main` branch.
+
+Scope:
+- Show a clear at-a-glance overview when a book is opened.
+- Show author alongside the existing title, synopsis, cover and writing status.
+- Summarize edition count, chapter count, total words, populated Story Bible sheets, notes and completed planner tasks.
+- Keep manuscript editing, Story Bible, Notes, Planner and Vihaan workflows available.
+
+Implementation boundaries:
+- Read-only statistics are calculated in `src/modules/library/book-overview.js`.
+- The application shell renders the summary; the calculation module does not mutate saved book data.
+- Existing book records, storage keys, chapter text, editions and backup formats remain unchanged.
+- The new module is included in the PWA precache with shell cache version v41.
+
+Verification:
+- Focused tests cover multi-edition chapter/word totals, missing optional data, Bible sheet counts, notes and planner completion.
+- Full syntax checks and the complete test suite must pass before merge.
+- Browser testing must verify existing books and confirm manuscript, Bible, Notes, Planner and Vihaan actions remain usable.
