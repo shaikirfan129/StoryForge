@@ -57,7 +57,8 @@ try {
   assert.equal(await page.locator('#sheetText').inputValue(), 'The protagonist is Vihaan.');
   await page.locator('#saveSheet').click();
   const bibleDebug = await page.evaluate(() => JSON.parse(localStorage.getItem('storyforge.library.v1')));
-  console.log('Bible acceptance debug:', JSON.stringify({label: document.querySelector('#sheetLabel')?.textContent, book: bibleDebug?.books?.[0]?.title, bible: bibleDebug?.books?.[0]?.bible}));
+  console.log('Bible acceptance debug:', JSON.stringify(await page.evaluate(() => ({label: document.querySelector('#sheetLabel')?.textContent, field: document.querySelector('#sheetText')?.value}))));
+  console.log('Saved Bible:', JSON.stringify(bibleDebug?.books?.[0]?.bible));
   assert.equal(bibleDebug.books[0].bible['Story Overview'], 'The protagonist is Vihaan.', 'Story Bible edits should persist before leaving the sheet.');
   await page.locator('#closeBible').click();
 
