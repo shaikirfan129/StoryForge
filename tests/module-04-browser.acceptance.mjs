@@ -52,10 +52,13 @@ try {
   await page.locator('#closePlanner').click();
 
   await page.locator('#bibleBtn').click();
+  assert.equal(await page.locator('#sheetLabel').textContent(), 'Story Overview');
   await page.locator('#sheetText').fill('The protagonist is Vihaan.');
+  assert.equal(await page.locator('#sheetText').inputValue(), 'The protagonist is Vihaan.');
   await page.locator('#saveSheet').click();
-  const savedBible = await page.evaluate(() => JSON.parse(localStorage.getItem('storyforge.library.v1')));
-  assert.equal(savedBible.books[0].bible['Story Overview'], 'The protagonist is Vihaan.', 'Story Bible edits should persist before leaving the sheet.');
+  const bibleDebug = await page.evaluate(() => JSON.parse(localStorage.getItem('storyforge.library.v1')));
+  console.log('Bible acceptance debug:', JSON.stringify({label: document.querySelector('#sheetLabel')?.textContent, book: bibleDebug?.books?.[0]?.title, bible: bibleDebug?.books?.[0]?.bible}));
+  assert.equal(bibleDebug.books[0].bible['Story Overview'], 'The protagonist is Vihaan.', 'Story Bible edits should persist before leaving the sheet.');
   await page.locator('#closeBible').click();
 
   await page.locator('#backBtn').click();
