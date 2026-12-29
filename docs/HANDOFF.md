@@ -10,6 +10,7 @@
 - Persistent manuscript storage: IndexedDB with a compatibility mirror at `storyforge.library.v1`.
 - Daily writing goals: `storyforge.goals.v1`.
 - API credentials: stored separately from manuscript data; never put keys in source code, commits, backups or logs.
+- Module 03 merge commit: `f5060f4baca23b6abc0dae77df6aea8937939ea7`.
 - Module 04 merge commit: `aa816358efc873a19bd10c9c57d31743ded7aa69`.
 
 ## Development rules
@@ -28,14 +29,38 @@
 | 00 | Stabilization | Completed and merged |
 | 01 | Core app and navigation | Completed and merged |
 | 02 | Storage and data management | Completed and merged |
-| 03 | Library management | PR #24 open; browser acceptance still pending |
+| 03 | Library management | Completed and merged |
 | 04 | Book overview | Completed and merged |
-| 05 | Edition management | Not started |
+| 05 | Edition management | Next module |
 | 06 | Reading and writing modes | Not started |
 | 07 | Story Bible | Not started |
 | 08 | Vihaan AI architecture | Not started |
 | 09 | Vihaan Story Bible maintenance | Not started |
 | 10–19 | Remaining roadmap modules | Not started |
+
+## Module 03 — completed
+
+PR: [#24 — Module 03: Library management and organization](https://github.com/shaikirfan129/StoryForge/pull/24)
+
+Merged into `main` in commit `f5060f4baca23b6abc0dae77df6aea8937939ea7`.
+
+Delivered:
+- Separate Standalone books and Series collections.
+- Live search by title, author and synopsis.
+- Status filters for Priority 1–3, Idea Stage and Completed.
+- Priority, title ascending and title descending sorting.
+- Responsive Library controls and result summary.
+- Status-grouped cards with pointer and keyboard activation.
+- Pure catalog functions in `src/modules/library/catalog.js`.
+- In-memory search/filter/sort state that does not rewrite saved records.
+- Service-worker shell cache v43 with the catalog module precached.
+- Preserved existing create, edit, delete, document import and JSON backup workflows.
+
+Acceptance evidence:
+- [GitHub Actions run #52505387874](https://github.com/shaikirfan129/StoryForge/actions/runs/52505387874) passed.
+- JavaScript syntax check and all Node module tests passed.
+- Chromium acceptance passed for search, filtering, sorting, collection separation, pointer/keyboard activation, create/edit/delete, TXT import, backup export/import, duplicate ID remapping and preservation of existing records.
+- The same run also passed the Module 04 browser acceptance suite on the combined branch.
 
 ## Module 04 — completed
 
@@ -46,32 +71,29 @@ Merged into `main` in commit `aa816358efc873a19bd10c9c57d31743ded7aa69`.
 Delivered:
 - Book Overview summary for author, synopsis, cover, writing status and genres.
 - Multiple genres entered as comma-separated values, normalized and deduplicated case-insensitively.
-- Legacy single-genre values migrate into the genre array without losing the original value.
+- Legacy single-genre migration without losing existing values.
 - Overview statistics for editions, chapters, words, populated Story Bible sheets, notes and planner completion.
-- Empty legacy books initialize their first chapter before overview statistics are calculated.
-- Story Bible save action persists the active sheet and refreshes the overview.
-- Fixed the undefined `refreshAiBookOptions` argument that previously interrupted application initialization before later controls were wired.
-- Updated service-worker shell cache to v42.
+- Empty legacy-book chapter initialization.
+- Reliable Story Bible sheet saving and overview refresh.
+- Fixed direct-chat initialization so later book controls are registered.
 
 Acceptance evidence:
 - [GitHub Actions run #52498578191](https://github.com/shaikirfan129/StoryForge/actions/runs/52498578191) passed.
-- JavaScript syntax check passed.
-- All Node module tests passed.
-- Chromium browser acceptance passed for create/edit, multi-genre behavior, chapter word counts, Story Bible persistence, Notes, Planner, Vihaan context and legacy-book compatibility.
+- JavaScript syntax checks, all Node module tests and Chromium browser acceptance passed.
 
 ## Current next work
 
-### Finish Module 03 — Library Management
+### Module 05 — Edition Management
 
-PR [#24](https://github.com/shaikirfan129/StoryForge/pull/24) is still open and unmerged.
+Continue with Module 05 next, following the master roadmap order.
 
-Before merging:
-- Browser-test search, status filters and sorting.
-- Verify Standalone Books and Series separation.
-- Verify existing create, edit, delete and import flows.
-- Confirm no existing library data or navigation behavior regresses.
-
-After Module 03 is accepted and merged, continue to Module 05 — Edition Management. Keep the master roadmap order; do not treat the Module 04 merge as proof that Module 03 is complete.
+Before implementation:
+- Inspect the current book and edition data model, storage and backup compatibility.
+- Define edition creation, naming, selection and chapter isolation behavior.
+- Keep the existing Standard Edition and its manuscript data intact.
+- Use a separate feature branch and pull request.
+- Add focused unit tests and browser acceptance coverage for edition creation, switching, editing and persistence.
+- Merge only after syntax, full module tests and browser acceptance pass.
 
 ## Known longer-term work
 
@@ -84,4 +106,4 @@ After Module 03 is accepted and merged, continue to Module 05 — Edition Manage
 
 ## Handoff note
 
-Module 04 is merged and its automated browser acceptance suite passed. Module 03 remains the next incomplete module and still needs its browser acceptance pass before merge. The live Pages deployment should be checked after the post-merge deployment workflow completes.
+Modules 03 and 04 are merged and have passed their automated browser acceptance suites. Module 05 — Edition Management — is now the next roadmap module. Preserve the current working app and existing user data while implementing it.
