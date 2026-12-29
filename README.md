@@ -5,6 +5,9 @@ A mobile-first, installable story-writing PWA with a browser-side Forge / SFIE A
 ## Features in this edition
 
 - Standalone books and series library
+- Multiple manuscript editions per book with independent chapters
+- Edition switching, default opening edition, rename, archive/restore and safe deletion
+- Shared book-level Story Bible, Notes and Planner across editions
 - Create and edit story details
 - Chapter-based writing and reading views
 - 12-section Story Bible for canon and continuity notes
