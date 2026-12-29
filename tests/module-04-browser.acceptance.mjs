@@ -7,6 +7,7 @@ const errors = [];
 try {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
+  page.setDefaultTimeout(10000);
   page.on('pageerror', error => errors.push(error.message));
 
   await page.goto('http://127.0.0.1:4173', { waitUntil: 'networkidle' });
@@ -83,16 +84,19 @@ try {
       books: [{
         id: 'legacy-book',
         title: 'Legacy Genre Book',
+        kind: 'standalone',
         genre: 'Historical Fantasy',
         chapters: [{ id: 'legacy-chapter', title: 'Original Chapter', text: 'Original chapter text remains here.' }]
       }, {
         id: 'empty-book',
         title: 'Empty Legacy Book',
+        kind: 'standalone',
         chapters: []
       }]
     }));
   });
   const legacyPage = await legacyContext.newPage();
+  legacyPage.setDefaultTimeout(10000);
   legacyPage.on('pageerror', error => errors.push(error.message));
   await legacyPage.goto('http://127.0.0.1:4173', { waitUntil: 'networkidle' });
   await legacyPage.getByRole('button', { name: 'Library' }).click();
