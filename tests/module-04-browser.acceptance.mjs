@@ -19,7 +19,8 @@ try {
   await page.getByRole('button', { name: 'Create story' }).click();
 
   await page.getByRole('heading', { name: 'Book Overview' }).waitFor();
-  assert.equal(await page.locator('#bookTitle').textContent(), 'Acceptance Test Novel');
+  assert.match(await page.locator('#bookTitle').textContent(), /^Acceptance Test Novel/);
+  assert.match(await page.locator('#bookSynopsis').textContent(), /browser acceptance test story/);
   assert.equal(await page.locator('#bookAuthor').textContent(), 'StoryForge Test');
   assert.equal(await page.locator('#bookGenres').textContent(), 'Fantasy · Mystery');
   assert.equal(await page.locator('#overviewEditionCount').textContent(), '1');
