@@ -1,5 +1,5 @@
 import {loadLibrary,saveLibrary} from '../modules/library/store.js';
-import {STORY_BIBLE_SHEETS,normalizeLibrary,addBookDefaults} from '../modules/library/book-model.js';
+import {STORY_BIBLE_SHEETS,normalizeLibrary,addBookDefaults,normalizeGenres} from '../modules/library/book-model.js';
 import {addBookNote,addPlannerItem} from '../modules/library/notes-planner.js';
 import {loadGoals,saveGoals,getTodayChallenge,recordWriting} from '../modules/goals/goal-planner.js';
 import {createBookContextManager} from '../modules/ai/context-manager.js';
@@ -148,7 +148,7 @@ $('storyForm').addEventListener('submit',event=>{
  if(!title){$('storyTitleInput').focus();return}
  const synopsis=$('storySynopsisInput').value.trim();
  const author=$('storyAuthorInput').value.trim();
- const genres=[...new Map($('storyGenresInput').value.split(',').map(value=>value.trim()).filter(Boolean).map(value=>[value.toLocaleLowerCase(),value])).values()];
+ const genres=normalizeGenres($('storyGenresInput').value.split(','));
  if(editingBookId){
   const book=data.books.find(item=>item.id===editingBookId);
   if(!book){toast('This story could not be found.');return}
