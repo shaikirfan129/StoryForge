@@ -1,7 +1,7 @@
 name: StoryForge checks
 on:
   push:
-    branches: [main, feature/storyforge-prd-v1-foundation, module-04-book-overview-main]
+    branches: [main, feature/storyforge-prd-v1-foundation, module-04-book-overview-main, module-03-library-management]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -42,3 +42,5 @@ jobs:
           exit 1
       - name: Run Module 04 browser acceptance tests
         run: node tests/module-04-browser.acceptance.mjs
+      - name: Run Module 03 browser acceptance tests
+        run: node tests/module-03-browser.acceptance.mjs
