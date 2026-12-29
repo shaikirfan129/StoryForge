@@ -79,24 +79,25 @@ The migration retains legacy Bible text by mapping and combining it into the clo
 
 ## Module 03 — Library Management
 
-**Status: In progress** on the `module-03-library-management` branch. PR [#24](https://github.com/shaikirfan129/StoryForge/pull/24) remains open pending browser acceptance.
+**Status: Completed and merged** through PR [#24](https://github.com/shaikirfan129/StoryForge/pull/24), merge commit `f5060f4baca23b6abc0dae77df6aea8937939ea7`.
 
-Scope and implementation:
-- Keep Standalone books and Series as separate collections.
-- Search the active collection by title, author or synopsis.
-- Filter by the existing Priority 1–3, Idea Stage and Completed workflow statuses.
-- Sort by workflow priority or title in either direction.
-- Preserve the existing status-grouped presentation and accessible card activation.
-- Keep the responsive search, status and sort controls in the Library view.
-- Use pure functions in `src/modules/library/catalog.js` for filtering, sorting and status counts.
-- Keep search, filtering and sorting as in-memory view state; they do not rewrite saved records.
-- Preserve existing create, edit, delete, document import and JSON backup import/export workflows.
-- Precache the catalog module and update the service-worker shell cache.
+Delivered:
+- Kept Standalone books and Series as separate Library collections.
+- Added live search across title, author and synopsis.
+- Added filters for Priority 1–3, Idea Stage and Completed.
+- Added Priority, Title A–Z and Title Z–A sorting.
+- Preserved status-grouped presentation and accessible pointer/keyboard book-card activation.
+- Added responsive controls and a live result summary.
+- Kept catalog operations as in-memory view state; filtering and sorting do not rewrite saved records.
+- Added pure catalog helpers in `src/modules/library/catalog.js`.
+- Added the catalog module to the PWA precache list and updated the service-worker shell cache to v43.
+- Preserved the Module 04 Book Overview and multi-genre work already merged into `main`.
 
-Verification:
-- Unit tests cover title/author/synopsis search, standalone/series separation, status filtering, priority ordering, title sorting and safe status counts.
-- Browser acceptance must pass for search/filter/sort, keyboard and pointer card activation, create/edit/delete, document import, backup export/import and preservation of existing records.
-- Merge only after syntax, full module tests and browser acceptance all pass.
+Verification — passed before merge:
+- JavaScript syntax checks and the full Node module test suite passed.
+- Chromium browser acceptance passed for search by title/author/synopsis, status filtering, priority/title sorting, standalone/series separation, empty results, pointer and keyboard activation, create/edit/delete, TXT document import, JSON backup export/import, ID collision remapping and preservation of existing stories.
+- The Module 04 browser acceptance suite also passed on the combined branch, including genre migration and Book Overview behavior.
+- Successful GitHub Actions run: [#52505387874](https://github.com/shaikirfan129/StoryForge/actions/runs/52505387874).
 
 ## Module 04 — Book Overview
 
