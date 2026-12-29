@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getBookOverviewStats } from '../src/modules/library/book-overview.js';
-import { normalizeBook, addBookDefaults } from '../src/modules/library/book-model.js';
+import { normalizeBook, addBookDefaults, normalizeGenres } from '../src/modules/library/book-model.js';
 
 test('book overview counts chapters and words across editions', () => {
   const book = {
@@ -58,4 +58,11 @@ test('book genres normalize legacy and multiple genre values without duplicates'
     id: 'multi', title: 'Multi-genre', genres: ['Fantasy', 'Mystery', ' fantasy ']
   });
   assert.deepEqual(multiGenreBook.genres, ['Fantasy', 'Mystery']);
+});
+
+test('genre normalization preserves the first spelling when removing duplicates', () => {
+  assert.deepEqual(
+    normalizeGenres([' Fantasy ', 'Mystery', 'fantasy', '', ' Mystery ']),
+    ['Fantasy', 'Mystery']
+  );
 });
