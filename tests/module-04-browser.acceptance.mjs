@@ -77,6 +77,10 @@ try {
         title: 'Legacy Genre Book',
         genre: 'Historical Fantasy',
         chapters: [{ id: 'legacy-chapter', title: 'Original Chapter', text: 'Original chapter text remains here.' }]
+      }, {
+        id: 'empty-book',
+        title: 'Empty Legacy Book',
+        chapters: []
       }]
     }));
   });
@@ -89,6 +93,10 @@ try {
   assert.equal(await legacyPage.locator('#chapterTitle').textContent(), 'Original Chapter');
   assert.match(await legacyPage.locator('#chapterEditor').innerText(), /Original chapter text remains here/);
   assert.equal(await legacyPage.locator('#overviewWordCount').textContent(), '6');
+  await legacyPage.locator('#backBtn').click();
+  await legacyPage.locator('#bookGrid [data-open]').nth(1).click();
+  assert.equal(await legacyPage.locator('#overviewChapterCount').textContent(), '1');
+  assert.equal(await legacyPage.locator('#chapterTitle').textContent(), 'Chapter 1');
   assert.deepEqual(errors, [], 'Legacy data should load without browser-side JavaScript errors.');
   await legacyContext.close();
 } finally {
