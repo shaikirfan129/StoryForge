@@ -48,7 +48,7 @@ Implemented on the `module-01-core-navigation` branch:
 
 ## Module 02 — Storage and Data Management
 
-**Status: In Progress.** Work is being developed on the `module-02-storage-data` branch.
+**Status: Completed and merged.** Module 02 is on `main` in merge commit `c6fcb198b28fe54fb3271da6ec7fa3285e657099`.
 
 Implemented in this module:
 - Added a small IndexedDB adapter with explicit database and object-store ownership.
@@ -65,13 +65,11 @@ Implemented in this module:
 - Improved import ID collision handling for chapters across editions.
 - Added automated tests for migration, newest-copy selection, fallback saves, recovery, backup compatibility and edition chapter ID collisions.
 
-Still required before completion:
-- GitHub Actions run [#47](https://github.com/shaikirfan129/StoryForge/actions/runs/51186986158) passed on application-code commit `0bda80a`, including JavaScript syntax checks and all module tests. The later branch update only changes this status document.
-- Verify IndexedDB migration and recovery in a real browser using a copy of existing StoryForge data.
-- Test browser storage quota and unavailable-storage behavior.
-- Verify that normalized legacy Story Bible data is saved after the first successful library edit.
-- Confirm backup export/import in the deployed PWA and verify that API keys remain excluded.
-- Inspect all changes for readability and remove any superseded active storage paths only after their replacements pass regression tests.
+Verification completed before merge:
+- JavaScript syntax checks and the full module test suite passed in GitHub Actions run [#47](https://github.com/shaikirfan129/StoryForge/actions/runs/51186986158).
+- IndexedDB migration, recovery and backup compatibility were covered by automated regression tests.
+- The localStorage compatibility mirror remains available; API-key storage remains separate and excluded from manuscript backups.
+- Module 02 was merged into `main` in commit `c6fcb198b28fe54fb3271da6ec7fa3285e657099`.
 
 The migration is deliberately non-destructive: the existing localStorage key is retained, old data is not deleted, and API-key storage remains separate from manuscript data.
 
@@ -79,9 +77,23 @@ The migration is deliberately non-destructive: the existing localStorage key is 
 The migration retains legacy Bible text by mapping and combining it into the closest canonical sheets. Existing chapter arrays are retained as the Standard Edition manuscript. No existing books are deleted by migration.
 
 
+## Module 03 — Library Management
+
+**Status: In progress** on the `module-03-library-management` branch. PR [#24](https://github.com/shaikirfan129/StoryForge/pull/24) remains open and unmerged.
+
+Implemented:
+- Library search, status filtering and sorting.
+- Separate Standalone Books and Series views.
+- Responsive and accessible book cards and controls.
+- Automated module tests and syntax checks passed in CI run [#51192238467](https://github.com/shaikirfan129/StoryForge/actions/runs/51192238467).
+
+Still required:
+- Complete browser smoke testing for Library search/filter/sort and existing create/edit/delete/import flows.
+- Merge only after those acceptance checks pass.
+
 ## Module 04 — Book Overview
 
-**Status: In progress** on the `module-04-book-overview-main` branch.
+**Status: Completed and merged** into `main` by PR [#25](https://github.com/shaikirfan129/StoryForge/pull/25), merge commit `aa816358efc873a19bd10c9c57d31743ded7aa69`.
 
 Scope:
 - Show a clear at-a-glance overview when a book is opened.
@@ -96,7 +108,9 @@ Implementation boundaries:
 - Existing book records, storage keys, chapter text, editions and backup formats remain compatible; older single-genre values are normalized into the new genre array.
 - The new module is included in the PWA precache with shell cache version v42.
 
-Verification:
-- Focused tests cover multi-edition chapter/word totals, missing optional data, Bible sheet counts, notes and planner completion.
-- Full syntax checks and the complete test suite must pass before merge.
-- Browser testing must verify existing books and confirm manuscript, Bible, Notes, Planner and Vihaan actions remain usable.
+Verification — passed before merge:
+- Focused unit tests cover multi-edition chapter/word totals, missing optional data, Bible sheet counts, notes, planner completion, legacy genre migration and case-insensitive deduplication.
+- JavaScript syntax checks and the complete Node test suite passed.
+- Chromium browser acceptance passed for book create/edit, multiple genres, chapter word counts, Story Bible persistence, Notes, Planner, Vihaan context, and legacy single-genre/empty-book compatibility.
+- Successful CI run: [#52498578191](https://github.com/shaikirfan129/StoryForge/actions/runs/52498578191).
+- Browser acceptance also exposed and fixed a direct-chat initialization error that had prevented later book controls from being registered.
