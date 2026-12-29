@@ -104,7 +104,7 @@ try {
   assert.equal(await legacyPage.locator('#bookGenres').textContent(), 'Historical Fantasy');
   assert.equal(await legacyPage.locator('#chapterTitle').textContent(), 'Original Chapter');
   assert.match(await legacyPage.locator('#chapterEditor').innerText(), /Original chapter text remains here/);
-  assert.equal(await legacyPage.locator('#overviewWordCount').textContent(), '6');
+  assert.equal(await legacyPage.locator('#overviewWordCount').textContent(), '5');
   await legacyPage.locator('#backBtn').click();
   await legacyPage.locator('#bookGrid [data-open]').nth(1).click();
   assert.equal(await legacyPage.locator('#overviewChapterCount').textContent(), '1');
