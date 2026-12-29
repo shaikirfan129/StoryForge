@@ -135,4 +135,4 @@ Current implementation:
 - Preserves edition metadata and chapter collections in JSON backups and remaps edition references when imported IDs collide.
 - Adds focused unit and browser acceptance tests.
 
-The merge gate remains open until the full Node suite, syntax checks, Module 03 and 04 browser acceptance, and Module 05 browser acceptance all pass on the final pull-request head.
+Syntax checks, the full Node suite, and Module 03, 04 and 05 browser acceptance passed on final feature-branch run [#52523986952](https://github.com/shaikirfan129/StoryForge/actions/runs/52523986952). PR [#26](https://github.com/shaikirfan129/StoryForge/pull/26) remains open and unmerged.
