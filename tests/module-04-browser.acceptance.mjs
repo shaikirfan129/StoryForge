@@ -15,11 +15,15 @@ try {
   await page.getByRole('button', { name: '＋ Create a story' }).click();
   await page.locator('#storyTitleInput').fill('Acceptance Test Novel');
   await page.locator('#storySynopsisInput').fill('A browser acceptance test story.');
+  assert.equal(await page.locator('#storySynopsisInput').inputValue(), 'A browser acceptance test story.');
   await page.locator('#storyAuthorInput').fill('StoryForge Test');
   await page.locator('#storyGenresInput').fill('Fantasy, Mystery, fantasy');
   await page.getByRole('button', { name: 'Create story' }).click();
 
   await page.getByRole('heading', { name: 'Book Overview' }).waitFor();
+  const createdBook = await page.evaluate(() => JSON.parse(localStorage.getItem('storyforge.library.v1')).books[0]);
+  console.log('Created book synopsis:', JSON.stringify({title: createdBook?.title, synopsis: createdBook?.synopsis, visible: document.querySelector('#bookSynopsis')?.textContent}));
+  assert.equal(createdBook.synopsis, 'A browser acceptance test story.');
   assert.match(await page.locator('#bookTitle').textContent(), /^Acceptance Test Novel/);
   assert.match(await page.locator('#bookSynopsis').textContent(), /browser acceptance test story/);
   assert.equal(await page.locator('#bookAuthor').textContent(), 'StoryForge Test');
