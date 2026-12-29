@@ -57,6 +57,7 @@ try {
   assert.equal(await page.locator('#sheetText').inputValue(), 'The protagonist is Vihaan.');
   const saveButtonInfo = await page.locator('#saveSheet').evaluate(element => ({ tag: element.tagName, text: element.textContent, handler: String(element.onclick) }));
   console.log('Story Bible save button:', JSON.stringify(saveButtonInfo));
+  console.log('App startup status:', await page.locator('#saveStatus').textContent());
   await page.locator('#saveSheet').click();
   assert.equal(await page.locator('#overviewBibleCount').textContent(), '1 / 12', 'Saving a populated sheet should refresh the overview.');
   const bibleDebug = await page.evaluate(() => JSON.parse(localStorage.getItem('storyforge.library.v1')));
