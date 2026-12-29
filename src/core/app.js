@@ -171,7 +171,7 @@ $('bookStatus').onchange=()=>{const b=current();if(!b)return;b.status=$('bookSta
 function drawEditionControls(book){
  const selected=getActiveEdition(book);
  const defaultEdition=getDefaultEdition(book);
- $('editionSelect').innerHTML=book.editions.map(edition=>'<option value="'+esc(edition.id)+'" '+(edition.archivedAt?'disabled ':'')+(edition.id===selected?.id?'selected':'')+'>'+esc(edition.name)+(edition.id===defaultEdition?.id?' · Default':'')+(edition.archivedAt?' · Archived':'')+'</option>').join('');
+ $('editionSelect').innerHTML=book.editions.map(edition=>'<option value="'+esc(edition.id)+'" '+(edition.id===selected?.id?'selected':'')+'>'+esc(edition.name)+(edition.id===defaultEdition?.id?' · Default':'')+(edition.archivedAt?' · Archived — restore to open':'')+'</option>').join('');
  $('editionDescription').textContent=selected?.description||'No edition description.';
  $('editionDefaultLabel').textContent=selected?.id===defaultEdition?.id?'Default opening edition':'Current edition';
  $('archiveEditionBtn').textContent=selected?.archivedAt?'Restore edition':'Archive edition';
@@ -182,7 +182,14 @@ function drawEditionControls(book){
 $('editionSelect').onchange=()=>{
  const book=current();if(!book)return;
  saveChapter();
- const result=switchEdition(book,$('editionSelect').value);
+ const targetEdition=book.editions.find(edition=>edition.id===$('editionSelect').value);
+ if(!targetEdition){drawEditionControls(book);return}
+ if(targetEdition.archivedAt){
+  if(!confirm('Restore “'+targetEdition.name+'” and open it?')){drawEditionControls(book);return}
+  const restored=restoreEdition(book,targetEdition.id);
+  if(restored.error){toast(restored.error);drawEditionControls(book);return}
+ }
+ const result=switchEdition(book,targetEdition.id);
  if(result.error){toast(result.error);drawEditionControls(book);return}
  const edition=result.edition;
  if(!edition.chapters.length)edition.chapters.push({id:uid(),title:'Chapter 1',text:''});
