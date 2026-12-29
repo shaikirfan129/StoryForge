@@ -138,6 +138,24 @@
  </div>
  <p class="muted small" style="margin-bottom:0">Statistics update when you open the book. This overview reads existing data and does not change your manuscript.</p>
 </section>
+<section id="editionManagement" class="card" aria-labelledby="editionManagementTitle">
+ <div class="row" style="justify-content:space-between;align-items:center">
+  <div><h2 id="editionManagementTitle" style="margin:0">Manuscript edition</h2><p id="editionDescription" class="muted small" style="margin:5px 0 0">No edition description.</p></div>
+  <span id="editionDefaultLabel" class="muted small">Default opening edition</span>
+ </div>
+ <div class="field" style="margin-top:12px">
+  <label for="editionSelect">Active edition</label>
+  <select id="editionSelect" aria-label="Select manuscript edition"></select>
+ </div>
+ <div class="actions">
+  <button id="createEditionBtn" class="primary" type="button">＋ New edition</button>
+  <button id="renameEditionBtn" class="ghost" type="button">Edit details</button>
+  <button id="setDefaultEditionBtn" class="ghost" type="button">Set as default</button>
+  <button id="archiveEditionBtn" class="ghost" type="button">Archive edition</button>
+  <button id="deleteEditionBtn" class="danger" type="button">Delete edition</button>
+ </div>
+ <p class="muted small" style="margin-bottom:0">Each edition has its own chapters. Story Bible, Notes and Planner stay shared across the book.</p>
+</section>
 <div id="workspace">
 <div class="head"><h2>Manuscript</h2><div class="actions"><button id="importChapterBtn" class="ghost">Import document</button><button id="addChapterBtn" class="primary">＋ Chapter</button></div></div><input id="chapterFileInput" type="file" accept=".txt,.md,.html,.htm,.docx,.pdf,.epub,.odt,.rtf,text/plain,text/html,application/pdf,application/vnd.oasis.opendocument.text" class="hidden">
 <div class="chapter-list" id="chapterList"></div>
