@@ -160,3 +160,30 @@ test('edition summary counts words and chapters separately per edition', () => {
     { id: revised.id, name: 'Revised', description: '', archived: false, chapterCount: 1, wordCount: 3 }
   ]);
 });
+
+test('backup ID remapping preserves default and active edition references', async () => {
+  const { remapConflictingIds } = await import('../src/modules/import-export/backup-manager.js');
+  const existingBooks = [{
+    id: 'existing-book',
+    editions: [{ id: 'shared-edition', chapters: [{ id: 'shared-chapter', text: 'Existing' }] }]
+  }];
+  const incoming = [{
+    id: 'incoming-book',
+    defaultEditionId: 'shared-edition',
+    activeEditionId: 'shared-edition',
+    editions: [{
+      id: 'shared-edition',
+      name: 'Imported Edition',
+      chapters: [{ id: 'shared-chapter', text: 'Imported manuscript' }]
+    }]
+  }];
+  let nextId = 0;
+
+  const [imported] = remapConflictingIds(incoming, existingBooks, () => 'remapped-' + (++nextId));
+
+  assert.notEqual(imported.editions[0].id, 'shared-edition');
+  assert.equal(imported.defaultEditionId, imported.editions[0].id);
+  assert.equal(imported.activeEditionId, imported.editions[0].id);
+  assert.notEqual(imported.editions[0].chapters[0].id, 'shared-chapter');
+  assert.equal(imported.editions[0].chapters[0].text, 'Imported manuscript');
+});
