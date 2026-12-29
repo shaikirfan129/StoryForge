@@ -22,7 +22,7 @@ try {
 
   await page.getByRole('heading', { name: 'Book Overview' }).waitFor();
   const createdBook = await page.evaluate(() => JSON.parse(localStorage.getItem('storyforge.library.v1')).books[0]);
-  console.log('Created book synopsis:', JSON.stringify({title: createdBook?.title, synopsis: createdBook?.synopsis, visible: document.querySelector('#bookSynopsis')?.textContent}));
+  console.log('Created book synopsis:', JSON.stringify({title: createdBook?.title, synopsis: createdBook?.synopsis, visible: await page.locator('#bookSynopsis').textContent()}));
   assert.equal(createdBook.synopsis, 'A browser acceptance test story.');
   assert.match(await page.locator('#bookTitle').textContent(), /^Acceptance Test Novel/);
   assert.match(await page.locator('#bookSynopsis').textContent(), /browser acceptance test story/);
