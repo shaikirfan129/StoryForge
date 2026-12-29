@@ -23,9 +23,28 @@ export function createId(prefix='item') {
   return prefix+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);
 }
 
+export function normalizeGenres(values) {
+  const savedGenres = Array.isArray(values) ? values : (values ? [values] : []);
+  const uniqueGenres = new Map();
+
+  savedGenres.forEach(value => {
+    const genre = String(value || '').trim();
+    const key = genre.toLocaleLowerCase();
+
+    if (genre && !uniqueGenres.has(key)) {
+      uniqueGenres.set(key, genre);
+    }
+  });
+
+  return [...uniqueGenres.values()];
+}
+
 export function normalizeBook(book) {
   if (!book || typeof book !== 'object') return book;
   if (!book.status) book.status = 'priority-1';
+  book.genres = normalizeGenres(
+    Array.isArray(book.genres) ? book.genres : book.genre
+  );
   if (!['priority-1','priority-2','priority-3','idea-stage','completed'].includes(book.status)) book.status='priority-1';
   if (!book.bible || typeof book.bible !== 'object' || Array.isArray(book.bible)) book.bible={};
   const legacy = book.bible;
@@ -61,6 +80,7 @@ export function addBookDefaults(book) {
   return normalizeBook({
     ...book,
     status:book.status||'priority-1',
+    genres:Array.isArray(book.genres)?book.genres:[],
     bible:Object.fromEntries(STORY_BIBLE_SHEETS.map(name=>[name,''])),
     notes:[],
     planner:{items:[]},

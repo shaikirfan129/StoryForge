@@ -1,7 +1,7 @@
 name: StoryForge checks
 on:
   push:
-    branches: [main, feature/storyforge-prd-v1-foundation]
+    branches: [main, feature/storyforge-prd-v1-foundation, module-04-book-overview-main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -18,3 +18,27 @@ jobs:
           find . -path './.git' -prune -o -name '*.js' -type f -print0 | xargs -0 -n1 node --check
       - name: Run module tests
         run: node --test tests/*.test.mjs
+
+  browser-acceptance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start local StoryForge server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/storyforge-server.log 2>&1 &
+          echo $! > /tmp/storyforge-server.pid
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/storyforge-server.log
+          exit 1
+      - name: Run Module 04 browser acceptance tests
+        run: node tests/module-04-browser.acceptance.mjs
