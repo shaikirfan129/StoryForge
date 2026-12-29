@@ -5,7 +5,7 @@ const browser = await chromium.launch({ headless: true });
 const errors = [];
 
 try {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
   await context.addInitScript(() => {
     localStorage.setItem('storyforge.library.v1', JSON.stringify({
       books: [{
