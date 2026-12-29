@@ -31,7 +31,7 @@
 | 02 | Storage and data management | Completed and merged |
 | 03 | Library management | Completed and merged |
 | 04 | Book overview | Completed and merged |
-| 05 | Edition management | Next module |
+| 05 | Edition management | In progress — separate branch, not merged |
 | 06 | Reading and writing modes | Not started |
 | 07 | Story Bible | Not started |
 | 08 | Vihaan AI architecture | Not started |
@@ -85,15 +85,20 @@ Acceptance evidence:
 
 ### Module 05 — Edition Management
 
-Continue with Module 05 next, following the master roadmap order.
+**In progress on branch:** `module-05-edition-management`
 
-Before implementation:
-- Inspect the current book and edition data model, storage and backup compatibility.
-- Define edition creation, naming, selection and chapter isolation behavior.
-- Keep the existing Standard Edition and its manuscript data intact.
-- Use a separate feature branch and pull request.
-- Add focused unit tests and browser acceptance coverage for edition creation, switching, editing and persistence.
-- Merge only after syntax, full module tests and browser acceptance pass.
+Specification: [Module 05 — Edition Management](MODULE_05_EDITION_MANAGEMENT.md)
+
+Current implementation:
+- Existing chapter arrays migrate into Standard Edition without changing chapter IDs, titles, text, formatting or order.
+- Added active and default edition IDs. The existing `book.chapters` interface follows the active edition so the current editor and AI workflows can be retained.
+- Added edition creation, switching, rename/description editing, default selection, archive/restore and guarded deletion.
+- Story Bible, Notes and Planner remain shared at book level.
+- Backup import remaps edition IDs and updates active/default references when collisions occur.
+- Added edition service unit tests and a browser acceptance suite.
+- Added the new module to the service-worker precache and CI workflow.
+
+**Not yet merged.** The latest CI run is checking syntax, the complete Node suite and browser acceptance. Resolve any failures before opening/merging the final PR. Keep the existing Standard Edition manuscript intact throughout.
 
 ## Known longer-term work
 
