@@ -53,6 +53,8 @@ try {
   await page.locator('#bibleBtn').click();
   await page.locator('#sheetText').fill('The protagonist is Vihaan.');
   await page.locator('#saveSheet').click();
+  const savedBible = await page.evaluate(() => JSON.parse(localStorage.getItem('storyforge.library.v1')));
+  assert.equal(savedBible.books[0].bible['Story Overview'], 'The protagonist is Vihaan.', 'Story Bible edits should persist before leaving the sheet.');
   await page.locator('#closeBible').click();
 
   await page.locator('#backBtn').click();
