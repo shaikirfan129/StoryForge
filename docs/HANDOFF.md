@@ -97,8 +97,9 @@ Current implementation:
 - Backup import remaps edition IDs and updates active/default references when collisions occur.
 - Added edition service unit tests and a browser acceptance suite.
 - Added the new module to the service-worker precache and CI workflow.
+- Opened [PR #26 — Module 05: Edition Management](https://github.com/shaikirfan129/StoryForge/pull/26).
 
-**Not yet merged.** The latest CI run is checking syntax, the complete Node suite and browser acceptance. Resolve any failures before opening/merging the final PR. Keep the existing Standard Edition manuscript intact throughout.
+**Not yet merged.** Final feature-branch CI [#52523986952](https://github.com/shaikirfan129/StoryForge/actions/runs/52523986952) and the PR checks passed, including syntax, the complete Node suite, and Module 03, 04 and 05 browser acceptance. Keep the PR open until the planned merge step. Preserve the existing Standard Edition manuscript throughout.
 
 ## Known longer-term work
 
