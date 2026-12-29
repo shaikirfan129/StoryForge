@@ -113,6 +113,7 @@ try {
   assert.equal(await page.locator('#chapterList button').count(), 2);
 
   // Export retains all editions and their independent chapter content.
+  await page.locator('#backBtn').click();
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.locator('#exportBtn').click()
@@ -125,6 +126,8 @@ try {
   assert.equal(exportedBook.editions.find(edition => edition.id === editionIds.revised).chapters.length, 2);
 
   // Deleting one edition leaves the other manuscript untouched.
+  await page.locator('#bookGrid [data-open]').filter({ hasText: 'Edition Acceptance Novel' }).click();
+  await page.locator('#editionSelect').selectOption(editionIds.revised);
   await page.locator('#deleteEditionBtn').click();
   const remainingBook = await page.evaluate(() => JSON.parse(localStorage.getItem('storyforge.library.v1')).books[0]);
   assert.equal(remainingBook.editions.length, 1);
