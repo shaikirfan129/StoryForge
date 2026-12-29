@@ -1,7 +1,7 @@
 name: StoryForge checks
 on:
   push:
-    branches: [main, feature/storyforge-prd-v1-foundation]
+    branches: [main, feature/storyforge-prd-v1-foundation, module-04-book-overview-main]
   pull_request:
     branches: [main]
   workflow_dispatch:
