@@ -55,14 +55,12 @@ try {
   assert.equal(await page.locator('#sheetLabel').textContent(), 'Story Overview');
   await page.locator('#sheetText').fill('The protagonist is Vihaan.');
   assert.equal(await page.locator('#sheetText').inputValue(), 'The protagonist is Vihaan.');
-  const saveButtonInfo = await page.locator('#saveSheet').evaluate(element => ({ tag: element.tagName, text: element.textContent, handler: String(element.onclick) }));
-  console.log('Story Bible save button:', JSON.stringify(saveButtonInfo));
-  console.log('App startup status:', await page.locator('#saveStatus').textContent());
+  const saveButtonHandler = await page.locator('#saveSheet').evaluate(element => String(element.onclick));
+  assert.notEqual(saveButtonHandler, 'null', 'Story Bible save action should be initialized.');
   await page.locator('#saveSheet').click();
   assert.equal(await page.locator('#overviewBibleCount').textContent(), '1 / 12', 'Saving a populated sheet should refresh the overview.');
-  const bibleDebug = await page.evaluate(() => JSON.parse(localStorage.getItem('storyforge.library.v1')));
-  console.log('Saved Bible:', JSON.stringify({title: bibleDebug?.books?.[0]?.title, bible: bibleDebug?.books?.[0]?.bible}));
-  assert.equal(bibleDebug.books[0].bible['Story Overview'], 'The protagonist is Vihaan.', 'Story Bible edits should persist before leaving the sheet.');
+  const savedBible = await page.evaluate(() => JSON.parse(localStorage.getItem('storyforge.library.v1')));
+  assert.equal(savedBible.books[0].bible['Story Overview'], 'The protagonist is Vihaan.', 'Story Bible edits should persist before leaving the sheet.');
   await page.locator('#closeBible').click();
 
   await page.locator('#backBtn').click();
