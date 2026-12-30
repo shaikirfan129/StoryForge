@@ -35,14 +35,18 @@ export function createModuleRegistry() {
       throw new TypeError(`Module "${descriptor.id}" screens must be an object.`);
     }
 
+    const seenRouteIds = new Set();
     const routePlans = declaredRoutes.map(route => {
       validateRoute(route, descriptor.id);
-      if (routes.has(route.id)) throw new Error(`Route already registered: ${route.id}`);
-      return {
-        ...route,
-        ownerModuleId: descriptor.id,
-        screenOwner: route.screenOwner ?? descriptor.id,
-      };
+      if (routes.has(route.id) || seenRouteIds.has(route.id)) {
+        throw new Error(`Route already registered: ${route.id}`);
+      }
+      seenRouteIds.add(route.id);
+      const screenOwner = route.screenOwner ?? descriptor.id;
+      if (screenOwner !== descriptor.id && descriptor.id !== 'core-shell') {
+        throw new Error(`Module "${descriptor.id}" cannot assign screen ownership to "${screenOwner}".`);
+      }
+      return { ...route, ownerModuleId: descriptor.id, screenOwner };
     });
     const routePlanById = new Map(routePlans.map(route => [route.id, route]));
     const screenPlans = Object.entries(declaredScreens);
