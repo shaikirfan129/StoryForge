@@ -49,7 +49,7 @@ try {
   await page.locator('[data-module06-chapter]').click();
   assert.equal(await page.locator('#readingPane').isVisible(), true, 'Chapter opens in Reading Mode.');
   assert.equal(await page.locator('#chapterEditor').isVisible(), false);
-  assert.match(await page.locator('#readingPane').innerText(), /Opening Chapter|/);
+  assert.match(await page.locator('#readingPane').innerText(), /Existing manuscript survives\./, 'Reading mode should show the selected chapter manuscript.');
   await page.locator('#writeMode').click();
   assert.equal(await page.locator('#chapterEditor').isVisible(), true, 'Edit switches to Writing Mode.');
   await page.locator('#chapterEditor').fill('New revised edition content.');
