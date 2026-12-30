@@ -45,7 +45,7 @@ export function createNavigationController({ registry, state, windowRef = global
     if (started) return;
     started = true;
     const routeId = routeFromLocation(windowRef, registry);
-    state.recover(routeId);
+    state.setNavigation(routeId, [routeId], { status: state.getSnapshot().status });
     if (!windowRef?.location?.hash) writeLocation(routeId, true);
     windowRef?.addEventListener?.('popstate', handlePopState);
   }
