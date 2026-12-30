@@ -47,7 +47,7 @@ The mobile browser checks verified startup without page errors, primary tab navi
 
 Module 00 owns the visual shell baseline and static screen/navigation proof.
 
-Module 01 must extend this work, not replace it with a competing application shell. Module 01 owns the production navigation and routing contract, module screen registration, global state, application lifecycle and navigation recovery.
+Module 01 completed this extension in PR #30. It owns the production navigation and routing contract, module screen registration, global state, application lifecycle and navigation recovery.
 
 Module 02 owns persistence. No Module 00 shell component writes books, chapters, notes, settings or API keys.
 
@@ -69,17 +69,11 @@ Modules 03–18 own the feature logic for their respective destinations. A visib
 - CI installs dependencies with `npm install`; no package lockfile is committed yet.
 - Mobile browser acceptance currently uses Playwright Chromium. Broader device/browser and accessibility coverage remains for later QA.
 
-## Next module — Module 01: Core App and Navigation
+## Next module — Module 02: Storage and Data Management
 
-Build the production routing and module-registration layer on top of the existing shell. Preserve the Home, Library, AI and Account tab layout, the electric-blue/black theme, detail-screen back navigation and the existing Coming Soon placeholders. Do not create a second app shell.
+Build IndexedDB persistence, repositories, schema versioning and backup/restore behind explicit service contracts. Preserve Module 01 as the single owner of module registration, navigation, global state and lifecycle. Feature modules must call storage through Module 02 services and must continue registering screens through the Module 01 registry.
 
-Module 01 should formalise:
-- Route ownership and module screen registration.
-- Global application state and lifecycle.
-- Route transitions, recovery and unknown-route handling.
-- Contracts that allow later modules to register their screens without taking over the root DOM.
-
-Storage remains Module 02 responsibility.
+Do not add book or manuscript behaviour directly to the shell.
 
 ## Completion evidence
 
