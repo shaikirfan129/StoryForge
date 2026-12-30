@@ -39,7 +39,7 @@ The shell provides only the navigation and presentation needed to prove the app 
 
 Module 00 owns the stable visual shell baseline and its acceptance coverage.
 
-**Module 01 — Core App and Navigation** builds on this shell. It owns the production navigation and routing contract, module screen registration, global application state, lifecycle and navigation recovery. It must extend the existing shell rather than create a competing second shell.
+**Module 01 — Core App and Navigation** is complete and merged in PR #30. It adds the production module/route registry, screen registration, shared application state, browser navigation, app lifecycle and shell-level recovery on top of this shell. It extends the existing shell rather than creating a competing second shell.
 
 **Module 02 — Storage and Data Management** owns IndexedDB, repositories, schema versioning, migration and backup/restore. The Module 00 shell must not write application data directly.
 
