@@ -40,3 +40,10 @@ Use near-black surfaces, electric-blue/cyan accents, restrained glow effects and
 ## ADR-010 — Central module registry, navigation and application state
 
 Module 01 provides one runtime per mounted app root. Feature modules register route descriptors and screen renderers through the shared module registry. Route ownership and explicit screen ownership prevent duplicate routes and conflicting screen replacement. One navigation controller owns primary-tab navigation, detail history and URL fragments. One observable app-state store owns route, loading/error status and lifecycle state. The shell renders the screens and recovery states; feature modules do not create competing routers or app-wide stores.
+
+
+## ADR-011 — Module 02 persistence and credential boundaries
+
+Use one versioned IndexedDB database as the source of truth for structured story entities. Feature modules consume shared repositories through the Module 01 runtime. Migrations are non-destructive and preserve legacy source values; malformed entries are quarantined for recovery. Backup files use an explicitly versioned JSON envelope and never include credentials. Restore validates before writing and commits entity stores transactionally, remapping colliding IDs and known relationships by default.
+
+Provider API keys use a separate local database and Web Crypto AES-GCM encryption. Browser-side encryption does not protect against malicious same-origin scripts or a compromised browser profile; native Android Keystore support remains deferred to the later Capacitor phase.

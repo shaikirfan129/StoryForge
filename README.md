@@ -8,7 +8,7 @@ StoryForge is being rebuilt from a clean repository, one verified module at a ti
 
 - Completed: **Module 00 — Stabilization, foundation and mobile UI shell**
 - Completed: **Module 01 — Core App and Navigation**
-- Next milestone: **Module 02 — Storage and Data Management**
+- In progress: **Module 02 — Storage and Data Management** (implementation and acceptance validation)
 - Initial platform: mobile-first web application / PWA
 - Navigation shell: Home, Library, AI and Account bottom tabs
 - Visual direction: black surfaces with electric-blue accents
@@ -40,7 +40,7 @@ npx playwright install chromium
 
 ## Architecture
 
-See [Module 00 specification](docs/modules/module-00.md), [Module 00 handoff](docs/handoff/module-00-handoff.md), [Module 01 specification](docs/modules/module-01.md), [Module 01 handoff](docs/handoff/module-01-handoff.md), and [architecture decisions](docs/architecture/decisions.md).
+See [Module 00 specification](docs/modules/module-00.md), [Module 00 handoff](docs/handoff/module-00-handoff.md), [Module 01 specification](docs/modules/module-01.md), [Module 01 handoff](docs/handoff/module-01-handoff.md), [Module 02 specification](docs/modules/module-02.md), [Module 02 handoff](docs/handoff/module-02-handoff.md), and [architecture decisions](docs/architecture/decisions.md).
 
 ## Development rules
 
