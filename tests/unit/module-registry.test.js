@@ -89,3 +89,19 @@ test('registerScreen attaches a screen only after its owner module is registered
   unregister();
   assert.equal(registry.getScreen('library'), null);
 });
+
+test('rejects duplicate routes inside a descriptor and delegated ownership claims', () => {
+  const registry = createModuleRegistry();
+  assert.throws(() => registry.registerModule({
+    id: 'module-15-research', name: 'Research', version: '1.0.0',
+    routes: [
+      { id: 'research', title: 'Research' },
+      { id: 'research', title: 'Duplicate research' },
+    ],
+  }), /Route already registered/);
+  assert.throws(() => registry.registerModule({
+    id: 'module-09-canon', name: 'Canon', version: '1.0.0',
+    routes: [{ id: 'canon-tools', title: 'Canon tools', screenOwner: 'module-03-library' }],
+  }), /cannot assign screen ownership/);
+  assert.equal(registry.hasRoute('research'), false);
+});
