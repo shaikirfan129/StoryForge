@@ -22,7 +22,7 @@ try{
  await page.locator('[data-module06-chapter]').click();
  await page.locator('#writeMode').click();
  await page.locator('#chapterEditor').fill('This is a browser acceptance chapter with eight words.');
- assert.equal(await page.locator('#wordCount').textContent(),'10 words');
+ assert.equal(await page.locator('#wordCount').textContent(),'9 words');
  await page.locator('#readMode').click();
  await page.locator('#module06WorkspaceBack').click();
  await page.locator('#module06BackHome').click();
