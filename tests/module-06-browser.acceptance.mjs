@@ -33,7 +33,7 @@ try {
   await page.locator('#module06NewEdition').click();
   await page.locator('#module06EditionName').fill('Revised Edition');
   await page.locator('#module06EditionDescription').fill('A distinct manuscript edition.');
-  await page.locator('#module06EditionAuthor').fill('Edition Author');
+  await page.locator('#module06NewEditionAuthor').fill('Edition Author');
   await page.locator('#module06EditionGenres').fill('Mystery, Drama');
   await page.locator('#module06EditionForm button[type=submit]').click();
   assert.equal(await page.locator('#module06EditionList [data-module06-edition]').count(), 2);
@@ -42,9 +42,9 @@ try {
   await page.locator('[data-module06-edition]').filter({ hasText: 'Revised Edition' }).click();
   assert.match(await page.locator('#module06EditionTitle').innerText(), /Revised Edition/);
   assert.match(await page.locator('#module06EditionAuthor').innerText(), /Edition Author/);
-  assert.match(await page.locator('#module06EditionMeta').innerText(), /Mystery/);
+  assert.match(await page.locator('#module06EditionGenres').innerText(), /Mystery/);
   assert.equal(await page.locator('#module06ChapterCards [data-module06-chapter]').count(), 0);
-  await page.locator('#module06AddChapter').click();
+  await page.locator('#module06AddChapterBtn').click();
   assert.equal(await page.locator('#module06ChapterCards [data-module06-chapter]').count(), 1);
   await page.locator('[data-module06-chapter]').click();
   assert.equal(await page.locator('#readingPane').isVisible(), true, 'Chapter opens in Reading Mode.');
