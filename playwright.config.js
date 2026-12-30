@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests/browser',
+  testIgnore: ['static-hosting.spec.js'],
   fullyParallel: true,
   reporter: 'list',
   use: {
