@@ -25,7 +25,7 @@ function collectionsFromLegacy(key, parsed) {
       result[storeName] = candidate;
     }
   }
-  if (key === 'storyforge.library.v1' && Object.keys(result).length === 0) return null;
+  if (Object.keys(result).length === 0) return null;
   return result;
 }
 
