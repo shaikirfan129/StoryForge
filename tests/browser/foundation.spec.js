@@ -212,18 +212,13 @@ test('loading and empty states render through the central shell', async ({ page 
     document.body.append(root);
     const { bootstrap } = await import('/src/app/bootstrap.js');
     const runtime = bootstrap(root);
+    window.__storyForgeStateTestRuntime = runtime;
     runtime.state.setStatus('loading');
   });
   const root = page.locator('#app-state-test-root');
   await expect(root.getByRole('heading', { name: 'Opening your workspace…' })).toBeVisible();
   await page.evaluate(() => {
-    const root = document.querySelector('#app-state-test-root');
-    root.__runtime?.state?.setStatus('ready');
-  }).catch(() => {});
-  await page.evaluate(async () => {
-    const { bootstrap } = await import('/src/app/bootstrap.js');
-    const root = document.querySelector('#app-state-test-root');
-    const runtime = bootstrap(root);
+    const runtime = window.__storyForgeStateTestRuntime;
     runtime.state.setStatus('ready');
     runtime.navigation.navigate('library');
   });
