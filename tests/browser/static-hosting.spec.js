@@ -20,7 +20,7 @@ test('raw static hosting loads every app module and mounts the Home screen', asy
     }
   });
 
-  const response = await page.goto('/');
+  const response = await page.goto('/StoryForge/');
   expect(response?.status()).toBe(200);
   await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
   await expect(page.getByRole('heading', { name: 'Good evening, writer.' })).toBeVisible();
@@ -35,7 +35,7 @@ test('raw static hosting loads every app module and mounts the Home screen', asy
 });
 
 test('raw static hosting supports primary tabs and deep-linked detail recovery', async ({ page }) => {
-  await page.goto('/#library');
+  await page.goto('/StoryForge/#library');
   await expect(page.locator('#app')).toHaveAttribute('data-current-route', 'library');
   await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
 
