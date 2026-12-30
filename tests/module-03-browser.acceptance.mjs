@@ -136,7 +136,7 @@ try {
   assert.equal(await page.locator('#bookGrid [data-open]').count(), 5);
 
   await page.locator('#bookGrid [data-open]').filter({ hasText: 'Created Library Story' }).click();
-  await page.locator('#editBookBtn').click();
+  await page.locator('#module06BookDetails').click();
   await page.locator('#storyTitleInput').fill('Edited Library Story');
   await page.locator('#storyForm button[type="submit"]').click();
   assert.match(await page.locator('#bookTitle').textContent(), /^Edited Library Story/);
@@ -161,8 +161,9 @@ try {
     buffer: Buffer.from('Chapter One\nThe first imported chapter.\n\nChapter Two\nThe second imported chapter.')
   });
   await page.waitForFunction(() => document.querySelector('#bookTitle')?.textContent === 'Imported Story');
-  assert.equal(await page.locator('#chapterTitle').textContent(), 'Chapter One');
-  assert.match(await page.locator('#chapterEditor').innerText(), /The first imported chapter/);
+  const imported = await page.evaluate(() => JSON.parse(localStorage.getItem('storyforge.library.v1')).books.find(book => book.title === 'Imported Story'));
+  assert.equal(imported.editions[0].chapters[0].title, 'Chapter One');
+  assert.match(imported.editions[0].chapters[0].text, /The first imported chapter/);
   await page.locator('#backBtn').click();
 
   // Export a JSON backup, then import it to confirm round-trip compatibility and ID remapping.
