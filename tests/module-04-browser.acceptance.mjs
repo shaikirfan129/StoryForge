@@ -13,6 +13,9 @@ try {
   await page.goto('http://127.0.0.1:4173', { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'Library' }).click();
   await page.getByRole('button', { name: '＋ Create a story' }).click();
+  await page.waitForTimeout(250);
+  assert.deepEqual(errors, [], 'Application errors must not prevent the Create Story form from opening.');
+  assert.equal(await page.locator('#storyFormDialog').evaluate(element => element.classList.contains('hidden')), false, 'Create Story should reveal its form overlay.');
   await page.locator('#storyTitleInput').fill('Acceptance Test Novel');
   await page.locator('#storySynopsisInput').fill('A browser acceptance test story.');
   assert.equal(await page.locator('#storySynopsisInput').inputValue(), 'A browser acceptance test story.');
