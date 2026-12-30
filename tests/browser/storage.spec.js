@@ -77,6 +77,7 @@ test('migrates supported legacy localStorage records once and quarantines malfor
       chapters: [{ id: 'legacy-chapter', bookId: 'legacy-book', title: 'Legacy Chapter' }],
     }));
     localStorage.setItem('storyforge.books.v1', '{malformed json');
+    localStorage.setItem('storyforge.editions.v1', JSON.stringify({ unexpected: [] }));
     const { createStorageService, migrateLegacyLocalStorage } = await import('/src/storage/index.js');
     const storage = createStorageService({ databaseName: name });
     const first = await migrateLegacyLocalStorage({ storage });
@@ -93,6 +94,7 @@ test('migrates supported legacy localStorage records once and quarantines malfor
       recoveredCount: recovered.length,
       originalPreserved: localStorage.getItem('storyforge.library.v1') !== null,
       malformedPreserved: localStorage.getItem('storyforge.books.v1') === '{malformed json',
+      unsupportedPreserved: localStorage.getItem('storyforge.editions.v1') === JSON.stringify({ unexpected: [] }),
     };
   }, name);
   expect(result.first.migrated).toBe(true);
@@ -101,9 +103,10 @@ test('migrates supported legacy localStorage records once and quarantines malfor
   expect(result.second.alreadyMigrated).toBe(true);
   expect(result.book).toBe('Legacy Book');
   expect(result.chapter).toBe('Legacy Chapter');
-  expect(result.recoveredCount).toBe(1);
+  expect(result.recoveredCount).toBe(2);
   expect(result.originalPreserved).toBe(true);
   expect(result.malformedPreserved).toBe(true);
+  expect(result.unsupportedPreserved).toBe(true);
   await deleteDatabase(page, name);
 });
 
