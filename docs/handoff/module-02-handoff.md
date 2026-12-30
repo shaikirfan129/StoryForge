@@ -9,7 +9,7 @@
 - Versioned IndexedDB schema with books, series, chapters, editions, Story Bible, recovery and metadata stores.
 - Validated repository interface for get, getAll, put, delete and count.
 - Lazy shared storage service exposed as `runtime.storage` by Module 01 bootstrap.
-- Non-destructive, idempotent localStorage migration for documented legacy keys.
+- Non-destructive, idempotent localStorage migration for documented legacy keys; automatically started during bootstrap and exposed as `runtime.migration`.
 - Recovery quarantine for malformed JSON, unsupported payloads, invalid records and failed record writes.
 - Versioned JSON backup export and validated transactional restore.
 - Duplicate-ID policies: remap (default), skip and overwrite.
