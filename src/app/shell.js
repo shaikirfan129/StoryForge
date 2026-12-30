@@ -1,5 +1,5 @@
 
-import { appRoutes, getActiveTab, primaryTabs, resolveRoute } from './routes.js';
+import { getActiveTab, isPrimaryTab, primaryTabs, resolveRoute } from './routes.js';
 
 const ROADMAP = [
   ['07', 'Story Bible', 'story-bible', 'Characters, locations, organisations, world rules and canon.'],
@@ -223,62 +223,132 @@ function renderNavigation(routeId) {
   ].join('');
 }
 
-export function mountApplicationShell(root = document.querySelector('#app')) {
-  if (!root) throw new Error('StoryForge root element "#app" was not found.');
-  if (root.dataset.shellMounted === 'true') return { status: 'ready', route: 'home' };
 
-  let currentRoute = 'home';
-  const history = ['home'];
+function renderLoadingScreen() {
+  return [
+    '<section class="app-state-screen" role="status" aria-live="polite">',
+    '<span class="app-state-spinner" aria-hidden="true"></span>',
+    '<p class="eyebrow">STORYFORGE</p><h1>Opening your workspace…</h1>',
+    '<p>Your writing space is being prepared.</p></section>',
+  ].join('');
+}
+
+function renderErrorScreen(error) {
+  const message = error?.message || 'Something went wrong while opening this screen.';
+  return [
+    '<section class="app-state-screen app-state-screen--error" role="alert">',
+    '<span class="app-state-symbol" aria-hidden="true">!</span>',
+    '<p class="eyebrow">RECOVERY</p><h1>We hit a problem.</h1>',
+    '<p>' + esc(message) + '</p>',
+    '<button class="button button--primary" type="button" data-recover>Return to Home</button>',
+    '</section>',
+  ].join('');
+}
+
+function renderOfflineNotice() {
+  return '<p class="offline-notice" role="status">You are offline. Screens that need an internet connection may be unavailable.</p>';
+}
+
+export function mountApplicationShell(root = document.querySelector('#app'), { registry, state, navigation } = {}) {
+  if (!root) throw new Error('StoryForge root element "#app" was not found.');
+  if (!registry || !state || !navigation) {
+    throw new TypeError('The application shell requires the shared module registry, state store and navigation controller.');
+  }
+  if (root.dataset.shellMounted === 'true') {
+    throw new Error('The application shell is already mounted on this root.');
+  }
 
   function render() {
-    const route = resolveRoute(currentRoute);
-    const isPrimary = primaryTabs.some(tab => tab.id === currentRoute);
+    const snapshot = state.getSnapshot();
+    const currentRoute = snapshot.route;
+    const route = registry.resolveRoute(currentRoute) ?? resolveRoute(currentRoute);
+    const isPrimary = isPrimaryTab(currentRoute);
     const header = isPrimary
-      ? '<header class="app-header"><a class="brand" href="./" aria-label="StoryForge home" data-route="home"><span class="brand-mark" aria-hidden="true">✒</span><span>Story<span class="brand-accent">Forge</span></span></a><span class="header-tag">MOBILE PWA</span></header>'
+      ? '<header class="app-header"><a class="brand" href="#home" aria-label="StoryForge home" data-route="home"><span class="brand-mark" aria-hidden="true">✒</span><span>Story<span class="brand-accent">Forge</span></span></a><span class="header-tag">MOBILE PWA</span></header>'
       : '<header class="app-header app-header--detail"><button type="button" class="back-button" data-back aria-label="Go back">‹</button><span class="detail-title">' + esc(route.title) + '</span><span class="header-tag">STORYFORGE</span></header>';
+
+    let body;
+    try {
+      if (snapshot.status === 'loading') {
+        body = renderLoadingScreen();
+      } else if (snapshot.status === 'error') {
+        body = renderErrorScreen(snapshot.error);
+      } else {
+        const screenRenderer = registry.getScreen(currentRoute);
+        body = screenRenderer
+          ? screenRenderer({
+            route,
+            state: snapshot,
+            navigate: navigation.navigate,
+            back: navigation.back,
+            registry,
+          })
+          : renderContent(route);
+        if (typeof body !== 'string') {
+          throw new TypeError('A module screen renderer must return an HTML string.');
+        }
+      }
+    } catch (error) {
+      state.setError(error);
+      return;
+    }
+
+    const offlineNotice = snapshot.lifecycle.connection === 'offline' && snapshot.status === 'ready'
+      ? renderOfflineNotice()
+      : '';
 
     root.innerHTML = [
       '<div class="app-shell">',
       header,
       '<main id="screen-content" class="page-content" tabindex="-1">',
-      renderContent(route),
+      offlineNotice,
+      body,
       '</main>',
       isPrimary ? renderNavigation(currentRoute) : '',
       '</div>',
     ].join('');
     root.dataset.currentRoute = currentRoute;
-    root.dataset.appStatus = 'ready';
+    root.dataset.appStatus = snapshot.status;
   }
 
-  root.addEventListener('click', event => {
-    const backButton = event.target.closest('[data-back]');
+  function handleClick(event) {
+    const target = event.target;
+    const backButton = target.closest?.('[data-back]');
     if (backButton) {
-      history.pop();
-      currentRoute = history[history.length - 1] || 'home';
-      render();
-      root.querySelector('#screen-content')?.focus();
+      navigation.back();
       return;
     }
 
-    const routeButton = event.target.closest('[data-route]');
+    const recoverButton = target.closest?.('[data-recover]');
+    if (recoverButton) {
+      navigation.recover('home');
+      return;
+    }
+
+    const routeButton = target.closest?.('[data-route]');
     if (!routeButton || routeButton.disabled) return;
     if (routeButton.tagName === 'A') event.preventDefault();
 
     const nextRoute = routeButton.dataset.route;
-    if (!appRoutes[nextRoute]) return;
-
-    if (primaryTabs.some(tab => tab.id === nextRoute)) {
-      history.length = 0;
-      history.push(nextRoute);
-    } else {
-      history.push(nextRoute);
-    }
-    currentRoute = nextRoute;
-    render();
+    if (!registry.hasRoute(nextRoute)) return;
+    navigation.navigate(nextRoute);
     root.querySelector('#screen-content')?.focus();
-  });
+  }
 
+  const unsubscribe = state.subscribe(render);
+  root.addEventListener('click', handleClick);
   root.dataset.shellMounted = 'true';
   render();
-  return { status: 'ready', route: currentRoute };
+  if (state.getSnapshot().status === 'loading') state.setStatus('ready');
+
+  return Object.freeze({
+    destroy() {
+      unsubscribe();
+      root.removeEventListener('click', handleClick);
+      delete root.dataset.shellMounted;
+      delete root.dataset.currentRoute;
+      delete root.dataset.appStatus;
+      root.replaceChildren();
+    },
+  });
 }

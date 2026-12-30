@@ -38,3 +38,37 @@ export function getActiveTab(routeId) {
 export function isPrimaryTab(routeId) {
   return primaryTabs.some(tab => tab.id === routeId);
 }
+
+const SCREEN_OWNERS = Object.freeze({
+  "home": "core-shell",
+  "library": "module-03-library",
+  "ai": "module-08-vihaan-ai",
+  "account": "module-17-account",
+  "book-overview": "module-04-book-overview",
+  "chapters": "module-06-writing",
+  "editor": "module-06-writing",
+  "editions": "module-05-editions",
+  "story-bible": "module-07-story-bible",
+  "notes": "module-11-notes",
+  "planner": "module-12-book-planner",
+  "goals": "module-13-goal-planner",
+  "activity": "module-10-writing-activity",
+  "dashboard": "module-14-dashboard",
+  "research": "module-15-research",
+  "spear": "module-16-spear",
+  "settings": "module-17-account",
+  "audio": "module-18-audio-reader",
+  "roadmap": "core-shell"
+});
+
+export function registerCoreRoutes(registry) {
+  return registry.registerModule({
+    id: 'core-shell',
+    name: 'StoryForge core shell',
+    version: '1.0.0',
+    routes: Object.values(appRoutes).map(route => ({
+      ...route,
+      screenOwner: SCREEN_OWNERS[route.id] ?? 'core-shell',
+    })),
+  });
+}

@@ -52,3 +52,109 @@ test('the mobile shell fits a phone viewport without horizontal overflow', async
   expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport);
   await expect(page.locator('.bottom-nav')).toBeInViewport();
 });
+
+
+test('supports deep links and browser history for detail screens', async ({ page }) => {
+  await page.goto('/#library');
+  await expect(page.locator('#app')).toHaveAttribute('data-current-route', 'library');
+  await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
+
+  await page.getByRole('button', { name: /Book workspace/ }).click();
+  await expect(page).toHaveURL(/#book-overview$/);
+  await expect(page.getByRole('heading', { name: 'Your book title.' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await expect(page).toHaveURL(/#library$/);
+  await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
+});
+
+test('module shell exposes a single navigation owner across primary destinations', async ({ page }) => {
+  await page.goto('/');
+  for (const tab of ['Library', 'AI', 'Account', 'Home']) {
+    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: tab }).click();
+    await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(1);
+    await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
+  }
+});
+
+
+test('feature modules can register their screens and open through central navigation', async ({ page }) => {
+  await page.goto('/');
+  const result = await page.evaluate(async () => {
+    const root = document.createElement('div');
+    root.id = 'module-registration-test-root';
+    document.body.append(root);
+    const { bootstrap } = await import('/src/app/bootstrap.js');
+    const runtime = bootstrap(root, {
+      modules: [
+        {
+          id: 'module-03-library',
+          name: 'Library',
+          version: '1.0.0',
+          screens: {
+            library: ({ route }) => '<section><h1>Registered ' + route.title + '</h1></section>',
+          },
+        },
+        {
+          id: 'module-15-research',
+          name: 'Research',
+          version: '1.0.0',
+          routes: [{ id: 'research-workspace', title: 'Research workspace', module: '15' }],
+          screens: {
+            'research-workspace': () => '<section><h1>Research workspace module</h1><button type="button" data-route="library">Open Library</button></section>',
+          },
+        },
+      ],
+    });
+    const opened = runtime.navigation.navigate('research-workspace');
+    return {
+      opened,
+      route: runtime.state.getSnapshot().route,
+      heading: root.querySelector('h1')?.textContent,
+      moduleCount: runtime.registry.listModules().length,
+      duplicateNavigationBars: root.querySelectorAll('.bottom-nav').length,
+    };
+  });
+  expect(result.opened).toBe(true);
+  expect(result.route).toBe('research-workspace');
+  expect(result.heading).toBe('Research workspace module');
+  expect(result.moduleCount).toBe(3);
+  expect(result.duplicateNavigationBars).toBe(0);
+
+  await page.locator('#module-registration-test-root').getByRole('button', { name: 'Open Library' }).click();
+  await expect(page.locator('#module-registration-test-root').getByRole('heading', { name: 'Registered Library' })).toBeVisible();
+});
+
+test('screen failures show a recovery screen and return to Home', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(async () => {
+    const root = document.createElement('div');
+    root.id = 'module-error-test-root';
+    document.body.append(root);
+    const { bootstrap } = await import('/src/app/bootstrap.js');
+    const runtime = bootstrap(root, {
+      modules: [{
+        id: 'module-15-failing-screen',
+        name: 'Failing screen',
+        version: '1.0.0',
+        routes: [{ id: 'failing-screen', title: 'Failing screen', module: '15' }],
+        screens: { 'failing-screen': () => { throw new Error('Test screen failure'); } },
+      }],
+    });
+    runtime.navigation.navigate('failing-screen');
+  });
+  const root = page.locator('#module-error-test-root');
+  await expect(root.getByRole('heading', { name: 'We hit a problem.' })).toBeVisible();
+  await expect(root.getByText('Test screen failure')).toBeVisible();
+  await root.getByRole('button', { name: 'Return to Home' }).click();
+  await expect(root.getByRole('heading', { name: 'Good evening, writer.' })).toBeVisible();
+});
+
+test('offline lifecycle displays a notice without replacing the current screen', async ({ page }) => {
+  await page.goto('/');
+  await page.context().setOffline(true);
+  await expect(page.locator('.offline-notice')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Good evening, writer.' })).toBeVisible();
+  await page.context().setOffline(false);
+  await expect(page.locator('.offline-notice')).toHaveCount(0);
+});
