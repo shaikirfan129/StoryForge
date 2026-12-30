@@ -224,3 +224,29 @@ test('loading and empty states render through the central shell', async ({ page 
   });
   await expect(root.getByRole('heading', { name: 'Your library is getting ready.' })).toBeVisible();
 });
+
+
+test('bootstrap is idempotent per root and runtime destruction permits a clean remount', async ({ page }) => {
+  await page.goto('/');
+  const result = await page.evaluate(async () => {
+    const root = document.createElement('div');
+    root.id = 'bootstrap-lifecycle-test-root';
+    document.body.append(root);
+    const { bootstrap } = await import('/src/app/bootstrap.js');
+    const first = bootstrap(root);
+    const second = bootstrap(root);
+    const sameRuntime = first === second;
+    first.destroy();
+    const cleaned = root.dataset.shellMounted === undefined && root.childElementCount === 0;
+    const third = bootstrap(root);
+    const remounted = third !== first && root.dataset.shellMounted === 'true';
+    third.destroy();
+    return { sameRuntime, cleaned, remounted, finalClean: root.dataset.shellMounted === undefined };
+  });
+  expect(result).toEqual({
+    sameRuntime: true,
+    cleaned: true,
+    remounted: true,
+    finalClean: true,
+  });
+});
