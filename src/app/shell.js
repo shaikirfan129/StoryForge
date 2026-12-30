@@ -265,7 +265,7 @@ export function mountApplicationShell(root = document.querySelector('#app'), { r
     const isPrimary = isPrimaryTab(currentRoute);
     const header = isPrimary
       ? '<header class="app-header"><a class="brand" href="#home" aria-label="StoryForge home" data-route="home"><span class="brand-mark" aria-hidden="true">✒</span><span>Story<span class="brand-accent">Forge</span></span></a><span class="header-tag">MOBILE PWA</span></header>'
-      : '<header class="app-header app-header--detail"><button type="button" class="back-button" data-back aria-label="Go back">‹</button><span class="detail-title">' + esc(route.title) + '</span><span class="header-tag">STORYFORGE</span></header>';
+      : '<header class="app-header app-header--detail">' + (navigation.canBack() ? '<button type="button" class="back-button" data-back aria-label="Go back">‹</button>' : '') + '<span class="detail-title">' + esc(route.title) + '</span><span class="header-tag">STORYFORGE</span></header>';
 
     let body;
     try {
