@@ -30,6 +30,20 @@ try {
   await page.locator('#module06MainEdition').click();
   assert.equal(await page.locator('#module06EditionList [data-module06-edition]').count(), 1);
   assert.match(await page.locator('#module06EditionList').innerText(), /Standard Edition/);
+
+  // Verify the migrated manuscript in its own Standard Edition before creating
+  // a separate edition. New editions intentionally start with no chapters.
+  await page.locator('[data-module06-edition]').filter({ hasText: 'Standard Edition' }).click();
+  assert.equal(await page.locator('#module06ChapterCards [data-module06-chapter]').count(), 1);
+  await page.locator('[data-module06-chapter]').click();
+  assert.equal(await page.locator('#readingPane').isVisible(), true, 'Chapter opens in Reading Mode.');
+  assert.equal(await page.locator('#chapterEditor').isVisible(), false);
+  assert.match(await page.locator('#readingPane').innerText(), /Existing manuscript survives\./, 'Reading mode should show the selected chapter manuscript.');
+  await page.locator('#writeMode').click();
+  assert.equal(await page.locator('#chapterEditor').isVisible(), true, 'Edit switches to Writing Mode.');
+  await page.locator('#module06WorkspaceBack').click();
+  await page.locator('#module06BackEditions').click();
+
   await page.locator('#module06NewEdition').click();
   await page.locator('#module06EditionName').fill('Revised Edition');
   await page.locator('#module06EditionDescriptionInput').fill('A distinct manuscript edition.');
@@ -43,13 +57,13 @@ try {
   assert.match(await page.locator('#module06EditionTitle').innerText(), /Revised Edition/);
   assert.match(await page.locator('#module06EditionAuthor').innerText(), /Edition Author/);
   assert.match(await page.locator('#module06EditionGenres').innerText(), /Mystery/);
-  assert.equal(await page.locator('#module06ChapterCards [data-module06-chapter]').count(), 0);
+  assert.equal(await page.locator('#module06ChapterCards [data-module06-chapter]').count(), 0, 'A new edition must not inherit another edition’s chapters.');
   await page.locator('#module06AddChapterBtn').click();
   assert.equal(await page.locator('#module06ChapterCards [data-module06-chapter]').count(), 1);
   await page.locator('[data-module06-chapter]').click();
-  assert.equal(await page.locator('#readingPane').isVisible(), true, 'Chapter opens in Reading Mode.');
+  assert.equal(await page.locator('#readingPane').isVisible(), true, 'New chapter opens in Reading Mode.');
   assert.equal(await page.locator('#chapterEditor').isVisible(), false);
-  assert.match(await page.locator('#readingPane').innerText(), /Existing manuscript survives\./, 'Reading mode should show the selected chapter manuscript.');
+  assert.equal((await page.locator('#readingPane').innerText()).trim(), '', 'A new chapter should start empty.');
   await page.locator('#writeMode').click();
   assert.equal(await page.locator('#chapterEditor').isVisible(), true, 'Edit switches to Writing Mode.');
   await page.locator('#chapterEditor').fill('New revised edition content.');
