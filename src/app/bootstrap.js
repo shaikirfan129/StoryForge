@@ -21,7 +21,7 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
   for (const moduleDescriptor of modules) registry.registerModule(moduleDescriptor);
 
   const state = createAppState();
-  // Storage and credential services are lazy: no database is opened until a module uses them.
+  // Repository access and the credential vault are lazy; the one-time migration opens storage below.
   const storage = options.storage ?? createStorageService(options.storageOptions);
   const apiKeys = options.apiKeys ?? createApiKeyVault(options.apiKeyVaultOptions);
   // Migration runs once per database and never blocks mounting the existing UI shell.
