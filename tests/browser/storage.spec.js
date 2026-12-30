@@ -157,6 +157,39 @@ test('versioned restore remaps duplicate ids and keeps imported relationships in
   await deleteDatabase(page, targetName);
 });
 
+test('supports explicit skip and overwrite duplicate-id import policies', async ({ page }) => {
+  const name = await createDatabase(page, 'storyforge-duplicate-policy-test');
+  const result = await page.evaluate(async name => {
+    const { createStorageService, createBackupService } = await import('/src/storage/index.js');
+    const storage = createStorageService({ databaseName: name });
+    const backups = createBackupService(storage);
+    await storage.repository('books').put({ id: 'collision-book', title: 'Existing copy' });
+    const payload = {
+      format: 'storyforge-backup',
+      version: 1,
+      data: { books: [{ id: 'collision-book', title: 'Imported copy' }] },
+    };
+    const skipped = await backups.importBackup(payload, { duplicateIds: 'skip' });
+    const afterSkip = await storage.repository('books').get('collision-book');
+    const overwritten = await backups.importBackup(payload, { duplicateIds: 'overwrite' });
+    const afterOverwrite = await storage.repository('books').get('collision-book');
+    await storage.close();
+    return {
+      skipped: skipped.skipped.length,
+      titleAfterSkip: afterSkip.title,
+      overwritten: overwritten.imported.books,
+      titleAfterOverwrite: afterOverwrite.title,
+    };
+  }, name);
+  expect(result).toEqual({
+    skipped: 1,
+    titleAfterSkip: 'Existing copy',
+    overwritten: 1,
+    titleAfterOverwrite: 'Imported copy',
+  });
+  await deleteDatabase(page, name);
+});
+
 test('rejects invalid backups before changing stored data', async ({ page }) => {
   const name = await createDatabase(page);
   const result = await page.evaluate(async name => {
