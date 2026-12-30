@@ -1,3 +1,4 @@
+import { createStorageService, createApiKeyVault } from '../storage/index.js';
 import { createAppState } from './app-state.js';
 import { attachAppLifecycle } from './lifecycle.js';
 import { createModuleRegistry } from './module-registry.js';
@@ -20,6 +21,9 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
   for (const moduleDescriptor of modules) registry.registerModule(moduleDescriptor);
 
   const state = createAppState();
+  // Storage and credential services are lazy: no database is opened until a module uses them.
+  const storage = options.storage ?? createStorageService(options.storageOptions);
+  const apiKeys = options.apiKeys ?? createApiKeyVault(options.apiKeyVaultOptions);
   const navigation = createNavigationController({ registry, state, windowRef: options.windowRef ?? globalThis.window ?? null });
   const detachLifecycle = attachAppLifecycle({
     state,
@@ -35,10 +39,14 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     registry,
     state,
     navigation,
+    storage,
+    apiKeys,
     destroy() {
       shell.destroy();
       navigation.stop();
       detachLifecycle();
+      void storage.close?.();
+      void apiKeys.close?.();
       mountedRoots.delete(root);
     },
   });
