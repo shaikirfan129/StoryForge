@@ -26,8 +26,14 @@ export function createNavigationController({ registry, state, windowRef = global
 
     const current = state.getSnapshot();
     let history = [...current.history];
-    if (route.tab) history = [routeId];
-    else if (history.at(-1) !== routeId) history.push(routeId);
+    if (route.tab) {
+      history = [routeId];
+    } else if (replace) {
+      history = [...history.slice(0, -1), routeId];
+      if (history.length === 0) history = [routeId];
+    } else if (history.at(-1) !== routeId) {
+      history.push(routeId);
+    }
 
     state.setNavigation(routeId, history);
     writeLocation(routeId, replace);
@@ -54,13 +60,32 @@ export function createNavigationController({ registry, state, windowRef = global
     windowRef?.addEventListener?.('popstate', handlePopState);
   }
 
+  function canBack() {
+    const current = state.getSnapshot();
+    if (current.history.length > 1) return true;
+
+    const route = registry.getRoute(current.route);
+    if (!route || route.tab || route.id === 'home') return false;
+    if (route.backTo && registry.hasRoute(route.backTo)) return true;
+    return registry.hasRoute('home');
+  }
+
   function back() {
     const current = state.getSnapshot();
-    if (current.history.length <= 1) return false;
+    if (current.history.length <= 1) {
+      const route = registry.getRoute(current.route);
+      const fallback = route?.backTo && registry.hasRoute(route.backTo)
+        ? route.backTo
+        : (!route?.tab && current.route !== 'home' && registry.hasRoute('home') ? 'home' : null);
+      if (!fallback || fallback === current.route) return false;
+      return navigate(fallback, { replace: true });
+    }
+
     if (windowRef?.history?.back) {
       windowRef.history.back();
       return true;
     }
+
     const history = current.history.slice(0, -1);
     state.setNavigation(history.at(-1), history);
     return true;
@@ -79,5 +104,5 @@ export function createNavigationController({ registry, state, windowRef = global
     started = false;
   }
 
-  return Object.freeze({ start, stop, navigate, back, recover });
+  return Object.freeze({ start, stop, navigate, back, canBack, recover });
 }
