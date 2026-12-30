@@ -1,0 +1,11 @@
+{
+  "name": "StoryForge",
+  "short_name": "StoryForge",
+  "description": "Writing, organising, worldbuilding and story intelligence.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#03070d",
+  "theme_color": "#03070d",
+  "icons": []
+}
