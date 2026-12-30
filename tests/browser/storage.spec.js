@@ -203,16 +203,40 @@ test('API keys are encrypted in a separate vault and excluded from story backups
     const backup = await createBackupService(storage).stringifyBackup();
     await storage.close();
     await vault.close();
+
+    const reopenedVault = createApiKeyVault({ databaseName: vaultName });
+    const decryptedAfterReopen = await reopenedVault.get('openrouter');
+    const keyDb = await new Promise((resolve, reject) => {
+      const request = indexedDB.open(vaultName);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const keyTransaction = keyDb.transaction('keyring', 'readonly');
+    const savedKey = await new Promise((resolve, reject) => {
+      const request = keyTransaction.objectStore('keyring').get('primary-aes-gcm');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    keyDb.close();
+    await reopenedVault.remove('openrouter');
+    const providersAfterRemove = await reopenedVault.listProviders();
+    await reopenedVault.close();
     return {
       decrypted,
+      decryptedAfterReopen,
       providers,
+      providersAfterRemove,
+      nonExtractableKey: savedKey.cryptoKey.extractable === false,
       ciphertextContainsPlaintext: JSON.stringify(saved).includes(secret),
       backupContainsPlaintext: backup.includes(secret),
       ciphertextExists: Array.isArray(saved.ciphertext) && saved.ciphertext.length > 0,
     };
   }, { dataName, vaultName });
   expect(result.decrypted).toBe('sk-test-never-export-this-value');
+  expect(result.decryptedAfterReopen).toBe('sk-test-never-export-this-value');
   expect(result.providers).toContain('openrouter');
+  expect(result.providersAfterRemove).not.toContain('openrouter');
+  expect(result.nonExtractableKey).toBe(true);
   expect(result.ciphertextContainsPlaintext).toBe(false);
   expect(result.backupContainsPlaintext).toBe(false);
   expect(result.ciphertextExists).toBe(true);
