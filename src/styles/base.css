@@ -277,3 +277,54 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .hero-panel, .ai-hero { animation: shell-enter 380ms ease-out both; }
   @keyframes shell-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 }
+
+
+/* Module 01 application states */
+.app-state-screen {
+  display: flex;
+  min-height: 58vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 18px;
+  text-align: center;
+}
+.app-state-screen h1 { margin: 0; font-size: 1.65rem; letter-spacing: -.045em; }
+.app-state-screen p:not(.eyebrow) { max-width: 290px; color: var(--muted); font-size: .82rem; line-height: 1.55; }
+.app-state-spinner {
+  width: 42px;
+  height: 42px;
+  margin-bottom: 22px;
+  border: 3px solid rgba(0, 216, 255, .16);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: storyforge-spin 900ms linear infinite;
+  box-shadow: 0 0 18px rgba(0, 216, 255, .12);
+}
+.app-state-symbol {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 18px;
+  place-items: center;
+  border: 1px solid rgba(255, 118, 118, .4);
+  border-radius: 17px;
+  background: rgba(255, 80, 80, .1);
+  color: #ff9b9b;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+.offline-notice {
+  margin: 0 0 18px;
+  padding: 11px 13px;
+  border: 1px solid rgba(255, 190, 83, .24);
+  border-radius: 12px;
+  background: rgba(255, 190, 83, .07);
+  color: #f2c16c;
+  font-size: .7rem;
+  line-height: 1.45;
+}
+@keyframes storyforge-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .app-state-spinner { animation: none; border-top-color: var(--accent); }
+}
