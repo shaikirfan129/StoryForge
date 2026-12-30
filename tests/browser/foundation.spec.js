@@ -158,3 +158,18 @@ test('offline lifecycle displays a notice without replacing the current screen',
   await page.context().setOffline(false);
   await expect(page.locator('.offline-notice')).toHaveCount(0);
 });
+
+
+test('deep-linked chapters can step back through their declared parents', async ({ page }) => {
+  await page.goto('/#chapters');
+  await expect(page.locator('#app')).toHaveAttribute('data-current-route', 'chapters');
+  await expect(page.getByRole('heading', { name: 'Chapters.' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await expect(page).toHaveURL(/#book-overview$/);
+  await expect(page.getByRole('heading', { name: 'Your book title.' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await expect(page).toHaveURL(/#library$/);
+  await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
+});
