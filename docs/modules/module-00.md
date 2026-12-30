@@ -42,7 +42,7 @@ Module IDs must be unique. Modules must not directly mutate another module's own
 - GitHub Actions must pass all jobs before this module is accepted.
 
 ## Acceptance criteria
-1. A clean checkout can install dependencies with `npm ci`.
+1. A clean checkout can install dependencies with `npm install`.
 2. Syntax, unit tests and production build pass.
 3. Browser acceptance confirms the application starts without page errors.
 4. Module contract rejects malformed descriptors and duplicate IDs.
