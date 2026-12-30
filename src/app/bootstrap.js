@@ -1,4 +1,4 @@
-import { createStorageService, createApiKeyVault } from '../storage/index.js';
+import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage } from '../storage/index.js';
 import { createAppState } from './app-state.js';
 import { attachAppLifecycle } from './lifecycle.js';
 import { createModuleRegistry } from './module-registry.js';
@@ -24,6 +24,32 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
   // Storage and credential services are lazy: no database is opened until a module uses them.
   const storage = options.storage ?? createStorageService(options.storageOptions);
   const apiKeys = options.apiKeys ?? createApiKeyVault(options.apiKeyVaultOptions);
+  // Migration runs once per database and never blocks mounting the existing UI shell.
+  let migration;
+  if (options.migrateLegacyData === false) {
+    migration = Promise.resolve({ migrated: false, skipped: 0, imported: {}, recovered: 0, warnings: [] });
+  } else {
+    try {
+      migration = migrateLegacyLocalStorage({
+        storage,
+        storageRef: options.localStorageRef ?? globalThis.localStorage,
+      }).catch(error => ({
+        migrated: false,
+        skipped: 0,
+        imported: {},
+        recovered: 0,
+        warnings: [`Legacy migration could not complete: ${error.message}`],
+      }));
+    } catch (error) {
+      migration = Promise.resolve({
+        migrated: false,
+        skipped: 0,
+        imported: {},
+        recovered: 0,
+        warnings: [`Legacy migration could not start: ${error.message}`],
+      });
+    }
+  }
   const navigation = createNavigationController({ registry, state, windowRef: options.windowRef ?? globalThis.window ?? null });
   const detachLifecycle = attachAppLifecycle({
     state,
@@ -41,11 +67,12 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     navigation,
     storage,
     apiKeys,
+    migration,
     destroy() {
       shell.destroy();
       navigation.stop();
       detachLifecycle();
-      void storage.close?.();
+      void Promise.resolve(migration).finally(() => storage.close?.());
       void apiKeys.close?.();
       mountedRoots.delete(root);
     },
