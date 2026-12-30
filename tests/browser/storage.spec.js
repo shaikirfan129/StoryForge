@@ -219,6 +219,8 @@ test('Module 01 runtime exposes the shared Module 02 service contracts', async (
     };
     await runtime.storage.repository('books').put({ id: 'runtime-book', title: 'Runtime Contract' });
     const saved = await runtime.storage.repository('books').get('runtime-book');
+    await runtime.storage.close();
+    await runtime.apiKeys.close();
     runtime.destroy();
     await runtime.migration;
     return { ...available, savedTitle: saved?.title };
