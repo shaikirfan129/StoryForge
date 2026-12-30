@@ -48,3 +48,12 @@ test('raw static hosting supports primary tabs and deep-linked detail recovery',
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'AI' }).click();
   await expect(page.getByRole('heading', { name: 'Meet Vihaan.' })).toBeVisible();
 });
+
+
+test('module load failures replace the startup placeholder with a recovery screen', async ({ page }) => {
+  await page.route('**/src/app/bootstrap.js', route => route.abort());
+  await page.goto('/StoryForge/');
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'error');
+  await expect(page.getByRole('heading', { name: 'StoryForge could not start.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+});
