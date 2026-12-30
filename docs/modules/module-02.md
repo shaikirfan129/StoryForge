@@ -1,6 +1,6 @@
 # Module 02 — Storage and Data Management
 
-**Status:** Implementation on `module-02-storage-mainline`; awaiting CI and review  
+**Status:** Complete and merged — PR [#33](https://github.com/shaikirfan129/StoryForge/pull/33), merge commit `81ddab67b345c29739634ecaa2b03c982e8cf967`  
 **Owner:** Shared persistence and local-data services  
 **Depends on:** Module 00 — Foundation and mobile UI shell; Module 01 — Core App and Navigation
 
@@ -114,7 +114,7 @@ Import validates the envelope and every record before writing. Writes for all fi
 - `skip`: retain the existing record and skip the incoming record with the colliding ID.
 - `overwrite`: replace the existing record with the imported record.
 
-Duplicate IDs inside a single backup are rejected because their references are ambiguous. Missing referenced books or series are rejected before the transaction begins.
+Duplicate IDs inside a single backup are rejected because their references are ambiguous. Missing referenced books or series abort the restore transaction; no partial writes are committed.
 
 ## API-key vault and security boundary
 
@@ -124,17 +124,26 @@ This is local browser-side encryption, not a promise of protection against malic
 
 ## Completion criteria
 
-- [ ] IndexedDB repositories persist supported records through reloads.
-- [ ] Entity validation and schema version contract are covered by tests.
-- [ ] Legacy migration is idempotent and leaves original localStorage values intact.
-- [ ] Malformed and incomplete legacy records are recoverable from the recovery store.
-- [ ] Versioned JSON exports include all five entity collections and exclude secrets.
-- [ ] Restore handles duplicate IDs and rewrites record relationships.
-- [ ] Invalid imports fail before writes; valid imports commit atomically.
-- [ ] API keys are encrypted in the separate vault and can be saved, read and removed.
-- [ ] Module 01 exposes the single shared storage and credential services.
-- [ ] Full unit, browser, static-host and production-build checks pass.
+- [x] IndexedDB repositories persist supported records through reloads.
+- [x] Entity validation and schema version contract are covered by tests.
+- [x] Legacy migration is idempotent and leaves original localStorage values intact.
+- [x] Malformed and incomplete legacy records are recoverable from the recovery store.
+- [x] Versioned JSON exports include all five entity collections and exclude secrets.
+- [x] Restore handles duplicate IDs and rewrites record relationships.
+- [x] Invalid imports fail before writes; valid imports commit atomically.
+- [x] API keys are encrypted in the separate vault and can be saved, read and removed.
+- [x] Module 01 exposes the single shared storage and credential services.
+- [x] Latest-head PR CI run #44 (`52855421180`) passed: 28 unit tests, 23 mobile Chromium browser tests, 3 static-host tests, syntax checks and production build.
 
 ## Boundaries
 
 Module 02 does not implement book/series screens, manuscript editing, Story Bible authoring UI, conflict-free multi-device sync, cloud backups, encryption of all manuscript data, background sync, service-worker caching, Capacitor or Android Keystore. Modules 03–07 consume the public storage contract to build feature workflows.
+
+
+## Merge and verification record
+
+- PR: [#33 — Module 02: Storage and Data Management](https://github.com/shaikirfan129/StoryForge/pull/33)
+- Tested PR head: `d8ca6ec01c0d040bb0c897d116f2535c829bb9d6`
+- Squash merge commit: `81ddab67b345c29739634ecaa2b03c982e8cf967`
+- Latest-head CI run #44 (`52855421180`): both jobs succeeded. `unit-and-build` passed syntax checks, 28 unit tests and production build. `browser` passed 23 mobile Chromium tests and 3 static-host tests.
+- A separate post-merge push run was not returned by the workflow lookup when this record was written.
