@@ -1,0 +1,43 @@
+import { DATA_STORES, DATABASE_NAME, DATABASE_VERSION } from './constants.js';
+
+const INDEXES = Object.freeze({
+  books: [['seriesId', 'seriesId', false], ['updatedAt', 'updatedAt', false]],
+  series: [['updatedAt', 'updatedAt', false]],
+  chapters: [['bookId', 'bookId', false], ['updatedAt', 'updatedAt', false]],
+  editions: [['bookId', 'bookId', false], ['updatedAt', 'updatedAt', false]],
+  storyBible: [['bookId', 'bookId', false], ['updatedAt', 'updatedAt', false]],
+  recovery: [['createdAt', 'createdAt', false]],
+});
+
+function ensureIndex(store, name, keyPath, unique) {
+  if (!store.indexNames.contains(name)) store.createIndex(name, keyPath, { unique });
+}
+
+export function openDatabase({
+  indexedDBRef = globalThis.indexedDB,
+  name = DATABASE_NAME,
+  version = DATABASE_VERSION,
+} = {}) {
+  if (!indexedDBRef) return Promise.reject(new Error('IndexedDB is not available in this browser.'));
+  return new Promise((resolve, reject) => {
+    const request = indexedDBRef.open(name, version);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      for (const storeName of DATA_STORES) {
+        const store = database.objectStoreNames.contains(storeName)
+          ? request.transaction.objectStore(storeName)
+          : database.createObjectStore(storeName, { keyPath: storeName === 'metadata' ? 'key' : 'id' });
+        for (const [indexName, keyPath, unique] of INDEXES[storeName] ?? []) {
+          ensureIndex(store, indexName, keyPath, unique);
+        }
+      }
+    };
+    request.onsuccess = () => {
+      const database = request.result;
+      database.onversionchange = () => database.close();
+      resolve(database);
+    };
+    request.onerror = () => reject(request.error ?? new Error('Could not open the StoryForge database.'));
+    request.onblocked = () => reject(new Error('The StoryForge database upgrade is blocked by another open tab. Close other StoryForge tabs and retry.'));
+  });
+}
