@@ -68,7 +68,6 @@ try {
   await page.locator('#module06BackEditions').click();
   await page.locator('[data-module06-edition]').filter({ hasText: 'Standard Edition' }).click();
   assert.equal(await page.locator('[data-module06-chapter]').count(), 1);
-  await page.locator('[data-module06-edition]').first().click().catch(() => {});
   await page.locator('#module06BackEditions').click();
   await page.locator('[data-module06-edition]').filter({ hasText: 'Revised Edition' }).click();
   assert.equal(await page.locator('[data-module06-chapter]').count(), 2);
