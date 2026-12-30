@@ -7,7 +7,14 @@ const ENTITY_STORES = ['books', 'series', 'chapters', 'editions', 'storyBible'];
 
 function collectionsFromLegacy(key, parsed) {
   if (Array.isArray(parsed)) {
-    return key === 'storyforge.library.v1' ? { books: parsed } : {};
+    const keyStore = ({
+      'storyforge.books.v1': 'books',
+      'storyforge.series.v1': 'series',
+      'storyforge.chapters.v1': 'chapters',
+      'storyforge.editions.v1': 'editions',
+      'storyforge.storyBible.v1': 'storyBible',
+    })[key];
+    return key === 'storyforge.library.v1' ? { books: parsed } : (keyStore ? { [keyStore]: parsed } : {});
   }
   if (!parsed || typeof parsed !== 'object') return null;
   const result = {};
