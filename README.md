@@ -18,7 +18,7 @@ StoryForge is being rebuilt from a clean repository, one verified module at a ti
 Requirements: Node.js 20 or newer.
 
 ```bash
-npm ci
+npm install
 npm run check
 npm test
 npm run test:browser
