@@ -8,6 +8,9 @@ test('starts in loading state and publishes shared updates to subscribers', () =
   const unsubscribe = state.subscribe(snapshot => updates.push(snapshot.status));
   assert.equal(state.getSnapshot().status, 'loading');
   state.setStatus('ready');
+  assert.equal(Object.isFrozen(state.getSnapshot()), true);
+  assert.equal(Object.isFrozen(state.getSnapshot().history), true);
+  assert.equal(Object.isFrozen(state.getSnapshot().lifecycle), true);
   unsubscribe();
   state.setStatus('loading');
   assert.deepEqual(updates, ['ready']);
