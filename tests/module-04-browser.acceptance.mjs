@@ -25,6 +25,7 @@ try{
  assert.equal(await page.locator('#wordCount').textContent(),'9 words');
  await page.locator('#readMode').click();
  await page.locator('#module06WorkspaceBack').click();
+ await page.locator('#module06BackEditions').click();
  await page.locator('#module06BackHome').click();
  await page.locator('#module06StoryBible').click();
  assert.equal(await page.locator('#sheetLabel').textContent(),'Story Overview');
