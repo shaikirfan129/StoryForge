@@ -70,6 +70,13 @@ try {
   await page.locator('#readMode').click();
   assert.match(await page.locator('#readingPane').innerText(), /New revised edition content/);
 
+  // Leave the chapter, reopen it from the edition list, and confirm the saved
+  // manuscript is restored in Reading Mode rather than showing stale/blank text.
+  await page.locator('#module06WorkspaceBack').click();
+  await page.locator('[data-module06-chapter]').click();
+  assert.equal(await page.locator('#readingPane').isVisible(), true);
+  assert.match(await page.locator('#readingPane').innerText(), /New revised edition content/, 'Manuscript must persist after closing and reopening its chapter.');
+
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('storyforge.library.v1')).books[0]);
   assert.equal(saved.bible['Story Overview'], 'Existing canon must remain.');
   assert.equal(saved.editions.length, 2);
