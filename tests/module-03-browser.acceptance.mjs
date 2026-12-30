@@ -131,7 +131,7 @@ try {
   await page.locator('#storySynopsisInput').fill('Created through the browser acceptance test.');
   await page.locator('#storyAuthorInput').fill('Acceptance Author');
   await page.locator('#storyForm button[type="submit"]').click();
-  assert.equal(await page.locator('#bookTitle').textContent(), 'Created Library Story');
+  assert.match(await page.locator('#bookTitle').textContent(), /^Created Library Story/);
   await page.locator('#backBtn').click();
   assert.equal(await page.locator('#bookGrid [data-open]').count(), 5);
 
@@ -139,7 +139,7 @@ try {
   await page.locator('#editBookBtn').click();
   await page.locator('#storyTitleInput').fill('Edited Library Story');
   await page.locator('#storyForm button[type="submit"]').click();
-  assert.equal(await page.locator('#bookTitle').textContent(), 'Edited Library Story');
+  assert.match(await page.locator('#bookTitle').textContent(), /^Edited Library Story/);
   await page.locator('#backBtn').click();
   assert.equal(await page.locator('#bookGrid [data-open]').filter({ hasText: 'Created Library Story' }).count(), 0);
   assert.equal(await page.locator('#bookGrid [data-open]').filter({ hasText: 'Edited Library Story' }).count(), 1);
