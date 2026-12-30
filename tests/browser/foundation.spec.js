@@ -173,3 +173,59 @@ test('deep-linked chapters can step back through their declared parents', async 
   await expect(page).toHaveURL(/#library$/);
   await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
 });
+
+
+test('feature modules can register after bootstrap and open through the same runtime', async ({ page }) => {
+  await page.goto('/');
+  const result = await page.evaluate(async () => {
+    const root = document.createElement('div');
+    root.id = 'late-module-test-root';
+    document.body.append(root);
+    const { bootstrap } = await import('/src/app/bootstrap.js');
+    const runtime = bootstrap(root);
+    runtime.registry.registerModule({
+      id: 'module-15-research',
+      name: 'Research',
+      version: '1.0.0',
+      routes: [{ id: 'research-late', title: 'Research' }],
+      screens: { 'research-late': () => '<section><h1>Late registered screen</h1></section>' },
+    });
+    const opened = runtime.navigation.navigate('research-late');
+    return {
+      opened,
+      route: runtime.state.getSnapshot().route,
+      title: root.querySelector('h1')?.textContent,
+    };
+  });
+  expect(result).toEqual({
+    opened: true,
+    route: 'research-late',
+    title: 'Late registered screen',
+  });
+});
+
+test('loading and empty states render through the central shell', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(async () => {
+    const root = document.createElement('div');
+    root.id = 'app-state-test-root';
+    document.body.append(root);
+    const { bootstrap } = await import('/src/app/bootstrap.js');
+    const runtime = bootstrap(root);
+    runtime.state.setStatus('loading');
+  });
+  const root = page.locator('#app-state-test-root');
+  await expect(root.getByRole('heading', { name: 'Opening your workspace…' })).toBeVisible();
+  await page.evaluate(() => {
+    const root = document.querySelector('#app-state-test-root');
+    root.__runtime?.state?.setStatus('ready');
+  }).catch(() => {});
+  await page.evaluate(async () => {
+    const { bootstrap } = await import('/src/app/bootstrap.js');
+    const root = document.querySelector('#app-state-test-root');
+    const runtime = bootstrap(root);
+    runtime.state.setStatus('ready');
+    runtime.navigation.navigate('library');
+  });
+  await expect(root.getByRole('heading', { name: 'Your library is getting ready.' })).toBeVisible();
+});
