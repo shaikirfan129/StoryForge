@@ -156,7 +156,7 @@ $('clearDataFinal').onclick=async()=>{
  }
 };
 let editingBookId=null;
-document.addEventListener('click',event=>{const trigger=event.target.closest('#newBookBtn');if(!trigger)return;event.preventDefault();event.stopPropagation();bookForm()});
+$('newBookBtn').addEventListener('click',event=>{event.preventDefault();bookForm()});
 function bookForm(b){
  editingBookId=b?.id||null;
  $('storyFormTitle').textContent=b?'Edit story':'Create a story';
