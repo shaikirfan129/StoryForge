@@ -6,6 +6,7 @@ const REQUIRED_FIELDS = Object.freeze({
   chapters: ['bookId', 'title'],
   editions: ['bookId', 'title'],
   storyBible: ['bookId'],
+  recovery: [],
 });
 
 export function validateRecord(storeName, record) {
