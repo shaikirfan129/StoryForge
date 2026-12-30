@@ -1,7 +1,10 @@
+function decodeHash(hash) {
+  try { return decodeURIComponent(hash); } catch { return ''; }
+}
+
 function routeFromLocation(windowRef, registry) {
   const hash = windowRef?.location?.hash?.replace(/^#/, '') ?? '';
-  let routeId = hash;
-  try { routeId = decodeURIComponent(hash); } catch { routeId = ''; }
+  const routeId = decodeHash(hash);
   return registry.hasRoute(routeId) ? routeId : 'home';
 }
 
@@ -46,7 +49,8 @@ export function createNavigationController({ registry, state, windowRef = global
     started = true;
     const routeId = routeFromLocation(windowRef, registry);
     state.setNavigation(routeId, [routeId], { status: state.getSnapshot().status });
-    if (!windowRef?.location?.hash) writeLocation(routeId, true);
+    const hashRoute = windowRef?.location?.hash?.replace(/^#/, '') ?? '';
+    if (!hashRoute || !registry.hasRoute(decodeHash(hashRoute))) writeLocation(routeId, true);
     windowRef?.addEventListener?.('popstate', handlePopState);
   }
 
