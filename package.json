@@ -11,7 +11,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "check": "node --check src/main.js && node --check src/app/bootstrap.js && node --check src/app/shell.js && node --check src/app/routes.js && node --check src/app/module-registry.js && node --check src/app/app-state.js && node --check src/app/navigation.js && node --check src/app/lifecycle.js && node --check src/app/module-registry.js && node --check src/core/module-contract.js",
+    "check": "node --check src/main.js && node --check src/app/bootstrap.js && node --check src/app/shell.js && node --check src/app/routes.js && node --check src/app/module-registry.js && node --check src/app/app-state.js && node --check src/app/navigation.js && node --check src/app/lifecycle.js && node --check src/core/module-contract.js",
     "test": "npm run test:unit",
     "test:unit": "node --test",
     "test:browser": "playwright test"
