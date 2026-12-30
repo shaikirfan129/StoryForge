@@ -24,6 +24,7 @@ try {
   await page.getByRole('button', { name: 'Create story' }).click();
 
   await page.getByRole('heading', { name: 'Book Overview' }).waitFor();
+  assert.equal(await page.locator('#bookOverview').isVisible(), true, 'Book Overview remains visible on the Module 06 book home.');
   const createdBook = await page.evaluate(() => JSON.parse(localStorage.getItem('storyforge.library.v1')).books[0]);
   assert.equal(createdBook.synopsis, 'A browser acceptance test story.');
   assert.match(await page.locator('#bookTitle').textContent(), /^Acceptance Test Novel/);
@@ -33,32 +34,39 @@ try {
   assert.equal(await page.locator('#overviewEditionCount').textContent(), '1');
   assert.equal(await page.locator('#overviewChapterCount').textContent(), '1');
 
+  await page.locator('#module06MainEdition').click();
+  await page.locator('[data-module06-edition]').first().click();
+  await page.locator('[data-module06-chapter]').first().click();
+  await page.locator('#writeMode').click();
   await page.locator('#chapterEditor').fill('This is a browser acceptance chapter with eight words.');
   assert.equal(await page.locator('#wordCount').textContent(), '9 words');
+  await page.locator('#module06WorkspaceBack').click();
+  await page.locator('#module06BackEditions').click();
+  await page.locator('#module06BackHome').click();
   await page.locator('#backBtn').click();
   await page.locator('#bookGrid [data-open]').first().click();
   assert.equal(await page.locator('#overviewWordCount').textContent(), '9');
 
-  await page.locator('#editBookBtn').click();
+  await page.locator('#module06EditBook').click();
   await page.locator('#storyGenresInput').fill('Fantasy, Mystery, fantasy, Romance');
   await page.getByRole('button', { name: 'Create story' }).click();
   assert.equal(await page.locator('#bookGenres').textContent(), 'Fantasy · Mystery · Romance');
 
-  await page.locator('#notesBtn').click();
+  await page.locator('#module06Notes').click();
   await page.locator('#noteTitle').fill('Character inspiration');
   await page.locator('#noteLiked').fill('A strong character arc.');
   await page.locator('#addNoteBtn').click();
   assert.equal(await page.locator('#notesList article').count(), 1);
   await page.locator('#closeNotes').click();
 
-  await page.locator('#plannerBtn').click();
+  await page.locator('#module06Planner').click();
   await page.locator('#plannerTitle').fill('Review chapter one');
   await page.locator('#addPlannerBtn').click();
   assert.equal(await page.locator('#plannerList article').count(), 1);
   await page.locator('#plannerList [data-plan-status]').selectOption('completed');
   await page.locator('#closePlanner').click();
 
-  await page.locator('#bibleBtn').click();
+  await page.locator('#module06StoryBible').click();
   assert.equal(await page.locator('#sheetLabel').textContent(), 'Story Overview');
   await page.locator('#sheetText').fill('The protagonist is Vihaan.');
   assert.equal(await page.locator('#sheetText').inputValue(), 'The protagonist is Vihaan.');
@@ -108,12 +116,20 @@ try {
   await legacyPage.getByRole('button', { name: 'Library' }).click();
   await legacyPage.locator('#bookGrid [data-open]').filter({ hasText: 'Legacy Genre Book' }).click();
   assert.equal(await legacyPage.locator('#bookGenres').textContent(), 'Historical Fantasy');
+  await legacyPage.locator('#module06MainEdition').click();
+  await legacyPage.locator('[data-module06-edition]').first().click();
+  await legacyPage.locator('[data-module06-chapter]').first().click();
+  await legacyPage.locator('#writeMode').click();
   assert.equal(await legacyPage.locator('#chapterTitle').textContent(), 'Original Chapter');
   assert.match(await legacyPage.locator('#chapterEditor').innerText(), /Original chapter text remains here/);
   assert.equal(await legacyPage.locator('#overviewWordCount').textContent(), '5');
   await legacyPage.locator('#backBtn').click();
   await legacyPage.locator('#bookGrid [data-open]').filter({ hasText: 'Empty Legacy Book' }).click();
   assert.equal(await legacyPage.locator('#overviewChapterCount').textContent(), '1');
+  await legacyPage.locator('#module06MainEdition').click();
+  await legacyPage.locator('[data-module06-edition]').first().click();
+  await legacyPage.locator('[data-module06-chapter]').first().click();
+  await legacyPage.locator('#writeMode').click();
   assert.equal(await legacyPage.locator('#chapterTitle').textContent(), 'Chapter 1');
   assert.deepEqual(errors, [], 'Legacy data should load without browser-side JavaScript errors.');
   await legacyContext.close();
