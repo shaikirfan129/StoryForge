@@ -158,3 +158,121 @@ test('offline lifecycle displays a notice without replacing the current screen',
   await page.context().setOffline(false);
   await expect(page.locator('.offline-notice')).toHaveCount(0);
 });
+
+
+test('deep-linked chapters can step back through their declared parents', async ({ page }) => {
+  await page.goto('/#chapters');
+  await expect(page.locator('#app')).toHaveAttribute('data-current-route', 'chapters');
+  await expect(page.getByRole('heading', { name: 'Chapters.' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await expect(page).toHaveURL(/#book-overview$/);
+  await expect(page.getByRole('heading', { name: 'Your book title.' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await expect(page).toHaveURL(/#library$/);
+  await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
+});
+
+
+test('feature modules can register after bootstrap and open through the same runtime', async ({ page }) => {
+  await page.goto('/');
+  const result = await page.evaluate(async () => {
+    const root = document.createElement('div');
+    root.id = 'late-module-test-root';
+    document.body.append(root);
+    const { bootstrap } = await import('/src/app/bootstrap.js');
+    const runtime = bootstrap(root);
+    runtime.registry.registerModule({
+      id: 'module-15-research',
+      name: 'Research',
+      version: '1.0.0',
+      routes: [{ id: 'research-late', title: 'Research' }],
+      screens: { 'research-late': () => '<section><h1>Late registered screen</h1></section>' },
+    });
+    const opened = runtime.navigation.navigate('research-late');
+    return {
+      opened,
+      route: runtime.state.getSnapshot().route,
+      title: root.querySelector('h1')?.textContent,
+    };
+  });
+  expect(result).toEqual({
+    opened: true,
+    route: 'research-late',
+    title: 'Late registered screen',
+  });
+});
+
+test('loading and empty states render through the central shell', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(async () => {
+    const root = document.createElement('div');
+    root.id = 'app-state-test-root';
+    document.body.append(root);
+    const { bootstrap } = await import('/src/app/bootstrap.js');
+    const runtime = bootstrap(root);
+    window.__storyForgeStateTestRuntime = runtime;
+    runtime.state.setStatus('loading');
+  });
+  const root = page.locator('#app-state-test-root');
+  await expect(root.getByRole('heading', { name: 'Opening your workspace…' })).toBeVisible();
+  await page.evaluate(() => {
+    const runtime = window.__storyForgeStateTestRuntime;
+    runtime.state.setStatus('ready');
+    runtime.navigation.navigate('library');
+  });
+  await expect(root.getByRole('heading', { name: 'Your library is getting ready.' })).toBeVisible();
+});
+
+
+test('bootstrap is idempotent per root and runtime destruction permits a clean remount', async ({ page }) => {
+  await page.goto('/');
+  const result = await page.evaluate(async () => {
+    const root = document.createElement('div');
+    root.id = 'bootstrap-lifecycle-test-root';
+    document.body.append(root);
+    const { bootstrap } = await import('/src/app/bootstrap.js');
+    const first = bootstrap(root);
+    const second = bootstrap(root);
+    const sameRuntime = first === second;
+    first.destroy();
+    const cleaned = root.dataset.shellMounted === undefined && root.childElementCount === 0;
+    const third = bootstrap(root);
+    const remounted = third !== first && root.dataset.shellMounted === 'true';
+    third.destroy();
+    return { sameRuntime, cleaned, remounted, finalClean: root.dataset.shellMounted === undefined };
+  });
+  expect(result).toEqual({
+    sameRuntime: true,
+    cleaned: true,
+    remounted: true,
+    finalClean: true,
+  });
+});
+
+
+test('book, chapter and supporting-tool screens share the same navigation controller', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Your book workspace/ }).click();
+  await expect(page.getByRole('heading', { name: 'Your book title.' })).toBeVisible();
+
+  await page.getByRole('button', { name: /Chapters/ }).click();
+  await expect(page.getByRole('heading', { name: 'Chapters.' })).toBeVisible();
+
+  await page.getByRole('button', { name: /Writing editor preview/ }).click();
+  await expect(page.getByRole('heading', { name: 'Untitled chapter' })).toBeVisible();
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await expect(page.getByRole('heading', { name: 'Chapters.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await expect(page.getByRole('heading', { name: 'Your book title.' })).toBeVisible();
+
+  await page.getByRole('button', { name: /Story Bible/ }).click();
+  await expect(page.getByRole('heading', { name: 'Story Bible.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await expect(page.getByRole('heading', { name: 'Your book title.' })).toBeVisible();
+
+  await page.getByRole('button', { name: /Notes/ }).click();
+  await expect(page.getByRole('heading', { name: 'Notes.' })).toBeVisible();
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
+});
