@@ -6,7 +6,7 @@ export default defineConfig({
   fullyParallel: true,
   reporter: 'list',
   use: {
-    baseURL: 'http://127.0.0.1:4174/StoryForge',
+    baseURL: 'http://127.0.0.1:4174',
     trace: 'retain-on-failure',
   },
   projects: [{
