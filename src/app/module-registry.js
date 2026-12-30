@@ -86,6 +86,7 @@ export function createModuleRegistry() {
   }
 
   function registerScreen(moduleId, routeId, renderer) {
+    if (!modules.has(moduleId)) throw new Error(`Module is not registered: ${moduleId}`);
     const route = routes.get(routeId);
     if (!route) throw new Error(`Cannot register a screen for unknown route "${routeId}".`);
     if (route.screenOwner !== moduleId) {
