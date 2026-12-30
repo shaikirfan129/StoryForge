@@ -1,6 +1,6 @@
 # Module 01 — Core App and Navigation
 
-**Status:** Merged and accepted — PR #30  
+**Status:** Merged and accepted — PRs #30 and #31  
 **Owner:** Core application runtime  
 **Depends on:** Module 00 — Foundation and mobile UI shell
 
@@ -114,10 +114,14 @@ Consumers read snapshots and subscribe to changes. State transitions are perform
 - [x] Modules can register unique routes and screens.
 - [x] Primary tabs and detail routes use one navigation controller.
 - [x] URL fragments support deep links and browser history.
-- [x] Loading, error/recovery and offline states are defined in the shell.
+- [x] Deep-linked detail screens navigate to their declared parent; routes without a parent fall back to Home.
+- [x] Modules can register new screens after bootstrap through the same central registry and router.
+- [x] Loading, empty, error/recovery and offline states are covered by the shell and acceptance tests.
 - [x] Lifecycle and shell listeners have explicit cleanup.
-- [x] PR #30 passed both automated CI jobs: unit/build and mobile Chromium browser tests (run #17, ID `52848650936`).
-- [x] GitHub Pages build and deployment completed successfully for merge commit `29962a21ed98552ab5419b33e8072cfe978f8622` (Pages run #82, ID `52848830482`).
+- [x] Initial implementation PR #30 passed both automated CI jobs (run #17, ID `52848650936`).
+- [x] Follow-up audit PR #31 passed the latest-head acceptance run #25 (ID `52851349331`): 25 unit tests passed, 0 failed; all 14 mobile Chromium browser tests passed; syntax checks and production build passed.
+- [x] The final audited merge passed post-merge CI run #26 (ID `52851532541`) with both jobs successful.
+- [x] GitHub Pages build and deployment succeeded for final audited merge commit `e64420147a3e76ac0ac262bb8f4c9397710afcf8` (Pages run #88, ID `52851529950`).
 
 ## Boundaries and deferrals
 
