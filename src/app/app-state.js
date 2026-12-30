@@ -1,5 +1,14 @@
 const VALID_STATUSES = new Set(['loading', 'ready', 'error']);
 
+function freezeSnapshot(value) {
+  return Object.freeze({
+    ...value,
+    history: Object.freeze([...(value.history ?? [])]),
+    lifecycle: Object.freeze({ ...(value.lifecycle ?? {}) }),
+    error: value.error && typeof value.error === 'object' ? Object.freeze({ ...value.error }) : value.error,
+  });
+}
+
 function normaliseError(error) {
   if (error && typeof error === 'object') {
     return {
@@ -11,7 +20,7 @@ function normaliseError(error) {
 }
 
 export function createAppState(initial = {}) {
-  let snapshot = Object.freeze({
+  let snapshot = freezeSnapshot({
     status: 'loading',
     route: 'home',
     history: ['home'],
@@ -23,7 +32,7 @@ export function createAppState(initial = {}) {
   const listeners = new Set();
 
   function publish(next) {
-    snapshot = Object.freeze({
+    snapshot = freezeSnapshot({
       ...snapshot,
       ...next,
       history: [...(next.history ?? snapshot.history)],
