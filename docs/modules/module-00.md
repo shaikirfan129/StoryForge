@@ -1,7 +1,7 @@
 # Module 00 — Stabilization and Foundation
 
 ## Status
-Implementation in progress. This module establishes the clean-rebuild baseline; it does not implement the product features assigned to Modules 01–19.
+Acceptance criteria have passed on the current implementation. Merge is gated on the final CI run for the handoff update commit. This module establishes the clean-rebuild baseline; it does not implement the product features assigned to Modules 01–19.
 
 ## Purpose
 Create a small, testable, documented application foundation and define the rules that every later module must follow.
