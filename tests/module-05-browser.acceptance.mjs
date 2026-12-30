@@ -40,7 +40,7 @@ try {
   await page.locator('#module06EditionName').fill('Revised Edition');
   await page.locator('#module06EditionDescriptionInput').fill('A separately maintained revision.');
   await page.locator('#module06NewEditionAuthor').fill('Edition Author');
-  await page.locator('#module06EditionGenres').fill('Mystery, Drama');
+  await page.locator('#module06EditionGenresInput').fill('Mystery, Drama');
   await page.locator('#module06EditionForm button[type=submit]').click();
   await page.locator('[data-module06-edition]').filter({ hasText: 'Revised Edition' }).click();
   assert.equal(await page.locator('[data-module06-chapter]').count(), 0);
