@@ -35,7 +35,7 @@ The implementation lives under `src/storage/`:
 - `api-key-vault.js`: separate AES-GCM encrypted credential database.
 - `index.js`: stable public exports for other modules.
 
-The Module 01 runtime exposes `runtime.storage` and `runtime.apiKeys`. Both services are lazy: constructing the application runtime does not open either database. The services may also be created directly for isolated tests or tools:
+The Module 01 runtime exposes `runtime.storage` and `runtime.apiKeys`. The repository service is lazy when used directly. During app bootstrap, the runtime starts the idempotent legacy migration as a non-blocking promise exposed as `runtime.migration`; feature modules that immediately read imported data should await it. The credential vault remains lazy until a key is accessed. The services may also be created directly for isolated tests or tools:
 
 ```js
 import {
