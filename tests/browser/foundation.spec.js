@@ -250,3 +250,29 @@ test('bootstrap is idempotent per root and runtime destruction permits a clean r
     finalClean: true,
   });
 });
+
+
+test('book, chapter and supporting-tool screens share the same navigation controller', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Your book workspace/ }).click();
+  await expect(page.getByRole('heading', { name: 'Your book title.' })).toBeVisible();
+
+  await page.getByRole('button', { name: /Chapters/ }).click();
+  await expect(page.getByRole('heading', { name: 'Chapters.' })).toBeVisible();
+
+  await page.getByRole('button', { name: /Writing editor preview/ }).click();
+  await expect(page.getByRole('heading', { name: 'Untitled chapter' })).toBeVisible();
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await expect(page.getByRole('heading', { name: 'Chapters.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await expect(page.getByRole('heading', { name: 'Your book title.' })).toBeVisible();
+
+  await page.getByRole('button', { name: /Story Bible/ }).click();
+  await expect(page.getByRole('heading', { name: 'Story Bible.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await expect(page.getByRole('heading', { name: 'Your book title.' })).toBeVisible();
+
+  await page.getByRole('button', { name: /Notes/ }).click();
+  await expect(page.getByRole('heading', { name: 'Notes.' })).toBeVisible();
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
+});
