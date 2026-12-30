@@ -118,7 +118,7 @@ function ensureModule06Screens(){
  const back=document.createElement('button');back.id='module06WorkspaceBack';back.className='ghost module06-reader-back';back.type='button';back.textContent='← Edition';$('workspace').prepend(back);
  $('module06EditBook').onclick=()=>$('editBookBtn').click();$('module06DeleteBook').onclick=()=>$('deleteBookBtn').click();
  $('module06MainEdition').onclick=drawModule06Editions;$('module06StoryBible').onclick=()=>$('bibleBtn').click();$('module06CharacterBibleTile').onclick=()=>showModule06Screen('module06CharacterBible');$('module06BackCharacter').onclick=drawModule06Home;
- $('module06Notes').onclick=()=>$('notesBtn').click();$('module06Planner').onclick=()=>$('plannerBtn').click();
+ $('module06Notes').onclick=()=>$('notesBtn').click();$('module06Planner').onclick=()=>$('plannerBtn').click();$('bookStatus').onchange=()=>{const b=current();if(!b)return;b.status=$('bookStatus').value;save();drawLibrary();toast('Book status updated')};
  $('module06BackHome').onclick=drawModule06Home;$('module06BackEditions').onclick=drawModule06Editions;
  $('module06WorkspaceBack').onclick=()=>{saveChapter();$('workspace').classList.add('hidden');drawModule06Edition(activeEdition().id)};
  $('module06NewEdition').onclick=()=>{$('module06EditionForm').classList.toggle('hidden');$('module06EditionName').focus()};
@@ -228,7 +228,6 @@ $('cancelStoryForm').onclick=closeStoryForm;
 $('storyFormDialog').addEventListener('click',event=>{if(event.target===$('storyFormDialog'))closeStoryForm()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('storyFormDialog').classList.contains('hidden'))closeStoryForm()});
 $('editBookBtn').onclick=()=>bookForm(current());
-$('bookStatus').onchange=()=>{const b=current();if(!b)return;b.status=$('bookStatus').value;save();drawLibrary();toast('Book status updated')};
 function drawEditionControls(book){
  const selected=getActiveEdition(book);
  const defaultEdition=getDefaultEdition(book);
