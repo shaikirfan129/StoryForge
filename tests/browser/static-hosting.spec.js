@@ -1,0 +1,50 @@
+import { test, expect } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+});
+
+test('raw static hosting loads every app module and mounts the Home screen', async ({ page }) => {
+  const pageErrors = [];
+  const failedRequests = [];
+  const assetResponses = [];
+
+  page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('requestfailed', request => failedRequests.push({
+    url: request.url(),
+    error: request.failure()?.errorText,
+  }));
+  page.on('response', response => {
+    if (/\.(?:js|css)(?:\?|$)/.test(response.url())) {
+      assetResponses.push({ url: response.url(), status: response.status() });
+    }
+  });
+
+  const response = await page.goto('/');
+  expect(response?.status()).toBe(200);
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
+  await expect(page.getByRole('heading', { name: 'Good evening, writer.' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
+
+  expect(pageErrors).toEqual([]);
+  expect(failedRequests).toEqual([]);
+  expect(assetResponses.length).toBeGreaterThan(2);
+  expect(assetResponses.every(asset => asset.status === 200)).toBe(true);
+  expect(assetResponses.some(asset => asset.url.endsWith('/src/main.js'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.endsWith('/src/styles/base.css'))).toBe(true);
+});
+
+test('raw static hosting supports primary tabs and deep-linked detail recovery', async ({ page }) => {
+  await page.goto('/#library');
+  await expect(page.locator('#app')).toHaveAttribute('data-current-route', 'library');
+  await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
+
+  await page.getByRole('button', { name: /Book workspace/ }).click();
+  await expect(page.getByRole('heading', { name: 'Your book title.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await expect(page).toHaveURL(/#library$/);
+  await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
+
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'AI' }).click();
+  await expect(page.getByRole('heading', { name: 'Meet Vihaan.' })).toBeVisible();
+});
