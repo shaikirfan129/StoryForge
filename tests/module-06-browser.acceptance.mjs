@@ -34,7 +34,7 @@ try {
   await page.locator('#module06EditionName').fill('Revised Edition');
   await page.locator('#module06EditionDescriptionInput').fill('A distinct manuscript edition.');
   await page.locator('#module06NewEditionAuthor').fill('Edition Author');
-  await page.locator('#module06EditionGenres').fill('Mystery, Drama');
+  await page.locator('#module06EditionGenresInput').fill('Mystery, Drama');
   await page.locator('#module06EditionForm button[type=submit]').click();
   assert.equal(await page.locator('#module06EditionList [data-module06-edition]').count(), 2);
   assert.match(await page.locator('#module06EditionList').innerText(), /Revised Edition/);
