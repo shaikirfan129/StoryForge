@@ -32,7 +32,7 @@ try {
   assert.match(await page.locator('#module06EditionList').innerText(), /Standard Edition/);
   await page.locator('#module06NewEdition').click();
   await page.locator('#module06EditionName').fill('Revised Edition');
-  await page.locator('#module06EditionDescription').fill('A distinct manuscript edition.');
+  await page.locator('#module06EditionDescriptionInput').fill('A distinct manuscript edition.');
   await page.locator('#module06NewEditionAuthor').fill('Edition Author');
   await page.locator('#module06EditionGenres').fill('Mystery, Drama');
   await page.locator('#module06EditionForm button[type=submit]').click();
