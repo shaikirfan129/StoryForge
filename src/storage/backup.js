@@ -1,5 +1,5 @@
 import { BACKUP_FORMAT, BACKUP_STORES, BACKUP_VERSION } from './constants.js';
-import { createId, transactionToPromise } from './idb-utils.js';
+import { createId, requestToPromise, transactionToPromise } from './idb-utils.js';
 import { assertValidRecord, validateBackupShape } from './validation.js';
 
 function parseBackup(input) {
@@ -90,16 +90,27 @@ export function createBackupService(storage, options = {}) {
   const cryptoRef = options.cryptoRef ?? globalThis.crypto;
 
   async function exportBackup() {
-    const data = {};
-    for (const storeName of BACKUP_STORES) {
-      data[storeName] = await storage.repository(storeName).getAll();
+    const database = await storage.open();
+    const transaction = database.transaction([...BACKUP_STORES], 'readonly');
+    const completion = transactionToPromise(transaction);
+    try {
+      const collections = await Promise.all(
+        BACKUP_STORES.map(storeName =>
+          requestToPromise(transaction.objectStore(storeName).getAll()),
+        ),
+      );
+      await completion;
+      const data = Object.fromEntries(BACKUP_STORES.map((name, index) => [name, collections[index]]));
+      return {
+        format: BACKUP_FORMAT,
+        version: BACKUP_VERSION,
+        exportedAt: new Date().toISOString(),
+        data,
+      };
+    } catch (error) {
+      await completion.catch(() => {});
+      throw error;
     }
-    return {
-      format: BACKUP_FORMAT,
-      version: BACKUP_VERSION,
-      exportedAt: new Date().toISOString(),
-      data,
-    };
   }
 
   async function importBackup(input, { duplicateIds = 'remap' } = {}) {
