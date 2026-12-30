@@ -45,10 +45,11 @@ export function createAppState(initial = {}) {
       if (snapshot.status === status && (status !== 'ready' || snapshot.error === null)) return snapshot;
       return publish({ status, error: status === 'ready' ? null : snapshot.error });
     },
-    setNavigation(route, history) {
+    setNavigation(route, history, { status = 'ready' } = {}) {
       if (typeof route !== 'string' || route.trim() === '') throw new TypeError('Route must be a non-empty string.');
       if (!Array.isArray(history) || history.length === 0) throw new TypeError('Navigation history must contain a route.');
-      return publish({ route, history: [...history], status: 'ready', error: null });
+      if (!VALID_STATUSES.has(status)) throw new TypeError(`Invalid application status: ${status}`);
+      return publish({ route, history: [...history], status, error: status === 'ready' ? null : snapshot.error });
     },
     setError(error) {
       const nextError = normaliseError(error);
