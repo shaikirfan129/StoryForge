@@ -35,3 +35,8 @@ Module 00 establishes the initial visual shell: a phone-first application frame,
 ## ADR-009 — Black and electric-blue visual system
 
 Use near-black surfaces, electric-blue/cyan accents, restrained glow effects and high-contrast text throughout the mobile PWA. Keep controls touch-friendly, use safe-area insets for bottom navigation and respect reduced-motion preferences.
+
+
+## ADR-010 — Central module registry, navigation and application state
+
+Module 01 provides one runtime per mounted app root. Feature modules register route descriptors and screen renderers through the shared module registry. Route ownership and explicit screen ownership prevent duplicate routes and conflicting screen replacement. One navigation controller owns primary-tab navigation, detail history and URL fragments. One observable app-state store owns route, loading/error status and lifecycle state. The shell renders the screens and recovery states; feature modules do not create competing routers or app-wide stores.
