@@ -8,12 +8,13 @@ StoryForge is being rebuilt from a clean repository, one verified module at a ti
 
 - Completed: **Module 00 — Stabilization, foundation and mobile UI shell**
 - Completed: **Module 01 — Core App and Navigation**
-- In progress: **Module 02 — Storage and Data Management** (implementation and acceptance validation)
+- Completed: **Module 02 — Storage and Data Management** (PR #33; 28 unit, 23 browser and 3 static-host tests passed)
 - Initial platform: mobile-first web application / PWA
 - Navigation shell: Home, Library, AI and Account bottom tabs
 - Visual direction: black surfaces with electric-blue accents
 - Architecture: JavaScript ES modules and Vite
-- Persistence direction: IndexedDB (Module 02)
+- Persistence: versioned IndexedDB repositories, legacy migration and recovery, versioned JSON backups, and a separate encrypted local API-key vault (Module 02 complete)
+- Next milestone: **Module 03 — Library Management**
 - AI provider direction: OpenRouter (Modules 08 and 17)
 - Future Android packaging: Capacitor, after the web application is fully developed and verified
 
