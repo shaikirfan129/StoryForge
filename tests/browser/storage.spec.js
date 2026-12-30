@@ -178,6 +178,60 @@ test('rejects invalid backups before changing stored data', async ({ page }) => 
   await deleteDatabase(page, name);
 });
 
+test('keeps records intact when the IndexedDB schema version advances', async ({ page }) => {
+  const name = await createDatabase(page, 'storyforge-upgrade-test');
+  const result = await page.evaluate(async name => {
+    const { createStorageService, openDatabase } = await import('/src/storage/index.js');
+    const storage = createStorageService({ databaseName: name, version: 1 });
+    await storage.repository('books').put({ id: 'upgrade-book', title: 'Keep me on upgrade' });
+    await storage.close();
+
+    const upgraded = await openDatabase({ name, version: 2 });
+    const transaction = upgraded.transaction('books', 'readonly');
+    const book = await new Promise((resolve, reject) => {
+      const request = transaction.objectStore('books').get('upgrade-book');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const version = upgraded.version;
+    upgraded.close();
+    return { version, title: book?.title };
+  }, name);
+  expect(result).toEqual({ version: 2, title: 'Keep me on upgrade' });
+  await deleteDatabase(page, name);
+});
+
+test('Module 01 runtime exposes the shared Module 02 service contracts', async ({ page }) => {
+  const name = await createDatabase(page, 'storyforge-runtime-storage-test');
+  const result = await page.evaluate(async name => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    const { bootstrap } = await import('/src/app/bootstrap.js');
+    const runtime = bootstrap(root, {
+      migrateLegacyData: false,
+      storageOptions: { databaseName: name },
+      apiKeyVaultOptions: { databaseName: name + '-secrets' },
+    });
+    const available = {
+      storage: typeof runtime.storage.repository === 'function',
+      credentials: typeof runtime.apiKeys.save === 'function',
+      migration: typeof runtime.migration.then === 'function',
+    };
+    await runtime.storage.repository('books').put({ id: 'runtime-book', title: 'Runtime Contract' });
+    const saved = await runtime.storage.repository('books').get('runtime-book');
+    runtime.destroy();
+    await runtime.migration;
+    return { ...available, savedTitle: saved?.title };
+  }, name);
+  expect(result).toEqual({
+    storage: true,
+    credentials: true,
+    migration: true,
+    savedTitle: 'Runtime Contract',
+  });
+  await deleteDatabase(page, name);
+});
+
 test('API keys are encrypted in a separate vault and excluded from story backups', async ({ page }) => {
   const dataName = await createDatabase(page, 'storyforge-data-vault-test');
   const vaultName = await createDatabase(page, 'storyforge-secret-vault-test');
