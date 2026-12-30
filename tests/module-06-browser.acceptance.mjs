@@ -24,7 +24,7 @@ try {
   assert.equal(await page.locator('#module06Home').isVisible(), true);
   assert.equal(await page.locator('#module06MainEdition').isVisible(), true);
   assert.equal(await page.locator('#module06StoryBible').isVisible(), true);
-  assert.equal(await page.locator('#module06CharacterBible').isVisible(), true);
+  assert.equal(await page.locator('#module06CharacterBibleTile').isVisible(), true);
   assert.equal(await page.locator('#chapterList button').count(), 0, 'Opening a book must not jump into a chapter.');
 
   await page.locator('#module06MainEdition').click();
@@ -41,11 +41,11 @@ try {
 
   await page.locator('[data-module06-edition]').filter({ hasText: 'Revised Edition' }).click();
   assert.match(await page.locator('#module06EditionTitle').innerText(), /Revised Edition/);
-  assert.match(await page.locator('#module06EditionMeta').innerText(), /Edition Author/);
+  assert.match(await page.locator('#module06EditionAuthor').innerText(), /Edition Author/);
   assert.match(await page.locator('#module06EditionMeta').innerText(), /Mystery/);
-  assert.equal(await page.locator('#module06ChapterList [data-module06-chapter]').count(), 0);
+  assert.equal(await page.locator('#module06ChapterCards [data-module06-chapter]').count(), 0);
   await page.locator('#module06AddChapter').click();
-  assert.equal(await page.locator('#module06ChapterList [data-module06-chapter]').count(), 1);
+  assert.equal(await page.locator('#module06ChapterCards [data-module06-chapter]').count(), 1);
   await page.locator('[data-module06-chapter]').click();
   assert.equal(await page.locator('#readingPane').isVisible(), true, 'Chapter opens in Reading Mode.');
   assert.equal(await page.locator('#chapterEditor').isVisible(), false);
