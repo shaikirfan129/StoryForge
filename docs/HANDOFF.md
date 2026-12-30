@@ -1,6 +1,6 @@
 # StoryForge — Development Handoff
 
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-30
 
 ## Repository and deployment
 
@@ -12,6 +12,7 @@
 - API credentials: stored separately from manuscript data; never put keys in source code, commits, backups or logs.
 - Module 03 merge commit: `f5060f4baca23b6abc0dae77df6aea8937939ea7`.
 - Module 04 merge commit: `aa816358efc873a19bd10c9c57d31743ded7aa69`.
+- Module 05 merge commit: `2e2eb03043cd1b1aa620e3cc7102c882de6384d2`.
 
 ## Development rules
 
@@ -31,8 +32,8 @@
 | 02 | Storage and data management | Completed and merged |
 | 03 | Library management | Completed and merged |
 | 04 | Book overview | Completed and merged |
-| 05 | Edition management | In progress — separate branch, not merged |
-| 06 | Reading and writing modes | Not started |
+| 05 | Edition management | Completed and merged |
+| 06 | Reading and writing modes | Next module |
 | 07 | Story Bible | Not started |
 | 08 | Vihaan AI architecture | Not started |
 | 09 | Vihaan Story Bible maintenance | Not started |
@@ -81,25 +82,33 @@ Acceptance evidence:
 - [GitHub Actions run #52498578191](https://github.com/shaikirfan129/StoryForge/actions/runs/52498578191) passed.
 - JavaScript syntax checks, all Node module tests and Chromium browser acceptance passed.
 
+## Module 05 — completed
+
+PR: [#26 — Module 05: Edition Management](https://github.com/shaikirfan129/StoryForge/pull/26)
+
+Merged into `main` in commit `2e2eb03043cd1b1aa620e3cc7102c882de6384d2`.
+
+Delivered:
+- Migrated legacy chapter arrays into Standard Edition while preserving existing chapter objects, IDs, titles, text, formatting and order.
+- Added independent manuscript editions with create, switch, rename and description editing.
+- Added default opening edition selection.
+- Added archive/restore and guarded deletion; the final edition cannot be archived or deleted.
+- Kept Story Bible, Notes and Planner shared at book level.
+- Kept the existing `book.chapters` interface pointed at the active edition for compatibility with editor, chapter, reading/writing and AI workflows.
+- Preserved edition metadata and chapter collections in JSON backups; remapped edition IDs and active/default references when imported IDs collide.
+- Added service-layer unit tests, browser acceptance coverage, CI integration and service-worker precaching.
+
+Acceptance evidence:
+- Final feature-branch CI: [run #52523986952](https://github.com/shaikirfan129/StoryForge/actions/runs/52523986952) passed.
+- Final PR CI: [run #52524196514](https://github.com/shaikirfan129/StoryForge/actions/runs/52524196514) passed.
+- JavaScript syntax check and complete Node test suite passed.
+- Module 03, Module 04 and Module 05 Chromium browser acceptance suites all passed on the final PR head before merge.
+
 ## Current next work
 
-### Module 05 — Edition Management
+### Module 06 — Reading and Writing Modes
 
-**In progress on branch:** `module-05-edition-management`
-
-Specification: [Module 05 — Edition Management](MODULE_05_EDITION_MANAGEMENT.md)
-
-Current implementation:
-- Existing chapter arrays migrate into Standard Edition without changing chapter IDs, titles, text, formatting or order.
-- Added active and default edition IDs. The existing `book.chapters` interface follows the active edition so the current editor and AI workflows can be retained.
-- Added edition creation, switching, rename/description editing, default selection, archive/restore and guarded deletion.
-- Story Bible, Notes and Planner remain shared at book level.
-- Backup import remaps edition IDs and updates active/default references when collisions occur.
-- Added edition service unit tests and a browser acceptance suite.
-- Added the new module to the service-worker precache and CI workflow.
-- Opened [PR #26 — Module 05: Edition Management](https://github.com/shaikirfan129/StoryForge/pull/26).
-
-**Not yet merged.** Final feature-branch CI [#52523986952](https://github.com/shaikirfan129/StoryForge/actions/runs/52523986952) and the PR checks passed, including syntax, the complete Node suite, and Module 03, 04 and 05 browser acceptance. Keep the PR open until the planned merge step. Preserve the existing Standard Edition manuscript throughout.
+Begin Module 06 next, following the master roadmap. Inspect the existing editor, reading view, chapter navigation, autosave and formatting behavior before changing them. Preserve all edition isolation and current manuscript data. Use a separate feature branch and PR, add focused tests and browser acceptance, and merge only after syntax checks, the full Node suite and relevant browser acceptance all pass.
 
 ## Known longer-term work
 
@@ -112,4 +121,4 @@ Current implementation:
 
 ## Handoff note
 
-Modules 03 and 04 are merged and have passed their automated browser acceptance suites. Module 05 — Edition Management — is now the next roadmap module. Preserve the current working app and existing user data while implementing it.
+Modules 03, 04 and 05 are merged and have passed their automated browser acceptance suites. Module 06 — Reading and Writing Modes — is next. Preserve the current working app and existing user data while implementing it.
