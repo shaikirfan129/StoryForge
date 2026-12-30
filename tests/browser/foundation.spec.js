@@ -52,3 +52,27 @@ test('the mobile shell fits a phone viewport without horizontal overflow', async
   expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport);
   await expect(page.locator('.bottom-nav')).toBeInViewport();
 });
+
+
+test('supports deep links and browser history for detail screens', async ({ page }) => {
+  await page.goto('/#library');
+  await expect(page.locator('#app')).toHaveAttribute('data-current-route', 'library');
+  await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
+
+  await page.getByRole('button', { name: /Book workspace/ }).click();
+  await expect(page).toHaveURL(/#book-overview$/);
+  await expect(page.getByRole('heading', { name: 'Your book title.' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await expect(page).toHaveURL(/#library$/);
+  await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
+});
+
+test('module shell exposes a single navigation owner across primary destinations', async ({ page }) => {
+  await page.goto('/');
+  for (const tab of ['Library', 'AI', 'Account', 'Home']) {
+    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: tab }).click();
+    await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(1);
+    await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
+  }
+});
