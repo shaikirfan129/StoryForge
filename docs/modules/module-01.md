@@ -1,6 +1,6 @@
 # Module 01 — Core App and Navigation
 
-**Status:** Implementation in progress  
+**Status:** Merged and accepted — PR #30  
 **Owner:** Core application runtime  
 **Depends on:** Module 00 — Foundation and mobile UI shell
 
@@ -116,9 +116,12 @@ Consumers read snapshots and subscribe to changes. State transitions are perform
 - [x] URL fragments support deep links and browser history.
 - [x] Loading, error/recovery and offline states are defined in the shell.
 - [x] Lifecycle and shell listeners have explicit cleanup.
-- [ ] All automated checks pass on the pull request.
-- [ ] Deployed smoke test confirms the live Pages app can navigate and recover.
+- [x] PR #30 passed both automated CI jobs: unit/build and mobile Chromium browser tests (run #17, ID `52848650936`).
+- [x] GitHub Pages build and deployment completed successfully for merge commit `29962a21ed98552ab5419b33e8072cfe978f8622` (Pages run #82, ID `52848830482`).
 
 ## Boundaries and deferrals
 
 Module 01 does not implement IndexedDB or persistence (Module 02), book/series CRUD (Module 03), book metadata (Module 04), edition data (Module 05), rich writing (Module 06), story canon (Module 07), AI orchestration (Module 08), or audio playback (Module 18). It also does not add a service worker, offline data cache, install icons, Capacitor or Android native code.
+
+
+**Verification note:** The Pages deployment workflow succeeded. A direct live-page fetch was not available in this session, so this document does not claim an independent manual browser smoke test against the published URL.
