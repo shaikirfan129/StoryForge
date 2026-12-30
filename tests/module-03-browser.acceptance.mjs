@@ -136,7 +136,7 @@ try {
   assert.equal(await page.locator('#bookGrid [data-open]').count(), 5);
 
   await page.locator('#bookGrid [data-open]').filter({ hasText: 'Created Library Story' }).click();
-  await page.locator('#module06BookDetails').click();
+  await page.locator('#module06EditBook').click();
   await page.locator('#storyTitleInput').fill('Edited Library Story');
   await page.locator('#storyForm button[type="submit"]').click();
   assert.match(await page.locator('#bookTitle').textContent(), /^Edited Library Story/);
