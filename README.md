@@ -6,7 +6,8 @@ A mobile-first, browser-first writing and story-development PWA.
 
 StoryForge is being rebuilt from a clean repository, one verified module at a time.
 
-- Current milestone: **Module 00 — Stabilization, foundation and mobile UI shell**
+- Completed: **Module 00 — Stabilization, foundation and mobile UI shell**
+- Next milestone: **Module 01 — Core App and Navigation**
 - Initial platform: mobile-first web application / PWA
 - Navigation shell: Home, Library, AI and Account bottom tabs
 - Visual direction: black surfaces with electric-blue accents

@@ -2,7 +2,9 @@
 
 ## Status
 
-The foundation and initial mobile shell are implemented on the Module 00 branch. Final acceptance is pending the CI run for the latest commit. Do not merge this module until syntax, unit, build and mobile browser acceptance checks pass.
+**Complete and merged.** PR #28 was merged into `main` as commit `8ab300563f8a0df7c39e78fb3c458bb9a47ab4a9`.
+
+The shell implementation commit `49d4b9a8878a29af09a9e72b528d99fae5cb214e` passed both the push workflow run #11 (`52843713953`) and pull-request workflow run #12 (`52843722498`). Each run passed the unit/build and mobile browser jobs.
 
 ## Purpose
 
@@ -37,7 +39,7 @@ The shell provides only the navigation and presentation needed to prove the app 
 
 Module 00 owns the stable visual shell baseline and its acceptance coverage.
 
-**Module 01 — Core App and Navigation** will build on this shell. It owns the production navigation and routing contract, module screen registration, global application state, lifecycle and navigation recovery. It must extend the existing shell rather than create a competing second shell.
+**Module 01 — Core App and Navigation** builds on this shell. It owns the production navigation and routing contract, module screen registration, global application state, lifecycle and navigation recovery. It must extend the existing shell rather than create a competing second shell.
 
 **Module 02 — Storage and Data Management** owns IndexedDB, repositories, schema versioning, migration and backup/restore. The Module 00 shell must not write application data directly.
 
@@ -65,27 +67,16 @@ Every future module must declare:
 
 Module IDs must be unique. Modules must not directly mutate another module's owned data or DOM.
 
-## Verification
+## Verification and acceptance
 
-- `npm run check`: syntax checks for foundation, shell and route entry points.
-- `npm test`: Node built-in unit tests, including route registry tests.
-- `npm run build`: production bundle.
-- `npm run test:browser`: mobile Chromium shell acceptance tests.
-- GitHub Actions must pass all jobs before this module is accepted.
-
-## Acceptance criteria
-
-1. A clean checkout can install dependencies with `npm install`.
-2. Syntax, unit tests and production build pass.
-3. Browser acceptance confirms the app starts without page errors.
-4. The four primary tabs are present, accessible and navigate to the correct screens.
-5. Detail screens provide working back navigation without a duplicate bottom navigation bar.
-6. The shell fits a 390 px mobile viewport without horizontal overflow.
-7. Unimplemented features are clearly marked Coming Soon or disabled.
-8. No fake user data, API key, private credential or manuscript is committed.
-9. GitHub Actions runs syntax, unit, build and mobile browser checks on pushes and pull requests.
-10. The Module 01 and Module 02 ownership boundaries remain explicit.
+- `npm run check`: passed.
+- `npm test`: passed, including route registry tests.
+- `npm run build`: passed.
+- `npm run test:browser`: passed in mobile Chromium.
+- Primary tab navigation and detail back navigation: passed.
+- 390 px mobile viewport horizontal overflow check: passed.
+- GitHub Actions push run #11 and pull-request run #12: both successful.
 
 ## Completion rule
 
-Module 00 is not complete until the CI run for its final commit passes all jobs. A green local run alone is insufficient.
+**Satisfied.** Module 00 acceptance passed on the implementation commit and the PR was merged into `main`. The final product features remain assigned to their later modules.

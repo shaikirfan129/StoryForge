@@ -2,13 +2,30 @@
 
 ## Handoff status
 
-Module 00 now includes the foundation and a static, mobile-first application shell. The current implementation is awaiting final CI acceptance. This handoff must be updated with the latest commit SHA and successful workflow run IDs before the PR is considered merge-ready.
+<badge>Accepted and merged</badge>
+
+Module 00 — Stabilization, Foundation and Mobile UI Shell is merged into main.
 
 - Repository: https://github.com/shaikirfan129/StoryForge
 - Pull request: https://github.com/shaikirfan129/StoryForge/pull/28
 - Working branch: `module-00-foundation`
-- Baseline branch: `main`
-- Foundation baseline before the shell extension: `b3ff802303fdd05b0530d852ace3554f623574e6`
+- Target branch: `main`
+- Shell implementation commit: `49d4b9a8878a29af09a9e72b528d99fae5cb214e`
+- Merge commit: `8ab300563f8a0df7c39e78fb3c458bb9a47ab4a9`
+
+## Verified acceptance evidence
+
+The shell implementation commit `49d4b9a8878a29af09a9e72b528d99fae5cb214e` passed both GitHub Actions runs:
+
+- Push run #11 — ID `52843713953`: success.
+- Pull-request run #12 — ID `52843722498`: success.
+
+Both runs completed the following jobs successfully:
+
+- `unit-and-build`: `npm install`, `npm run check`, `npm test` and `npm run build`.
+- `browser`: Playwright Chromium installation and `npm run test:browser`.
+
+The mobile browser checks verified startup without page errors, primary tab navigation, detail-screen back navigation, no duplicate bottom tabs on detail screens and no horizontal overflow at a 390 px viewport.
 
 ## Delivered foundation and shell
 
@@ -17,18 +34,18 @@ Module 00 now includes the foundation and a static, mobile-first application she
 - Shared module descriptor validation and duplicate-ID guard.
 - Mobile-first shell with four primary destinations: Home, Library, AI and Account.
 - Black and electric-blue visual system.
-- Static preview destinations for Book workspace, Chapters, Writing Editor and Editions.
-- Coming Soon placeholders for the remaining planned tools.
+- Preview destinations for Book workspace, Chapters, Writing Editor and Editions.
+- Coming Soon placeholders for planned feature modules.
 - Back navigation for detail screens; primary bottom navigation is hidden on detail screens.
 - Route definitions separated into `src/app/routes.js`.
 - Shell rendering and delegated navigation separated into `src/app/shell.js`.
 - Node unit tests for route definitions and active-tab behaviour.
-- Playwright mobile Chromium acceptance tests for startup, tab navigation, detail back navigation and horizontal overflow.
+- Playwright mobile Chromium acceptance tests.
 - GitHub Actions workflow for syntax, unit, production build and mobile browser checks.
 
 ## Module boundary decisions
 
-Module 00 now owns the visual shell baseline and the static screen/navigation proof.
+Module 00 owns the visual shell baseline and static screen/navigation proof.
 
 Module 01 must extend this work, not replace it with a competing application shell. Module 01 owns the production navigation and routing contract, module screen registration, global state, application lifecycle and navigation recovery.
 
@@ -52,15 +69,18 @@ Modules 03–18 own the feature logic for their respective destinations. A visib
 - CI installs dependencies with `npm install`; no package lockfile is committed yet.
 - Mobile browser acceptance currently uses Playwright Chromium. Broader device/browser and accessibility coverage remains for later QA.
 
-## Acceptance checklist
+## Next module — Module 01: Core App and Navigation
 
-- [ ] Syntax checks pass.
-- [ ] Node unit tests pass.
-- [ ] Production build passes.
-- [ ] Mobile Chromium shell tests pass.
-- [ ] Latest GitHub Actions run has all jobs successful.
-- [ ] PR scope and handoff match the accepted implementation.
+Build the production routing and module-registration layer on top of the existing shell. Preserve the Home, Library, AI and Account tab layout, the electric-blue/black theme, detail-screen back navigation and the existing Coming Soon placeholders. Do not create a second app shell.
 
-## Final completion evidence
+Module 01 should formalise:
+- Route ownership and module screen registration.
+- Global application state and lifecycle.
+- Route transitions, recovery and unknown-route handling.
+- Contracts that allow later modules to register their screens without taking over the root DOM.
 
-Pending the CI run for the latest shell commit. Record the commit SHA, workflow run IDs and job conclusions here before merging.
+Storage remains Module 02 responsibility.
+
+## Completion evidence
+
+Module 00 acceptance passed on implementation commit `49d4b9a8878a29af09a9e72b528d99fae5cb214e`, and PR #28 was merged to `main` as `8ab300563f8a0df7c39e78fb3c458bb9a47ab4a9`.
