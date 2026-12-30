@@ -1,8 +1,10 @@
 # Module 01 — Core App and Navigation Handoff
 
-**Status:** Implementation in progress  
+**Status:** Accepted and merged  
 **Branch:** `module-01-core-app-navigation`  
-**Base:** `main`
+**Base:** `main`  
+**PR:** [#30](https://github.com/shaikirfan129/StoryForge/pull/30)  
+**Merge commit:** `29962a21ed98552ab5419b33e8072cfe978f8622`
 
 ## Summary
 
@@ -29,9 +31,11 @@ To replace a reserved placeholder, the descriptor id must match the route's conf
 
 A screen receives `{ route, state, navigate, back, registry }`. The state is a read-only snapshot; the runtime remains the single owner of state and navigation.
 
-## Verification required before acceptance
+## Verified acceptance
 
-Run:
+PR #30 automated run #17 (`52848650936`) completed successfully. Both `unit-and-build` and `browser` passed, including syntax checks, unit tests, production build and the Playwright mobile Chromium suite. GitHub Pages run #82 (`52848830482`) also completed its build and deployment jobs successfully for merge commit `29962a21ed98552ab5419b33e8072cfe978f8622`.
+
+Run locally for repeat verification:
 
 ```bash
 npm install
@@ -56,4 +60,6 @@ The existing screen bodies remain previews and placeholders where feature module
 
 ## Next module
 
-After all checks and the deployed smoke test are accepted, Module 02 owns IndexedDB storage, repositories and persistence services. Later feature modules should use those services and register screens through this Module 01 contract rather than installing new routers or app-wide state.
+Module 02 owns IndexedDB storage, repositories and persistence services. Later feature modules should use those services and register screens through this Module 01 contract rather than installing new routers or app-wide state.
+
+**Deployment note:** GitHub Pages reported a successful build and deployment. A direct live-page fetch was not available in this session, so a human browser smoke check of the published URL remains a useful final confirmation.
