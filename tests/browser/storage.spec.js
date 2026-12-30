@@ -170,11 +170,22 @@ test('rejects invalid backups before changing stored data', async ({ page }) => 
         data: { books: [{ id: 'bad-book' }] },
       });
     } catch { rejected = true; }
+    let relationRejected = false;
+    try {
+      await backup.importBackup({
+        format: 'storyforge-backup',
+        version: 1,
+        data: {
+          books: [{ id: 'valid-book', title: 'Valid Book' }],
+          chapters: [{ id: 'orphan-chapter', bookId: 'missing-book', title: 'Orphan' }],
+        },
+      });
+    } catch { relationRejected = true; }
     const count = await storage.repository('books').count();
     await storage.close();
-    return { rejected, count };
+    return { rejected, relationRejected, count };
   }, name);
-  expect(result).toEqual({ rejected: true, count: 0 });
+  expect(result).toEqual({ rejected: true, relationRejected: true, count: 0 });
   await deleteDatabase(page, name);
 });
 
