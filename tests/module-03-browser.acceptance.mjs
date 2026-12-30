@@ -146,7 +146,7 @@ try {
 
   // Delete removes only the selected story.
   await page.locator('#bookGrid [data-open]').filter({ hasText: 'Edited Library Story' }).click();
-  await page.locator('#deleteBookBtn').click();
+  await page.locator('#module06DeleteBook').click();
   await page.waitForFunction(() => {
     const saved = JSON.parse(localStorage.getItem('storyforge.library.v1'));
     return !saved.books.some(book => book.title === 'Edited Library Story');
