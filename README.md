@@ -6,12 +6,16 @@ A mobile-first, browser-first writing and story-development PWA.
 
 StoryForge is being rebuilt from a clean repository, one verified module at a time.
 
-- Current milestone: **Module 00 — Stabilization / Foundation**
-- Architecture: JavaScript ES modules
-- Initial platform: Progressive Web App
-- Planned Android packaging: Capacitor
-- Persistence direction: IndexedDB
-- AI provider direction: OpenRouter (not implemented in Module 00)
+- Current milestone: **Module 00 — Stabilization, foundation and mobile UI shell**
+- Initial platform: mobile-first web application / PWA
+- Navigation shell: Home, Library, AI and Account bottom tabs
+- Visual direction: black surfaces with electric-blue accents
+- Architecture: JavaScript ES modules and Vite
+- Persistence direction: IndexedDB (Module 02)
+- AI provider direction: OpenRouter (Modules 08 and 17)
+- Future Android packaging: Capacitor, after the web application is fully developed and verified
+
+The shell includes preview destinations and Coming Soon states. These are navigation and layout scaffolds, not claims that the underlying writing, storage or AI features are implemented.
 
 ## Development
 
@@ -22,10 +26,11 @@ npm install
 npm run check
 npm test
 npm run test:browser
+npm run build
 npm run dev
 ```
 
-The browser test requires Playwright Chromium. Install it with:
+The browser acceptance tests use a 390 × 844 mobile viewport and Playwright Chromium. Install Chromium with:
 
 ```bash
 npx playwright install chromium
@@ -33,8 +38,10 @@ npx playwright install chromium
 
 ## Architecture
 
-See [Module 00 specification](docs/modules/module-00.md) and [architecture decisions](docs/architecture/decisions.md).
+See [Module 00 specification](docs/modules/module-00.md), [Module 00 handoff](docs/handoff/module-00-handoff.md), and [architecture decisions](docs/architecture/decisions.md).
 
-## Development rule
+## Development rules
 
-A module is not complete until its responsibilities, contracts, tests, and acceptance criteria are documented and verified. Do not introduce duplicate active implementations or silently change another module's data ownership.
+A module is not complete until its responsibilities, contracts, tests, acceptance criteria and handoff are verified. Preserve working functionality, avoid duplicate active implementations and keep data ownership explicit.
+
+Do not add API keys, private credentials or manuscript content to source control. Defer Capacitor, APK packaging, native plugins and Android-specific integrations until web feature development is complete.

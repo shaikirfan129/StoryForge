@@ -1,50 +1,66 @@
 # StoryForge — Module 00 Handoff
 
 ## Handoff status
-Module 00 — Stabilization and Foundation has passed its acceptance checks on the implementation commit. The final documentation commit must also pass GitHub Actions before PR #28 is merged.
+
+Module 00 now includes the foundation and a static, mobile-first application shell. The current implementation is awaiting final CI acceptance. This handoff must be updated with the latest commit SHA and successful workflow run IDs before the PR is considered merge-ready.
 
 - Repository: https://github.com/shaikirfan129/StoryForge
 - Pull request: https://github.com/shaikirfan129/StoryForge/pull/28
 - Working branch: `module-00-foundation`
 - Baseline branch: `main`
-- Latest implementation commit before this handoff: `e826623acd8f36e4a236dcdffc7aab4e4c7162a2`
+- Foundation baseline before the shell extension: `b3ff802303fdd05b0530d852ace3554f623574e6`
 
-## Verified acceptance checks
-GitHub Actions run #6 (push, run ID `52835853765`) completed successfully:
-- `npm install`
-- `npm run check`
-- `npm test`
-- `npm run build`
-- Playwright Chromium installation
-- `npm run test:browser`
+## Delivered foundation and shell
 
-Both jobs — `unit-and-build` and `browser` — concluded `success`. The pull-request event run #5 (run ID `52835848270`) also completed with both jobs successful.
-
-## Delivered foundation
-- Vite + native JavaScript ES-module application shell.
-- Explicit bootstrap entry point and startup status.
+- Vite + native JavaScript ES-module application.
+- Explicit bootstrap entry point.
 - Shared module descriptor validation and duplicate-ID guard.
-- Node built-in unit tests.
-- Playwright Chromium startup acceptance test, including page-error detection.
-- GitHub Actions workflow for syntax, unit, production build and browser checks.
-- Module 00 specification and architecture decision records.
-- Basic web app manifest and responsive foundation styling.
+- Mobile-first shell with four primary destinations: Home, Library, AI and Account.
+- Black and electric-blue visual system.
+- Static preview destinations for Book workspace, Chapters, Writing Editor and Editions.
+- Coming Soon placeholders for the remaining planned tools.
+- Back navigation for detail screens; primary bottom navigation is hidden on detail screens.
+- Route definitions separated into `src/app/routes.js`.
+- Shell rendering and delegated navigation separated into `src/app/shell.js`.
+- Node unit tests for route definitions and active-tab behaviour.
+- Playwright mobile Chromium acceptance tests for startup, tab navigation, detail back navigation and horizontal overflow.
+- GitHub Actions workflow for syntax, unit, production build and mobile browser checks.
 
-## Boundaries and known limitations
-- No navigation/routing, IndexedDB, book library, editor, Story Bible or AI engine is implemented; these remain assigned to later modules.
-- The manifest currently has no icons and there is no service worker/offline cache. Treat this as the application shell baseline, not a fully installable/offline PWA. Add and test those capabilities when the PWA delivery requirements are specified.
-- Dependencies are currently installed with `npm install`; no lockfile is committed yet. Add a reviewed `package-lock.json` and switch CI to `npm ci` when the lockfile can be generated and verified.
-- The browser acceptance currently verifies startup on Chromium; mobile viewport/device coverage and broader accessibility checks remain future test expansion.
+## Module boundary decisions
 
-## Next module — Module 01: Core Navigation
-Start Module 01 only after PR #28 is merged. Define the navigation/routing contract first, then implement the minimal mobile-first navigation shell. Keep Module 00 bootstrap and module-contract responsibilities stable. Do not introduce persistence or book features owned by Module 02 onward.
+Module 00 now owns the visual shell baseline and the static screen/navigation proof.
 
-## Integration rules
-1. Merge PR #28 only after the final head commit has successful syntax, unit, build and browser CI jobs.
-2. Keep changes modular and avoid duplicate active implementations.
-3. Do not add secrets or API keys to the repository; OpenRouter credentials must remain local when the AI modules are implemented.
-4. Each subsequent module must document ownership, public contracts, dependencies and acceptance tests.
-5. Do not mark a module complete based only on a successful build.
+Module 01 must extend this work, not replace it with a competing application shell. Module 01 owns the production navigation and routing contract, module screen registration, global state, application lifecycle and navigation recovery.
 
-## Module 00 completion evidence
-Final CI status for the handoff-update commit: pending at the time this document was written. Update this section with the final commit SHA and successful run IDs before merging.
+Module 02 owns persistence. No Module 00 shell component writes books, chapters, notes, settings or API keys.
+
+Modules 03–18 own the feature logic for their respective destinations. A visible page or preview does not mean that its feature is implemented.
+
+## PWA and platform direction
+
+- Development and feature completion remain browser-first and mobile-first.
+- The manifest is a basic shell descriptor only. Icons, service worker, offline caching and full installability are deferred until their requirements are ready.
+- Capacitor, Android project files, native plugins, Android Keystore integration and APK packaging are deferred until web feature development is complete and the app is stable.
+- Layouts must remain touch-friendly and responsive during browser development.
+
+## Known limitations
+
+- No persistent book, chapter, edition or Story Bible data.
+- No actual editor, AI requests, model manager, research storage or text-to-speech.
+- No installability/offline guarantee yet: service worker and icon assets are not included.
+- API-key storage is not implemented; do not add keys to the repository.
+- CI installs dependencies with `npm install`; no package lockfile is committed yet.
+- Mobile browser acceptance currently uses Playwright Chromium. Broader device/browser and accessibility coverage remains for later QA.
+
+## Acceptance checklist
+
+- [ ] Syntax checks pass.
+- [ ] Node unit tests pass.
+- [ ] Production build passes.
+- [ ] Mobile Chromium shell tests pass.
+- [ ] Latest GitHub Actions run has all jobs successful.
+- [ ] PR scope and handoff match the accepted implementation.
+
+## Final completion evidence
+
+Pending the CI run for the latest shell commit. Record the commit SHA, workflow run IDs and job conclusions here before merging.
