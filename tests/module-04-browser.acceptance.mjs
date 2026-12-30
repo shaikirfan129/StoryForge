@@ -7,7 +7,7 @@ try{
  const page=await context.newPage();page.setDefaultTimeout(10000);page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:4173',{waitUntil:'networkidle'});
  await page.getByRole('button',{name:'Library'}).click();
- await page.getByRole('button',{name:'＋ Create a story'}).click();
+ await page.locator('#newBookBtn').click();
  await page.locator('#storyTitleInput').fill('Acceptance Test Novel');
  await page.locator('#storySynopsisInput').fill('A browser acceptance test story.');
  await page.locator('#storyAuthorInput').fill('StoryForge Test');
