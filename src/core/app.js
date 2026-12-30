@@ -114,7 +114,7 @@ function ensureModule06Screens(){
  </section>
  </`;
  host.insertBefore(root,host.children[1]||null);
- [...host.children].forEach(child=>{if(child!==host.firstElementChild&&child!==root)child.classList.add('hidden')});
+ [...host.children].forEach(child=>{if(child!==host.firstElementChild&&child!==root&&child.id!=='vihaanFab'&&child.id!=='vihaanPanel')child.classList.add('hidden')});
  const back=document.createElement('button');back.id='module06WorkspaceBack';back.className='ghost module06-reader-back';back.type='button';back.textContent='← Edition';$('workspace').prepend(back);
  $('module06EditBook').onclick=()=>$('editBookBtn').click();$('module06DeleteBook').onclick=()=>$('deleteBookBtn').click();
  $('module06MainEdition').onclick=drawModule06Editions;$('module06StoryBible').onclick=()=>$('bibleBtn').click();$('module06CharacterBibleTile').onclick=()=>showModule06Screen('module06CharacterBible');$('module06BackCharacter').onclick=drawModule06Home;
