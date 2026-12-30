@@ -4,11 +4,16 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
 });
 
+async function openApp(page, path = '/') {
+  await page.goto(path);
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
+}
+
 test('StoryForge mounts the mobile-first shell without browser errors', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
-  await page.goto('/');
+  await openApp(page);
   await expect(page).toHaveTitle('StoryForge');
   await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
   await expect(page.getByRole('heading', { name: 'Good evening, writer.' })).toBeVisible();
@@ -18,7 +23,7 @@ test('StoryForge mounts the mobile-first shell without browser errors', async ({
 });
 
 test('main bottom tabs navigate between the four app destinations', async ({ page }) => {
-  await page.goto('/');
+  await openApp(page);
   const navigation = page.getByRole('navigation', { name: 'Main navigation' });
 
   await navigation.getByRole('button', { name: 'Library' }).click();
@@ -34,7 +39,7 @@ test('main bottom tabs navigate between the four app destinations', async ({ pag
 });
 
 test('detail screens have back navigation and no duplicate bottom tabs', async ({ page }) => {
-  await page.goto('/');
+  await openApp(page);
   await page.getByRole('button', { name: /Your book workspace/ }).click();
   await expect(page.getByRole('heading', { name: 'Your book title.' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(0);
@@ -44,7 +49,7 @@ test('detail screens have back navigation and no duplicate bottom tabs', async (
 });
 
 test('the mobile shell fits a phone viewport without horizontal overflow', async ({ page }) => {
-  await page.goto('/');
+  await openApp(page);
   const dimensions = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
     content: document.querySelector('.app-shell').scrollWidth,
@@ -55,7 +60,7 @@ test('the mobile shell fits a phone viewport without horizontal overflow', async
 
 
 test('supports deep links and browser history for detail screens', async ({ page }) => {
-  await page.goto('/#library');
+  await openApp(page, '/#library');
   await expect(page.locator('#app')).toHaveAttribute('data-current-route', 'library');
   await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
 
@@ -69,7 +74,7 @@ test('supports deep links and browser history for detail screens', async ({ page
 });
 
 test('module shell exposes a single navigation owner across primary destinations', async ({ page }) => {
-  await page.goto('/');
+  await openApp(page);
   for (const tab of ['Library', 'AI', 'Account', 'Home']) {
     await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: tab }).click();
     await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(1);
@@ -79,7 +84,7 @@ test('module shell exposes a single navigation owner across primary destinations
 
 
 test('feature modules can register their screens and open through central navigation', async ({ page }) => {
-  await page.goto('/');
+  await openApp(page);
   const result = await page.evaluate(async () => {
     const root = document.createElement('div');
     root.id = 'module-registration-test-root';
@@ -126,7 +131,7 @@ test('feature modules can register their screens and open through central naviga
 });
 
 test('screen failures show a recovery screen and return to Home', async ({ page }) => {
-  await page.goto('/');
+  await openApp(page);
   await page.evaluate(async () => {
     const root = document.createElement('div');
     root.id = 'module-error-test-root';
@@ -151,7 +156,7 @@ test('screen failures show a recovery screen and return to Home', async ({ page 
 });
 
 test('offline lifecycle displays a notice without replacing the current screen', async ({ page }) => {
-  await page.goto('/');
+  await openApp(page);
   await page.context().setOffline(true);
   await expect(page.locator('.offline-notice')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Good evening, writer.' })).toBeVisible();
@@ -176,7 +181,7 @@ test('deep-linked chapters can step back through their declared parents', async 
 
 
 test('feature modules can register after bootstrap and open through the same runtime', async ({ page }) => {
-  await page.goto('/');
+  await openApp(page);
   const result = await page.evaluate(async () => {
     const root = document.createElement('div');
     root.id = 'late-module-test-root';
@@ -205,7 +210,7 @@ test('feature modules can register after bootstrap and open through the same run
 });
 
 test('loading and empty states render through the central shell', async ({ page }) => {
-  await page.goto('/');
+  await openApp(page);
   await page.evaluate(async () => {
     const root = document.createElement('div');
     root.id = 'app-state-test-root';
@@ -227,7 +232,7 @@ test('loading and empty states render through the central shell', async ({ page 
 
 
 test('bootstrap is idempotent per root and runtime destruction permits a clean remount', async ({ page }) => {
-  await page.goto('/');
+  await openApp(page);
   const result = await page.evaluate(async () => {
     const root = document.createElement('div');
     root.id = 'bootstrap-lifecycle-test-root';
@@ -253,7 +258,7 @@ test('bootstrap is idempotent per root and runtime destruction permits a clean r
 
 
 test('book, chapter and supporting-tool screens share the same navigation controller', async ({ page }) => {
-  await page.goto('/');
+  await openApp(page);
   await page.getByRole('button', { name: /Your book workspace/ }).click();
   await expect(page.getByRole('heading', { name: 'Your book title.' })).toBeVisible();
 
