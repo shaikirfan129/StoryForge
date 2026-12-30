@@ -1,6 +1,5 @@
 import { BACKUP_FORMAT, BACKUP_STORES, BACKUP_VERSION } from './constants.js';
-import { createId } from './idb-utils.js';
-import { requestToPromise, transactionToPromise } from './idb-utils.js';
+import { createId, transactionToPromise } from './idb-utils.js';
 import { assertValidRecord, validateBackupShape } from './validation.js';
 
 function parseBackup(input) {
@@ -12,6 +11,76 @@ function parseBackup(input) {
   const result = validateBackupShape(backup);
   if (!result.valid) throw new TypeError(result.errors.join(' '));
   return backup;
+}
+
+function prepareImport(source, existing, duplicateIds, cryptoRef) {
+  const idMaps = {};
+  const skipped = [];
+  const remapped = [];
+  const writes = {};
+
+  for (const storeName of BACKUP_STORES) {
+    const existingIds = new Set(existing[storeName].map(record => record.id));
+    idMaps[storeName] = new Map();
+    writes[storeName] = [];
+
+    for (const record of source[storeName]) {
+      let id = record.id;
+      if (existingIds.has(id)) {
+        if (duplicateIds === 'skip') {
+          idMaps[storeName].set(record.id, id);
+          skipped.push({ store: storeName, id });
+          continue;
+        }
+        if (duplicateIds === 'remap') {
+          const originalId = id;
+          do { id = createId(cryptoRef); } while (existingIds.has(id));
+          remapped.push({ store: storeName, from: originalId, to: id });
+        }
+      }
+      idMaps[storeName].set(record.id, id);
+      existingIds.add(id);
+      writes[storeName].push({ ...structuredClone(record), id });
+    }
+  }
+
+  const mapReference = (storeName, id) => idMaps[storeName].get(id) ?? id;
+  for (const record of writes.books) {
+    if (record.seriesId) record.seriesId = mapReference('series', record.seriesId);
+  }
+  for (const storeName of ['chapters', 'editions', 'storyBible']) {
+    for (const record of writes[storeName]) record.bookId = mapReference('books', record.bookId);
+  }
+
+  const knownSeries = new Set([
+    ...existing.series.map(record => record.id),
+    ...writes.series.map(record => record.id),
+  ]);
+  const knownBooks = new Set([
+    ...existing.books.map(record => record.id),
+    ...writes.books.map(record => record.id),
+  ]);
+  for (const record of writes.books) {
+    if (record.seriesId && !knownSeries.has(record.seriesId)) {
+      throw new TypeError(`Book "${record.id}" refers to missing series "${record.seriesId}".`);
+    }
+  }
+  for (const storeName of ['chapters', 'editions', 'storyBible']) {
+    for (const record of writes[storeName]) {
+      if (!knownBooks.has(record.bookId)) {
+        throw new TypeError(`Record "${record.id}" in "${storeName}" refers to missing book "${record.bookId}".`);
+      }
+    }
+  }
+
+  return {
+    writes,
+    report: {
+      imported: Object.fromEntries(BACKUP_STORES.map(name => [name, writes[name].length])),
+      skipped,
+      remapped,
+    },
+  };
 }
 
 export function createBackupService(storage, options = {}) {
@@ -39,8 +108,8 @@ export function createBackupService(storage, options = {}) {
     }
     const backup = parseBackup(input);
     const source = Object.fromEntries(BACKUP_STORES.map(name => [name, backup.data[name] ?? []]));
-    const sourceIds = new Map();
 
+    // Validate every row and reject ambiguous duplicate IDs before opening a write transaction.
     for (const storeName of BACKUP_STORES) {
       const seen = new Set();
       for (const record of source[storeName]) {
@@ -48,89 +117,49 @@ export function createBackupService(storage, options = {}) {
         if (seen.has(record.id)) throw new TypeError(`Backup contains duplicate id "${record.id}" in "${storeName}".`);
         seen.add(record.id);
       }
-      sourceIds.set(storeName, seen);
     }
 
-    const existing = {};
-    const idMaps = {};
-    const skipped = [];
-    const remapped = [];
-    const writes = {};
-
-    for (const storeName of BACKUP_STORES) {
-      existing[storeName] = await storage.repository(storeName).getAll();
-      const existingIds = new Set(existing[storeName].map(record => record.id));
-      idMaps[storeName] = new Map();
-      writes[storeName] = [];
-
-      for (const record of source[storeName]) {
-        let id = record.id;
-        if (existingIds.has(id)) {
-          if (duplicateIds === 'skip') {
-            idMaps[storeName].set(record.id, id);
-            skipped.push({ store: storeName, id });
-            continue;
-          }
-          if (duplicateIds === 'remap') {
-            const originalId = id;
-            do { id = createId(cryptoRef); } while (existingIds.has(id));
-            remapped.push({ store: storeName, from: originalId, to: id });
-          }
-        }
-        idMaps[storeName].set(record.id, id);
-        existingIds.add(id);
-        writes[storeName].push({ ...structuredClone(record), id });
-      }
-    }
-
-    const mapReference = (storeName, id) => idMaps[storeName].get(id) ?? id;
-    for (const record of writes.books) {
-      if (record.seriesId) record.seriesId = mapReference('series', record.seriesId);
-    }
-    for (const storeName of ['chapters', 'editions', 'storyBible']) {
-      for (const record of writes[storeName]) record.bookId = mapReference('books', record.bookId);
-    }
-
-    const knownSeries = new Set([
-      ...existing.series.map(record => record.id),
-      ...writes.series.map(record => record.id),
-    ]);
-    const knownBooks = new Set([
-      ...existing.books.map(record => record.id),
-      ...writes.books.map(record => record.id),
-    ]);
-    for (const record of writes.books) {
-      if (record.seriesId && !knownSeries.has(record.seriesId)) {
-        throw new TypeError(`Book "${record.id}" refers to missing series "${record.seriesId}".`);
-      }
-    }
-    for (const storeName of ['chapters', 'editions', 'storyBible']) {
-      for (const record of writes[storeName]) {
-        if (!knownBooks.has(record.bookId)) {
-          throw new TypeError(`Record "${record.id}" in "${storeName}" refers to missing book "${record.bookId}".`);
-        }
-      }
-    }
-
+    // Read collision state and enqueue all writes in one read/write transaction. IndexedDB
+    // serialises competing writers, avoiding a check-then-write race across open tabs.
     const database = await storage.open();
     const transaction = database.transaction([...BACKUP_STORES], 'readwrite');
     const completion = transactionToPromise(transaction);
-    for (const storeName of BACKUP_STORES) {
-      const store = transaction.objectStore(storeName);
-      for (const record of writes[storeName]) store.put(record);
-    }
-    try {
-      await completion;
-    } catch (error) {
-      try { transaction.abort(); } catch {}
-      throw error;
-    }
 
-    return {
-      imported: Object.fromEntries(BACKUP_STORES.map(name => [name, writes[name].length])),
-      skipped,
-      remapped,
-    };
+    return new Promise((resolve, reject) => {
+      const existing = {};
+      let pending = BACKUP_STORES.length;
+      let planError = null;
+      let report = null;
+
+      completion.then(
+        () => resolve(report),
+        error => reject(planError ?? error),
+      );
+
+      for (const storeName of BACKUP_STORES) {
+        const request = transaction.objectStore(storeName).getAll();
+        request.onerror = () => {
+          planError = request.error ?? new Error(`Could not inspect existing "${storeName}" records.`);
+        };
+        request.onsuccess = () => {
+          existing[storeName] = request.result;
+          pending -= 1;
+          if (pending !== 0) return;
+
+          try {
+            const plan = prepareImport(source, existing, duplicateIds, cryptoRef);
+            report = plan.report;
+            for (const name of BACKUP_STORES) {
+              const store = transaction.objectStore(name);
+              for (const record of plan.writes[name]) store.put(record);
+            }
+          } catch (error) {
+            planError = error;
+            try { transaction.abort(); } catch {}
+          }
+        };
+      }
+    });
   }
 
   return Object.freeze({
