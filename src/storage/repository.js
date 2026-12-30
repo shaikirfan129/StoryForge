@@ -15,6 +15,7 @@ export function createRepository({ getDatabase, storeName }) {
       return result;
     } catch (error) {
       try { transaction.abort(); } catch {}
+      await completion.catch(() => {});
       throw error;
     }
   }
