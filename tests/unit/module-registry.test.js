@@ -77,3 +77,15 @@ test('module cleanup removes its routes and registered screens without touching 
   assert.equal(registry.hasRoute('research-tools'), false);
   assert.equal(registry.hasRoute('home'), true);
 });
+
+test('registerScreen attaches a screen only after its owner module is registered', () => {
+  const registry = createModuleRegistry();
+  registry.registerModule(coreModule);
+  assert.throws(() => registry.registerScreen('module-03-library', 'library', () => ''), /Module is not registered/);
+  registry.registerModule({ id: 'module-03-library', name: 'Library', version: '1.0.0' });
+  const renderer = () => '<h1>Library</h1>';
+  const unregister = registry.registerScreen('module-03-library', 'library', renderer);
+  assert.equal(registry.getScreen('library'), renderer);
+  unregister();
+  assert.equal(registry.getScreen('library'), null);
+});
