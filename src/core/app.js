@@ -15,6 +15,7 @@ import {initImportExport} from '../modules/import-export/controller.js';
 import {initApiKeySettings} from '../modules/account/api-key-settings.js';
 import {initLibraryViews} from '../modules/library/views.js';
 import {getBookOverviewStats} from '../modules/library/book-overview.js';
+import {getActiveEdition,getDefaultEdition,createEdition,renameEdition,switchEdition,setDefaultEdition,archiveEdition,restoreEdition,deleteEdition} from '../modules/library/edition-manager.js';
 (async()=>{'use strict';
 const sheets=STORY_BIBLE_SHEETS;
 const $=id=>document.getElementById(id);
@@ -30,6 +31,7 @@ const contextManager=createBookContextManager();
 function save(){return saveLibrary(data,message=>{$('saveStatus').textContent=message})}
 function drawGoalWidgets(){const today=getTodayChallenge(goals);const pct=Math.min(100,Math.round(today.words/Math.max(1,today.target)*100));if($('homeGoalCount'))$('homeGoalCount').textContent=today.words.toLocaleString()+' / '+today.target.toLocaleString()+' words';if($('homeGoalPercent'))$('homeGoalPercent').textContent=pct+'%';if($('homeGoalBar'))$('homeGoalBar').style.width=pct+'%';if($('homeGoalStatus'))$('homeGoalStatus').textContent=today.status==='completed'?'Daily challenge completed!':Math.max(0,today.target-today.words).toLocaleString()+' words remaining today.';if($('dailyMode'))$('dailyMode').value=goals.dailySettings.mode;if($('dailyTarget'))$('dailyTarget').value=today.target;}
 function current(){return data.books.find(b=>b.id===bookId)}
+function activeEdition(){return getActiveEdition(current())}
 function activeChapter(){return current()?.chapters.find(c=>c.id===chapterId)}
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',1800)}
 let navigation;
@@ -67,9 +69,9 @@ function drawBookOverview(book){
  $('overviewNotesCount').textContent=stats.noteCount;
  $('overviewPlannerCount').textContent=stats.completedPlannerTaskCount+' / '+stats.plannerTaskCount;
 }
-function openBook(id){chapterAudio.stop('Story opened. Ready to read a chapter.');bookId=id;const b=current();if(!b)return;contextManager.enter(b);if($('bookStatus'))$('bookStatus').value=b.status||'priority-1';$('vihaanFab').classList.add('visible');$('vihaanPanel').classList.remove('open');$('libraryView').classList.add('hidden');$('bookView').classList.remove('hidden');$('bookTitle').textContent=b.title;$('bookSynopsis').textContent=b.synopsis||'No description yet.';$('bookKind').textContent=b.kind==='series'?'SERIES':'STANDALONE';$('bookCover').innerHTML=b.cover?coverMarkup(b.cover):esc(b.title);if(!Array.isArray(b.chapters))b.chapters=[];if(!b.chapters.length)b.chapters.push({id:uid(),title:'Chapter 1',text:''});drawBookOverview(b); $('workspace').classList.remove('hidden');$('bibleView').classList.add('hidden');$('notesView').classList.add('hidden');$('plannerView').classList.add('hidden');chapterId=b.chapters[0].id;drawChapters();refreshVihaanContext()}
+function openBook(id){chapterAudio.stop('Story opened. Ready to read a chapter.');bookId=id;const b=current();if(!b)return;const defaultEdition=getDefaultEdition(b);if(defaultEdition)switchEdition(b,defaultEdition.id);contextManager.enter(b,activeEdition());if($('bookStatus'))$('bookStatus').value=b.status||'priority-1';$('vihaanFab').classList.add('visible');$('vihaanPanel').classList.remove('open');$('libraryView').classList.add('hidden');$('bookView').classList.remove('hidden');$('bookTitle').textContent=b.title;$('bookSynopsis').textContent=b.synopsis||'No description yet.';$('bookKind').textContent=b.kind==='series'?'SERIES':'STANDALONE';$('bookCover').innerHTML=b.cover?coverMarkup(b.cover):esc(b.title);if(!Array.isArray(b.chapters))b.chapters=[];if(!b.chapters.length)b.chapters.push({id:uid(),title:'Chapter 1',text:''});drawBookOverview(b);drawEditionControls(b); $('workspace').classList.remove('hidden');$('bibleView').classList.add('hidden');$('notesView').classList.add('hidden');$('plannerView').classList.add('hidden');chapterId=b.chapters[0].id;drawChapters();refreshVihaanContext()}
 function uid(){return 'id_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7)}
-function drawChapters(){chapterAudio.stop('Chapter changed. Ready to read the selected chapter.');const b=current(),c=activeChapter();contextManager.update(b?.editions?.[0]||null,c);$('chapterList').innerHTML=b.chapters.map(x=>'<button data-chapter="'+x.id+'" class="'+(x.id===chapterId?'active':'')+'">'+esc(x.title)+'</button>').join('');document.querySelectorAll('[data-chapter]').forEach(el=>el.onclick=()=>{saveChapter();chapterId=el.dataset.chapter;drawChapters()});$('chapterTitle').textContent=c?.title||'Chapter';setEditorContent($('chapterEditor'),c?.text||'',esc);$('readingPane').innerHTML=safeHtml(c?.text||'');lastSavedWords=countWordsInText(plainText(c?.text||''));countWords()}
+function drawChapters(){chapterAudio.stop('Chapter changed. Ready to read the selected chapter.');const b=current(),c=activeChapter();contextManager.update(activeEdition(),c);$('chapterList').innerHTML=b.chapters.map(x=>'<button data-chapter="'+x.id+'" class="'+(x.id===chapterId?'active':'')+'">'+esc(x.title)+'</button>').join('');document.querySelectorAll('[data-chapter]').forEach(el=>el.onclick=()=>{saveChapter();chapterId=el.dataset.chapter;drawChapters()});$('chapterTitle').textContent=c?.title||'Chapter';setEditorContent($('chapterEditor'),c?.text||'',esc);$('readingPane').innerHTML=safeHtml(c?.text||'');lastSavedWords=countWordsInText(plainText(c?.text||''));countWords()}
 function countWords(){const t=$('chapterEditor').innerText.trim();$('wordCount').textContent=(t?t.split(/\s+/).length:0)+' words'}
 function saveChapter(){const c=activeChapter();if(c){const next=$('chapterEditor').innerHTML;const words=countWordsInText(plainText(next));const delta=words-lastSavedWords;if(delta>0){recordWriting(goals,delta);drawGoalWidgets()}lastSavedWords=words;c.text=next;save()}}
 $('chapterEditor').addEventListener('input',()=>{saveChapter();$('readingPane').innerHTML=safeHtml($('chapterEditor').innerHTML);countWords()});
@@ -166,6 +168,89 @@ $('storyFormDialog').addEventListener('click',event=>{if(event.target===$('story
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('storyFormDialog').classList.contains('hidden'))closeStoryForm()});
 $('editBookBtn').onclick=()=>bookForm(current());
 $('bookStatus').onchange=()=>{const b=current();if(!b)return;b.status=$('bookStatus').value;save();drawLibrary();toast('Book status updated')};
+function drawEditionControls(book){
+ const selected=getActiveEdition(book);
+ const defaultEdition=getDefaultEdition(book);
+ $('editionSelect').innerHTML=book.editions.map(edition=>'<option value="'+esc(edition.id)+'" '+(edition.id===selected?.id?'selected':'')+'>'+esc(edition.name)+(edition.id===defaultEdition?.id?' · Default':'')+(edition.archivedAt?' · Archived — restore to open':'')+'</option>').join('');
+ $('editionDescription').textContent=selected?.description||'No edition description.';
+ $('editionDefaultLabel').textContent=selected?.id===defaultEdition?.id?'Default opening edition':'Current edition';
+ $('archiveEditionBtn').textContent=selected?.archivedAt?'Restore edition':'Archive edition';
+ $('archiveEditionBtn').disabled=book.editions.filter(edition=>!edition.archivedAt).length<=1&&!selected?.archivedAt;
+ $('setDefaultEditionBtn').disabled=!selected||selected.archivedAt||selected.id===defaultEdition?.id;
+ $('deleteEditionBtn').disabled=book.editions.length<=1;
+}
+$('editionSelect').onchange=()=>{
+ const book=current();if(!book)return;
+ saveChapter();
+ const targetEdition=book.editions.find(edition=>edition.id===$('editionSelect').value);
+ if(!targetEdition){drawEditionControls(book);return}
+ if(targetEdition.archivedAt){
+  if(!confirm('Restore “'+targetEdition.name+'” and open it?')){drawEditionControls(book);return}
+  const restored=restoreEdition(book,targetEdition.id);
+  if(restored.error){toast(restored.error);drawEditionControls(book);return}
+ }
+ const result=switchEdition(book,targetEdition.id);
+ if(result.error){toast(result.error);drawEditionControls(book);return}
+ const edition=result.edition;
+ if(!edition.chapters.length)edition.chapters.push({id:uid(),title:'Chapter 1',text:''});
+ chapterId=edition.chapters[0].id;
+ save();drawEditionControls(book);drawBookOverview(book);drawChapters();refreshVihaanContext();
+ toast('Opened '+edition.name);
+};
+$('createEditionBtn').onclick=()=>{
+ const book=current();if(!book)return;
+ const name=prompt('Name for the new edition:','Revised Edition');if(name===null)return;
+ const description=prompt('Optional edition description:','')||'';
+ const result=createEdition(book,{name,description},prefix=>uid());
+ if(result.error){toast(result.error);return}
+ result.edition.chapters.push({id:uid(),title:'Chapter 1',text:''});
+ chapterId=result.edition.chapters[0].id;
+ save();drawEditionControls(book);drawBookOverview(book);drawChapters();refreshVihaanContext();
+ toast('Created '+result.edition.name);
+};
+$('renameEditionBtn').onclick=()=>{
+ const book=current(),edition=activeEdition();if(!book||!edition)return;
+ const name=prompt('Edition name:',edition.name);if(name===null)return;
+ const description=prompt('Edition description:',edition.description||'');if(description===null)return;
+ const result=renameEdition(book,edition.id,{name,description});
+ if(result.error){toast(result.error);return}
+ save();drawEditionControls(book);drawBookOverview(book);toast('Edition details updated');
+};
+$('setDefaultEditionBtn').onclick=()=>{
+ const book=current(),edition=activeEdition();if(!book||!edition)return;
+ const result=setDefaultEdition(book,edition.id);
+ if(result.error){toast(result.error);return}
+ save();drawEditionControls(book);toast(edition.name+' will open by default');
+};
+$('archiveEditionBtn').onclick=()=>{
+ const book=current(),edition=activeEdition();if(!book||!edition)return;
+ if(edition.archivedAt){
+  const result=restoreEdition(book,edition.id);
+  if(result.error){toast(result.error);return}
+  switchEdition(book,edition.id);
+ }else{
+  if(!confirm('Archive “'+edition.name+'”? Its chapters will be kept, but the edition will become read-only until restored.'))return;
+  const result=archiveEdition(book,edition.id);
+  if(result.error){toast(result.error);return}
+ }
+ const selected=activeEdition(book);
+ if(!selected.chapters.length)selected.chapters.push({id:uid(),title:'Chapter 1',text:''});
+ chapterId=selected.chapters[0].id;
+ save();drawEditionControls(book);drawBookOverview(book);drawChapters();refreshVihaanContext();
+ toast(edition.archivedAt?'Edition restored':'Edition archived');
+};
+$('deleteEditionBtn').onclick=()=>{
+ const book=current(),edition=activeEdition();if(!book||!edition)return;
+ if(book.editions.length<=1){toast('A book must keep at least one edition.');return}
+ if(!confirm('Permanently delete “'+edition.name+'” and its '+edition.chapters.length+' chapter(s)? This cannot be undone.'))return;
+ const result=deleteEdition(book,edition.id);
+ if(result.error){toast(result.error);return}
+ const selected=activeEdition(book);
+ if(!selected.chapters.length)selected.chapters.push({id:uid(),title:'Chapter 1',text:''});
+ chapterId=selected.chapters[0].id;
+ save();drawEditionControls(book);drawBookOverview(book);drawChapters();refreshVihaanContext();
+ toast('Edition deleted');
+};
 $('vihaanFab').onclick=()=>{saveChapter();refreshVihaanContext();$('vihaanPanel').classList.toggle('open')};$('vihaanClose').onclick=()=>$('vihaanPanel').classList.remove('open');
 $('deleteBookBtn').onclick=()=>{if(confirm('Delete this story and its local notes?')){contextManager.leave();data.books=data.books.filter(b=>b.id!==bookId);save();$('bookView').classList.add('hidden');$('libraryView').classList.remove('hidden');drawLibrary()}};
 $('addChapterBtn').onclick=()=>{saveChapter();const b=current(),c={id:uid(),title:'Chapter '+(b.chapters.length+1),text:''};b.chapters.push(c);chapterId=c.id;save();drawChapters()};

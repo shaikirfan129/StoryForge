@@ -5,6 +5,9 @@ A mobile-first, installable story-writing PWA with a browser-side Forge / SFIE A
 ## Features in this edition
 
 - Standalone books and series library
+- Multiple manuscript editions per book with independent chapters
+- Edition switching, default opening edition, rename, archive/restore and safe deletion
+- Shared book-level Story Bible, Notes and Planner across editions
 - Create and edit story details
 - Chapter-based writing and reading views
 - 12-section Story Bible for canon and continuity notes
@@ -31,6 +34,7 @@ A mobile-first, installable story-writing PWA with a browser-side Forge / SFIE A
 - `src/modules/library/store.js`: library repository, legacy localStorage migration, compatibility mirror and recovery handling.
 - `src/modules/library/views.js`: Home and Library rendering and interactions.
 - `src/modules/library/catalog.js`: pure Library search, status filtering, sorting and status-count helpers.
+- `src/modules/library/edition-manager.js`: edition creation, active/default selection, metadata editing, archive/restore, safe deletion and edition summaries.
 - `src/modules/editor/content.js`: safe rich-text rendering, cover validation, text conversion and backup record validation.
 - `src/modules/import-export/document-importer.js`: TXT, HTML, RTF, DOCX, PDF, EPUB and ODT extraction.
 - `src/modules/import-export/backup-manager.js`: versioned backup creation, validation and ID collision handling.

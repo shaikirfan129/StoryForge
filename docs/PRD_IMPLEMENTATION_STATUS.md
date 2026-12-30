@@ -122,3 +122,17 @@ Verification — passed before merge:
 - Chromium browser acceptance passed for book create/edit, multiple genres, chapter word counts, Story Bible persistence, Notes, Planner, Vihaan context, and legacy single-genre/empty-book compatibility.
 - Successful CI run: [#52498578191](https://github.com/shaikirfan129/StoryForge/actions/runs/52498578191).
 - Browser acceptance also exposed and fixed a direct-chat initialization error that had prevented later book controls from being registered.
+
+## Module 05 — Edition Management
+
+**Status: In progress on `module-05-edition-management`. Not merged.**
+
+Current implementation:
+- Migrates legacy chapter arrays into a Standard Edition without changing chapter objects or manuscript content.
+- Stores active and default edition identifiers while keeping the existing `book.chapters` interface pointed at the active edition for compatibility with the current editor and AI flows.
+- Adds independent edition creation, switching, renaming, description editing, default selection, archive/restore and guarded deletion.
+- Keeps Story Bible, Notes and Planner shared at the book level.
+- Preserves edition metadata and chapter collections in JSON backups and remaps edition references when imported IDs collide.
+- Adds focused unit and browser acceptance tests.
+
+Syntax checks, the full Node suite, and Module 03, 04 and 05 browser acceptance passed on final feature-branch run [#52523986952](https://github.com/shaikirfan129/StoryForge/actions/runs/52523986952). PR [#26](https://github.com/shaikirfan129/StoryForge/pull/26) remains open and unmerged.

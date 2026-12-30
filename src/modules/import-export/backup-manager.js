@@ -99,15 +99,26 @@ export function remapConflictingIds(incoming, existingBooks, makeId) {
     usedBookIds.add(book.id);
 
     if (Array.isArray(book.editions)) {
+      const editionIdMap = new Map();
+
       book.editions.forEach(edition => {
         if (!edition.id) return;
 
-        if (usedEditionIds.has(edition.id)) {
+        const originalId = edition.id;
+        if (usedEditionIds.has(originalId)) {
           edition.id = makeId();
+          editionIdMap.set(originalId, edition.id);
         }
 
         usedEditionIds.add(edition.id);
       });
+
+      if (editionIdMap.has(book.defaultEditionId)) {
+        book.defaultEditionId = editionIdMap.get(book.defaultEditionId);
+      }
+      if (editionIdMap.has(book.activeEditionId)) {
+        book.activeEditionId = editionIdMap.get(book.activeEditionId);
+      }
     }
 
     chapterCollections(book).forEach(chapters => {

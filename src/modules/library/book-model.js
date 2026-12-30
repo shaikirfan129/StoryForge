@@ -63,10 +63,55 @@ export function normalizeBook(book) {
   if (!book.planner || typeof book.planner!=='object') book.planner={items:[]};
   if (!Array.isArray(book.planner.items)) book.planner.items=[];
   if (!Array.isArray(book.editions) || !book.editions.length) {
-    book.editions=[{id:createId('edition'),name:'Standard Edition',description:book.synopsis||'',chapters:Array.isArray(book.chapters)?book.chapters:[]}];
+    const chapters = Array.isArray(book.chapters) ? book.chapters : [];
+    book.editions = [{
+      id: createId('edition'),
+      name: 'Standard Edition',
+      description: book.synopsis || '',
+      chapters
+    }];
   }
-  if (!Array.isArray(book.editions[0].chapters)) book.editions[0].chapters=Array.isArray(book.chapters)?book.chapters:[];
-  book.chapters=book.editions[0].chapters;
+
+  const editionIds = new Set();
+  const editionNames = new Set();
+
+  book.editions.forEach((edition, index) => {
+    if (!edition || typeof edition !== 'object') {
+      book.editions[index] = edition = {};
+    }
+
+    if (!edition.id || editionIds.has(edition.id)) {
+      edition.id = createId('edition');
+    }
+    editionIds.add(edition.id);
+
+    const originalName = String(edition.name || (index === 0 ? 'Standard Edition' : 'Edition ' + (index + 1))).trim();
+    let uniqueName = originalName || (index === 0 ? 'Standard Edition' : 'Edition ' + (index + 1));
+    let suffix = 2;
+    while (editionNames.has(uniqueName.toLocaleLowerCase())) {
+      uniqueName = originalName + ' (' + suffix + ')';
+      suffix += 1;
+    }
+    edition.name = uniqueName;
+    editionNames.add(uniqueName.toLocaleLowerCase());
+
+    if (!Array.isArray(edition.chapters)) {
+      edition.chapters = index === 0 && Array.isArray(book.chapters) ? book.chapters : [];
+    }
+  });
+
+  const availableEditions = book.editions.filter(edition => !edition.archivedAt);
+  const fallbackEdition = availableEditions[0] || book.editions[0];
+  const defaultEdition = book.editions.find(edition =>
+    edition.id === book.defaultEditionId && !edition.archivedAt
+  ) || fallbackEdition;
+  const activeEdition = book.editions.find(edition =>
+    edition.id === book.activeEditionId && !edition.archivedAt
+  ) || defaultEdition;
+
+  book.defaultEditionId = defaultEdition.id;
+  book.activeEditionId = activeEdition.id;
+  book.chapters = activeEdition.chapters;
   return book;
 }
 
