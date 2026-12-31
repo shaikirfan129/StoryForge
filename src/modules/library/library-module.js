@@ -54,9 +54,9 @@ function optionRows(options, selected, emptyLabel = null) {
   ].join('');
 }
 
-function pageHeading(title, description) {
-  return '<div class="page-heading"><p class="eyebrow">MODULE 03 · YOUR STORIES</p><h1>' +
-    esc(title) + '</h1><p class="page-description">' + esc(description) + '</p></div>';
+function pageHeading(eyebrow, title, description = '') {
+  return '<div class="page-heading"><p class="eyebrow">' + esc(eyebrow) + '</p><h1>' +
+    esc(title) + '</h1>' + (description ? '<p class="page-description">' + esc(description) + '</p>' : '') + '</div>';
 }
 
 function renderNotice(notice, error = false) {
@@ -134,11 +134,11 @@ function renderBookCard(book, seriesById, trash = false) {
 
 function renderLibrary(state) {
   if (state.loading) {
-    return pageHeading('Your library', 'Preparing your local collection…') +
+    return pageHeading('YOUR STORIES', 'Your library.', 'Preparing your local collection…') +
       '<section class="empty-state empty-state--compact"><span class="app-state-spinner" aria-hidden="true"></span><p>Reading your books and series.</p></section>';
   }
   if (state.loadError) {
-    return pageHeading('Your library', 'Your collection could not be opened.') +
+    return pageHeading('YOUR STORIES', 'Your collection could not be opened.') +
       '<section class="empty-state empty-state--compact"><p>' + esc(state.loadError) + '</p><button class="button button--primary" type="button" data-library-action="retry">Try again</button></section>';
   }
 
