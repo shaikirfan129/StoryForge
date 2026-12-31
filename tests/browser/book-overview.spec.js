@@ -218,5 +218,5 @@ test('shows a useful empty overview and zero progress when the selected book has
   await expect(page.getByRole('progressbar', { name: 'Chapters with manuscript text' })).toHaveAttribute('aria-valuenow', '0');
   await expect(page.getByText('0 of 0 chapters have text')).toBeVisible();
   await expect(page.getByText('No chapters saved yet.')).toBeVisible();
-  await expect(page.getByText('Standard Edition')).toBeVisible();
+  await expect(page.getByText('Standard Edition').first()).toBeVisible();
 });
