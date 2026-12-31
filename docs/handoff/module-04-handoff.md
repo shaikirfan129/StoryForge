@@ -1,8 +1,9 @@
 # Module 04 — Book Overview Handoff
 
-**Status:** Implementation in progress; latest-head CI validation pending  
-**Branch:** `module-04-book-overview-mainline`  
-**Base:** Current `main` after Module 03 merge `35896f5da67c5cfeab7edaac1fa4a2295ef353ed`
+**Status:** Accepted and merged — [PR #37](https://github.com/shaikirfan129/StoryForge/pull/37)  
+**Branch:** `module-04-book-overview-mainline` (merged)  
+**Base:** Current `main` after Module 03 merge `35896f5da67c5cfeab7edaac1fa4a2295ef353ed`  
+**Merge:** `954209aaadf75e881b573990621a1397d3ee7e7c`
 
 ## Delivered in this branch
 
@@ -36,7 +37,7 @@ Module 03 stores the selected book ID in Module 02 metadata key `library.activeB
 
 A positive saved chapter `wordCount` takes precedence. If it is missing or zero, Module 04 derives a word count from saved manuscript string fields, preventing stale zero counts from hiding text. Progress means chapters with non-zero manuscript words divided by saved chapter count. It is intentionally not labelled as overall book completion or target-word completion.
 
-Recent activity uses existing book/chapter/edition/Story Bible `updatedAt` or `createdAt` fields. It is a recent-record-update panel, not the session/activity history owned by Module 10.
+Recent activity uses existing book/chapter/edition/Story Bible `updatedAt` or `createdAt` fields. It is a recent-record-update panel, not the session/activity history owned by Module 10. The overview refreshes when navigation returns from another book module so updated chapter/edition/Bible records are re-read.
 
 Notes and Book Planner remain links to Modules 11 and 12; their current reserved screens may still show Coming Soon.
 
@@ -57,8 +58,16 @@ npm run test:browser:static
 npm run build
 ```
 
-Record the exact final PR head, test counts, merge commit and post-merge CI evidence here after the checks pass. Do not mark Module 04 complete solely because its screen renders or the production build succeeds.
+Latest-head PR CI is verified in run #71 (`52908624302`): both jobs succeeded. The run passed 31/31 unit tests, 41/41 mobile Chromium browser tests and 5/5 static-host tests, along with syntax checks and the production build. The PR was merged only after these latest-head acceptance checks passed.
 
 ## Next module
 
-After Module 04 acceptance, Module 05 — Edition Management can build the full edition workflows on the same selected-book context while keeping edition chapter content isolated from the original manuscript.
+Module 05 — Edition Management is next. It can build the full edition workflows on the same selected-book context while keeping edition chapter content isolated from the original manuscript.
+
+
+## Final merge record
+
+- PR #37: https://github.com/shaikirfan129/StoryForge/pull/37
+- Tested PR head: `867ca8724f42d80c7856deeadfb72204b9888a20`
+- Squash merge: `954209aaadf75e881b573990621a1397d3ee7e7c`
+- Latest-head CI run #71 (`52908624302`): 31 unit, 41 mobile Chromium and 5 static-host tests passed; syntax checks and production build passed.
