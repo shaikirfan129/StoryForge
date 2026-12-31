@@ -34,7 +34,7 @@ Module 03 stores the selected book ID in Module 02 metadata key `library.activeB
 
 ## Data interpretation
 
-Saved chapter `wordCount` takes precedence. If it is absent, Module 04 derives a word count from saved manuscript string fields. Progress means chapters with non-zero manuscript words divided by saved chapter count. It is intentionally not labelled as overall book completion or target-word completion.
+A positive saved chapter `wordCount` takes precedence. If it is missing or zero, Module 04 derives a word count from saved manuscript string fields, preventing stale zero counts from hiding text. Progress means chapters with non-zero manuscript words divided by saved chapter count. It is intentionally not labelled as overall book completion or target-word completion.
 
 Recent activity uses existing book/chapter/edition/Story Bible `updatedAt` or `createdAt` fields. It is a recent-record-update panel, not the session/activity history owned by Module 10.
 
