@@ -249,7 +249,7 @@ function renderOfflineNotice() {
   return '<p class="offline-notice" role="status">You are offline. Screens that need an internet connection may be unavailable.</p>';
 }
 
-export function mountApplicationShell(root = document.querySelector('#app'), { registry, state, navigation } = {}) {
+export function mountApplicationShell(root = document.querySelector('#app'), { registry, state, navigation, interactions = [] } = {}) {
   if (!root) throw new Error('StoryForge root element "#app" was not found.');
   if (!registry || !state || !navigation) {
     throw new TypeError('The application shell requires the shared module registry, state store and navigation controller.');
@@ -311,6 +311,26 @@ export function mountApplicationShell(root = document.querySelector('#app'), { r
     root.dataset.appStatus = snapshot.status;
   }
 
+  function dispatchInteraction(method, event) {
+    for (const interaction of interactions) {
+      const handler = interaction?.[method];
+      if (typeof handler !== 'function') continue;
+      try {
+        Promise.resolve(handler.call(interaction, event, {
+          root,
+          state,
+          registry,
+          navigation,
+          refresh: render,
+        })).catch(error => {
+          console.error('StoryForge module interaction failed.', error);
+        });
+      } catch (error) {
+        console.error('StoryForge module interaction failed.', error);
+      }
+    }
+  }
+
   function handleClick(event) {
     const target = event.target;
     const backButton = target.closest?.('[data-back]');
@@ -326,17 +346,32 @@ export function mountApplicationShell(root = document.querySelector('#app'), { r
     }
 
     const routeButton = target.closest?.('[data-route]');
-    if (!routeButton || routeButton.disabled) return;
-    if (routeButton.tagName === 'A') event.preventDefault();
+    if (routeButton) {
+      if (routeButton.disabled) return;
+      if (routeButton.tagName === 'A') event.preventDefault();
+      const nextRoute = routeButton.dataset.route;
+      if (!registry.hasRoute(nextRoute)) return;
+      navigation.navigate(nextRoute);
+      root.querySelector('#screen-content')?.focus();
+      return;
+    }
 
-    const nextRoute = routeButton.dataset.route;
-    if (!registry.hasRoute(nextRoute)) return;
-    navigation.navigate(nextRoute);
-    root.querySelector('#screen-content')?.focus();
+    dispatchInteraction('handleClick', event);
+  }
+
+  function handleSubmit(event) {
+    const form = event.target.closest?.('form[data-module-form]');
+    if (!form) return;
+    event.preventDefault();
+    dispatchInteraction('handleSubmit', event);
   }
 
   const unsubscribe = state.subscribe(render);
+  const interactionUnsubscribers = interactions
+    .filter(interaction => typeof interaction?.subscribe === 'function')
+    .map(interaction => interaction.subscribe(render));
   root.addEventListener('click', handleClick);
+  root.addEventListener('submit', handleSubmit);
   root.dataset.shellMounted = 'true';
   render();
   if (state.getSnapshot().status === 'loading') state.setStatus('ready');
@@ -344,7 +379,9 @@ export function mountApplicationShell(root = document.querySelector('#app'), { r
   return Object.freeze({
     destroy() {
       unsubscribe();
+      interactionUnsubscribers.forEach(unsubscribeInteraction => unsubscribeInteraction?.());
       root.removeEventListener('click', handleClick);
+      root.removeEventListener('submit', handleSubmit);
       delete root.dataset.shellMounted;
       delete root.dataset.currentRoute;
       delete root.dataset.appStatus;
