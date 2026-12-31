@@ -1,4 +1,4 @@
-import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage } from '../storage/index.js';
+import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, migrateLegacyApiKey } from '../storage/index.js';
 import { createAppState } from './app-state.js';
 import { attachAppLifecycle } from './lifecycle.js';
 import { createModuleRegistry } from './module-registry.js';
@@ -50,6 +50,20 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
       });
     }
   }
+  let apiKeyMigration;
+  if (options.migrateLegacyData === false) {
+    apiKeyMigration = Promise.resolve({ migrated: false, found: false, removedLegacyCopy: false });
+  } else {
+    apiKeyMigration = migrateLegacyApiKey({
+      vault: apiKeys,
+      indexedDBRef: options.indexedDBRef ?? globalThis.indexedDB,
+    }).catch(error => ({
+      migrated: false,
+      found: false,
+      removedLegacyCopy: false,
+      warning: `Legacy API-key migration could not complete: ${error.message}`,
+    }));
+  }
   const navigation = createNavigationController({ registry, state, windowRef: options.windowRef ?? globalThis.window ?? null });
   const detachLifecycle = attachAppLifecycle({
     state,
@@ -68,12 +82,13 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     storage,
     apiKeys,
     migration,
+    apiKeyMigration,
     destroy() {
       shell.destroy();
       navigation.stop();
       detachLifecycle();
       void Promise.resolve(migration).finally(() => storage.close?.());
-      void apiKeys.close?.();
+      void Promise.resolve(apiKeyMigration).finally(() => apiKeys.close?.());
       mountedRoots.delete(root);
     },
   });

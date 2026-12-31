@@ -32,9 +32,111 @@ test('uses a versioned IndexedDB schema and rejects incomplete records', async (
     await storage.close();
     return { version: database.version, stores, expected: DATA_STORES, rejected };
   }, name);
-  expect(result.version).toBe(1);
+  expect(result.version).toBe(2);
   expect(result.stores).toEqual(expect.arrayContaining(['books', 'series', 'chapters', 'editions', 'storyBible', 'recovery', 'metadata']));
   expect(result.rejected).toBe(true);
+  await deleteDatabase(page, name);
+});
+
+test('upgrades the previous StoryForge records database and migrates nested book content', async ({ page }) => {
+  const name = await createDatabase(page, 'storyforge-v1-legacy-db');
+  const result = await page.evaluate(async name => {
+    const oldLibrary = {
+      version: 1,
+      updatedAt: Date.now() + 10000,
+      data: {
+        books: [{
+          id: 'legacy-novel',
+          title: 'IndexedDB Legacy Novel',
+          kind: 'standalone',
+          author: 'Legacy Author',
+          chapters: [{ id: 'mirror-chapter', title: 'Mirror', text: '<p>Mirror chapter</p>' }],
+          editions: [
+            { id: 'legacy-edition-one', name: 'First Edition', chapters: [
+              { id: 'legacy-chapter-one', title: 'Chapter One', text: '<p>First edition text</p>' },
+            ] },
+            { id: 'legacy-edition-two', name: 'Second Edition', chapters: [
+              { id: 'legacy-chapter-two', title: 'Chapter Two', text: '<p>Second edition text</p>' },
+            ] },
+          ],
+          bible: { Identity: 'The protagonist is Vihaan.', Setting: 'Rainford City.' },
+          notes: [{ id: 'note-1', text: 'Keep this note.' }],
+        }],
+      },
+    };
+    const oldDb = await new Promise((resolve, reject) => {
+      const request = indexedDB.open(name, 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('records');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise((resolve, reject) => {
+      const transaction = oldDb.transaction('records', 'readwrite');
+      transaction.objectStore('records').put(oldLibrary, 'library');
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error);
+    });
+    oldDb.close();
+
+    localStorage.setItem('storyforge.library.v1', JSON.stringify({
+      books: [{ id: 'legacy-novel', title: 'Stale localStorage copy', chapters: [] }],
+    }));
+    localStorage.setItem('storyforge.library.updated-at.v1', String(Date.now() - 10000));
+
+    const { createStorageService, migrateLegacyLocalStorage } = await import('/src/storage/index.js');
+    const storage = createStorageService({ databaseName: name });
+    const migration = await migrateLegacyLocalStorage({ storage });
+    const database = await storage.open();
+    const book = await storage.repository('books').get('legacy-novel');
+    const chapters = await storage.repository('chapters').getAll();
+    const editions = await storage.repository('editions').getAll();
+    const bibles = await storage.repository('storyBible').getAll();
+    const oldRecord = await new Promise((resolve, reject) => {
+      const transaction = database.transaction('records', 'readonly');
+      const request = transaction.objectStore('records').get('library');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const output = {
+      dbVersion: database.version,
+      hasLegacyRecordsStore: database.objectStoreNames.contains('records'),
+      bookTitle: book?.title,
+      hasNestedChapters: Object.hasOwn(book ?? {}, 'chapters'),
+      hasNestedEditions: Object.hasOwn(book ?? {}, 'editions'),
+      hasNestedBible: Object.hasOwn(book ?? {}, 'bible'),
+      author: book?.author,
+      notes: book?.notes?.length,
+      chapters: chapters.map(chapter => ({ id: chapter.id, editionId: chapter.editionId, text: chapter.text })),
+      editions: editions.map(edition => ({ id: edition.id, title: edition.title })),
+      bibleSections: bibles[0]?.sections,
+      migrationSource: migration.legacyLibrarySource,
+      oldRecordStillExists: oldRecord?.data?.books?.[0]?.id === 'legacy-novel',
+      localStorageStillExists: localStorage.getItem('storyforge.library.v1') !== null,
+    };
+    await storage.close();
+    return output;
+  }, name);
+
+  expect(result.dbVersion).toBe(2);
+  expect(result.hasLegacyRecordsStore).toBe(true);
+  expect(result.bookTitle).toBe('IndexedDB Legacy Novel');
+  expect(result.hasNestedChapters).toBe(false);
+  expect(result.hasNestedEditions).toBe(false);
+  expect(result.hasNestedBible).toBe(false);
+  expect(result.author).toBe('Legacy Author');
+  expect(result.notes).toBe(1);
+  expect(result.chapters).toEqual(expect.arrayContaining([
+    { id: 'legacy-chapter-one', editionId: 'legacy-edition-one', text: '<p>First edition text</p>' },
+    { id: 'legacy-chapter-two', editionId: 'legacy-edition-two', text: '<p>Second edition text</p>' },
+  ]));
+  expect(result.editions).toEqual(expect.arrayContaining([
+    { id: 'legacy-edition-one', title: 'First Edition' },
+    { id: 'legacy-edition-two', title: 'Second Edition' },
+  ]));
+  expect(result.bibleSections).toEqual({ Identity: 'The protagonist is Vihaan.', Setting: 'Rainford City.' });
+  expect(result.migrationSource).toBe('storyforge-data/records:library');
+  expect(result.oldRecordStillExists).toBe(true);
+  expect(result.localStorageStillExists).toBe(true);
   await deleteDatabase(page, name);
 });
 
@@ -107,6 +209,96 @@ test('migrates supported legacy localStorage records once and quarantines malfor
   expect(result.originalPreserved).toBe(true);
   expect(result.malformedPreserved).toBe(true);
   expect(result.unsupportedPreserved).toBe(true);
+  await deleteDatabase(page, name);
+});
+
+test('normalises nested legacy localStorage books into chapters, editions and Story Bible records', async ({ page }) => {
+  const name = await createDatabase(page, 'storyforge-nested-local-test');
+  const result = await page.evaluate(async name => {
+    localStorage.setItem('storyforge.library.v1', JSON.stringify({
+      books: [{
+        id: 'local-novel',
+        title: 'Local Legacy Novel',
+        chapters: [{ id: 'local-chapter', title: 'First Chapter', text: '<p>Body</p>' }],
+        bible: { Character: 'Mira' },
+      }],
+    }));
+    const { createStorageService, migrateLegacyLocalStorage } = await import('/src/storage/index.js');
+    const storage = createStorageService({ databaseName: name });
+    const migration = await migrateLegacyLocalStorage({ storage });
+    const book = await storage.repository('books').get('local-novel');
+    const chapters = await storage.repository('chapters').getAll();
+    const bible = await storage.repository('storyBible').getAll();
+    await storage.close();
+    return {
+      bookTitle: book?.title,
+      chapter: chapters[0],
+      bibleSections: bible[0]?.sections,
+      imported: migration.imported,
+    };
+  }, name);
+  expect(result.bookTitle).toBe('Local Legacy Novel');
+  expect(result.chapter).toMatchObject({
+    id: 'local-chapter',
+    bookId: 'local-novel',
+    title: 'First Chapter',
+    text: '<p>Body</p>',
+  });
+  expect(result.bibleSections).toEqual({ Character: 'Mira' });
+  expect(result.imported.books).toBe(1);
+  expect(result.imported.chapters).toBe(1);
+  expect(result.imported.storyBible).toBe(1);
+  await deleteDatabase(page, name);
+});
+
+test('retries interrupted legacy migration without duplicating generated IDs or recovery entries', async ({ page }) => {
+  const name = await createDatabase(page, 'storyforge-migration-retry');
+  const result = await page.evaluate(async name => {
+    localStorage.setItem('storyforge.library.v1', JSON.stringify({
+      books: [{
+        title: 'Book Without Legacy ID',
+        chapters: [{ title: 'Chapter Without Legacy ID', text: 'Preserve me.' }],
+      }, {
+        id: 'invalid-book',
+        title: '',
+      }],
+    }));
+    const { createStorageService, migrateLegacyLocalStorage } = await import('/src/storage/index.js');
+    const storage = createStorageService({ databaseName: name });
+    const interruptedStorage = {
+      ...storage,
+      setMetadata: async () => { throw new Error('Simulated interrupted completion marker.'); },
+    };
+    let interrupted = false;
+    try {
+      await migrateLegacyLocalStorage({ storage: interruptedStorage });
+    } catch { interrupted = true; }
+    const firstBooks = await storage.repository('books').getAll();
+    const firstChapters = await storage.repository('chapters').getAll();
+    const firstRecovery = await storage.repository('recovery').getAll();
+    const retry = await migrateLegacyLocalStorage({ storage });
+    const secondBooks = await storage.repository('books').getAll();
+    const secondChapters = await storage.repository('chapters').getAll();
+    const secondRecovery = await storage.repository('recovery').getAll();
+    await storage.close();
+    return {
+      interrupted,
+      firstCounts: [firstBooks.length, firstChapters.length, firstRecovery.length],
+      secondCounts: [secondBooks.length, secondChapters.length, secondRecovery.length],
+      idsStable: firstBooks[0]?.id === secondBooks[0]?.id &&
+        firstChapters[0]?.id === secondChapters[0]?.id &&
+        firstRecovery[0]?.id === secondRecovery[0]?.id,
+      chapterBookId: secondChapters[0]?.bookId,
+      bookId: secondBooks[0]?.id,
+      retrySkipped: retry.skipped,
+    };
+  }, name);
+  expect(result.interrupted).toBe(true);
+  expect(result.firstCounts).toEqual([1, 1, 1]);
+  expect(result.secondCounts).toEqual([1, 1, 1]);
+  expect(result.idsStable).toBe(true);
+  expect(result.chapterBookId).toBe(result.bookId);
+  expect(result.retrySkipped).toBe(2);
   await deleteDatabase(page, name);
 });
 
@@ -274,6 +466,76 @@ test('Module 01 runtime exposes the shared Module 02 service contracts', async (
     credentials: true,
     migration: true,
     savedTitle: 'Runtime Contract',
+  });
+  await deleteDatabase(page, name);
+});
+
+test('migrates the previous plaintext OpenRouter key into the encrypted vault', async ({ page }) => {
+  const vaultName = await createDatabase(page, 'storyforge-key-migration-test');
+  const result = await page.evaluate(async vaultName => {
+    const legacy = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('storyforge-secure-settings', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('secrets');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise((resolve, reject) => {
+      const transaction = legacy.transaction('secrets', 'readwrite');
+      transaction.objectStore('secrets').put('legacy-openrouter-secret', 'openrouter_api_key');
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error);
+    });
+    legacy.close();
+
+    const { createApiKeyVault, migrateLegacyApiKey } = await import('/src/storage/index.js');
+    const vault = createApiKeyVault({ databaseName: vaultName });
+    const report = await migrateLegacyApiKey({ vault });
+    const migratedValue = await vault.get('openrouter');
+
+    const oldDb = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('storyforge-secure-settings', 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const oldValue = await new Promise((resolve, reject) => {
+      const transaction = oldDb.transaction('secrets', 'readonly');
+      const request = transaction.objectStore('secrets').get('openrouter_api_key');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    oldDb.close();
+    await vault.close();
+    return { report, migratedValue, oldValue };
+  }, vaultName);
+  expect(result.report.migrated).toBe(true);
+  expect(result.report.removedLegacyCopy).toBe(true);
+  expect(result.migratedValue).toBe('legacy-openrouter-secret');
+  expect(result.oldValue).toBeUndefined();
+  await deleteDatabase(page, vaultName);
+  await deleteDatabase(page, 'storyforge-secure-settings');
+});
+
+test('concurrent API-key vault instances use one shared encryption key', async ({ page }) => {
+  const name = await createDatabase(page, 'storyforge-vault-concurrency');
+  const result = await page.evaluate(async name => {
+    const { createApiKeyVault } = await import('/src/storage/index.js');
+    const first = createApiKeyVault({ databaseName: name });
+    const second = createApiKeyVault({ databaseName: name });
+    await Promise.all([
+      first.save('openrouter', 'first-secret-value'),
+      second.save('anthropic', 'second-secret-value'),
+    ]);
+    const [firstValue, secondValue] = await Promise.all([
+      first.get('openrouter'),
+      second.get('anthropic'),
+    ]);
+    await first.close();
+    await second.close();
+    return { firstValue, secondValue };
+  }, name);
+  expect(result).toEqual({
+    firstValue: 'first-secret-value',
+    secondValue: 'second-secret-value',
   });
   await deleteDatabase(page, name);
 });

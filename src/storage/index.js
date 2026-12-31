@@ -12,5 +12,5 @@ export { createRepository } from './repository.js';
 export { createStorageService } from './storage-service.js';
 export { createBackupService } from './backup.js';
 export { migrateLegacyLocalStorage } from './migration.js';
-export { createApiKeyVault } from './api-key-vault.js';
+export { createApiKeyVault, migrateLegacyApiKey } from './api-key-vault.js';
 export { assertValidRecord, validateBackupShape, validateRecord } from './validation.js';
