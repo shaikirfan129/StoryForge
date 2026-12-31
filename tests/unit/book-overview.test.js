@@ -15,6 +15,7 @@ test('counts Unicode words from rich-text chapter content while ignoring markup 
 
 test('prefers a stored word count and falls back to saved chapter text', () => {
   assert.equal(getChapterWordCount({ wordCount: 42, text: 'one two' }), 42);
+  assert.equal(getChapterWordCount({ wordCount: 0, text: 'one two three' }), 3);
   assert.equal(getChapterWordCount({ text: '<p>One two three.</p>' }), 3);
   assert.equal(getChapterWordCount({ content: 'A saved draft.' }), 3);
   assert.equal(getChapterWordCount({ title: 'Outline only' }), 0);
