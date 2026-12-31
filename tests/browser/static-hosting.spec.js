@@ -40,7 +40,7 @@ test('raw static hosting supports primary tabs and deep-linked detail recovery',
   await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
 
   await page.getByRole('button', { name: /Book workspace/ }).click();
-  await expect(page.getByRole('heading', { name: 'Your book title.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your book workspace.' })).toBeVisible();
   await page.getByRole('button', { name: 'Go back' }).click();
   await expect(page).toHaveURL(/#library$/);
   await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
