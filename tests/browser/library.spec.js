@@ -1,472 +1,285 @@
-import { createLibraryService } from './library-service.js';
+import { test, expect } from '@playwright/test';
 
-const esc = value => String(value ?? '').replace(/[&<>"']/g, character => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-})[character]);
-
-const STATUS_OPTIONS = [
-  ['idea', 'Idea'],
-  ['planned', 'Planned'],
-  ['priority-1', 'Priority 1'],
-  ['priority-2', 'Priority 2'],
-  ['priority-3', 'Priority 3'],
-  ['in-progress', 'In progress'],
-  ['idea-stage', 'Idea stage'],
-  ['on-hold', 'On hold'],
-  ['completed', 'Completed'],
-];
-
-function statusLabel(status) {
-  return STATUS_OPTIONS.find(option => option[0] === status)?.[1] ?? (status || 'Uncategorised');
+async function openLibrary(page) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Library' }).click();
+  await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
 }
 
-function statusClass(status) {
-  return String(status || 'idea').toLowerCase().replace(/[^a-z0-9-]/g, '-');
+async function createBook(page, {
+  title = 'The Glass Horizon',
+  author = 'A. Writer',
+  description = 'A story about the long road home.',
+  genres = 'Fantasy, Adventure',
+  status = 'in-progress',
+} = {}) {
+  await page.getByRole('button', { name: /New book/ }).click();
+  const form = page.locator('form[data-module-form="library-book"]');
+  await form.locator('[name="title"]').fill(title);
+  await form.locator('[name="author"]').fill(author);
+  await form.locator('[name="description"]').fill(description);
+  await form.locator('[name="genres"]').fill(genres);
+  await form.locator('[name="status"]').selectOption(status);
+  await form.getByRole('button', { name: 'Create book' }).click();
+  await expect(page.getByRole('button', { name: new RegExp('Open ' + title) })).toBeVisible();
 }
 
-function safeCover(value) {
-  const source = String(value ?? '').trim();
-  if (!source) return '';
-  if (/^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(source) && source.length <= 8_000_000) return source;
-  try {
-    const url = new URL(source);
-    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : '';
-  } catch {
-    return '';
-  }
-}
-
-function bookDescription(book) {
-  return book.description || book.synopsis || 'No description added yet.';
-}
-
-function genresOf(book) {
-  if (Array.isArray(book.genres)) return book.genres;
-  return book.genre ? [book.genre] : [];
-}
-
-function optionRows(options, selected, emptyLabel = null) {
-  return [
-    emptyLabel === null ? '' : '<option value="">' + esc(emptyLabel) + '</option>',
-    ...options.map(option => '<option value="' + esc(option[0]) + '"' +
-      (String(option[0]) === String(selected ?? '') ? ' selected' : '') + '>' +
-      esc(option[1]) + '</option>'),
-  ].join('');
-}
-
-function pageHeading(title, description) {
-  return '<div class="page-heading"><p class="eyebrow">MODULE 03 · YOUR STORIES</p><h1>' +
-    esc(title) + '</h1><p class="page-description">' + esc(description) + '</p></div>';
-}
-
-function renderNotice(notice, error = false) {
-  if (!notice) return '';
-  return '<p class="library-notice' + (error ? ' library-notice--error' : '') + '" role="status">' +
-    esc(notice) + '</p>';
-}
-
-function renderBookForm(editor, series) {
-  if (!editor || editor.type !== 'book') return '';
-  const book = editor.record ?? {};
-  const seriesOptions = series.map(item => [item.id, item.title]);
-  return [
-    '<section class="library-editor" aria-labelledby="library-book-form-title">',
-    '<div class="library-editor__heading"><div><p class="eyebrow">BOOK DETAILS</p><h2 id="library-book-form-title">',
-    editor.record ? 'Edit book' : 'Create a book', '</h2></div>',
-    '<button class="library-icon-button" type="button" data-library-action="close-editor" aria-label="Close form">×</button></div>',
-    '<form data-module-form="library-book" class="library-form">',
-    '<input type="hidden" name="id" value="' + esc(book.id ?? '') + '">',
-    '<label>Book title <input name="title" required maxlength="240" value="' + esc(book.title ?? '') + '" placeholder="Enter your book title"></label>',
-    '<div class="library-form__split"><label>Author <input name="author" maxlength="240" value="' + esc(book.author ?? '') + '" placeholder="Author name"></label>',
-    '<label>Status <select name="status">' + optionRows(STATUS_OPTIONS, book.status || 'in-progress') + '</select></label></div>',
-    '<label>Description <textarea name="description" rows="3" maxlength="12000" placeholder="A short description of the story">' + esc(book.description ?? book.synopsis ?? '') + '</textarea></label>',
-    '<label>Cover image URL <input name="cover" maxlength="2000000" value="' + esc(book.cover ?? '') + '" placeholder="https://…"></label>',
-    '<label>Genres <input name="genres" maxlength="500" value="' + esc(genresOf(book).join(', ')) + '" placeholder="Fantasy, Romance, Science fiction"></label>',
-    '<label>Series <select name="seriesId">' + optionRows(seriesOptions, book.seriesId, 'Standalone book') + '</select></label>',
-    '<div class="library-form__actions"><button class="button button--quiet" type="button" data-library-action="close-editor">Cancel</button>',
-    '<button class="button button--primary" type="submit">' + (editor.record ? 'Save changes' : 'Create book') + '</button></div>',
-    '</form></section>',
-  ].join('');
-}
-
-function renderSeriesForm(editor) {
-  if (!editor || editor.type !== 'series') return '';
-  const record = editor.record ?? {};
-  return [
-    '<section class="library-editor" aria-labelledby="library-series-form-title">',
-    '<div class="library-editor__heading"><div><p class="eyebrow">COLLECTION</p><h2 id="library-series-form-title">',
-    record.id ? 'Edit series' : 'Create a series', '</h2></div>',
-    '<button class="library-icon-button" type="button" data-library-action="close-editor" aria-label="Close form">×</button></div>',
-    '<form data-module-form="library-series" class="library-form">',
-    '<input type="hidden" name="id" value="' + esc(record.id ?? '') + '">',
-    '<label>Series title <input name="title" required maxlength="240" value="' + esc(record.title ?? '') + '" placeholder="Enter a series name"></label>',
-    '<label>Description <textarea name="description" rows="2" maxlength="12000" placeholder="What connects these books?">' + esc(record.description ?? '') + '</textarea></label>',
-    '<div class="library-form__actions"><button class="button button--quiet" type="button" data-library-action="close-editor">Cancel</button>',
-    '<button class="button button--primary" type="submit">' + (record.id ? 'Save series' : 'Create series') + '</button></div>',
-    '</form></section>',
-  ].join('');
-}
-
-function renderBookCard(book, seriesById, trash = false) {
-  const cover = safeCover(book.cover);
-  const series = book.seriesId ? seriesById.get(book.seriesId)?.title : '';
-  return [
-    '<article class="library-book-card">',
-    '<button class="library-book-card__main" type="button" data-library-action="open-book" data-book-id="' + esc(book.id) + '" aria-label="Open ' + esc(book.title) + '">',
-    cover
-      ? '<span class="library-book-card__cover"><img src="' + esc(cover) + '" alt="" loading="lazy"></span>'
-      : '<span class="library-book-card__cover library-book-card__cover--empty"><span>✒</span></span>',
-    '<span class="library-book-card__copy"><strong>' + esc(book.title) + '</strong>',
-    '<small>' + esc(book.author || 'Author not set') + '</small>',
-    '<span class="library-book-card__description">' + esc(bookDescription(book)) + '</span>',
-    '<span class="library-book-card__meta"><span class="library-status library-status--' + statusClass(book.status) + '">' + esc(statusLabel(book.status)) + '</span>' +
-      genresOf(book).slice(0, 2).map(genre => '<span class="library-tag">' + esc(genre) + '</span>').join('') +
-      (series ? '<span class="library-tag library-tag--series">' + esc(series) + '</span>' : '') +
-    '</span></span><span class="library-book-card__chevron" aria-hidden="true">›</span></button>',
-    '<div class="library-book-card__actions">',
-    trash
-      ? '<button type="button" class="text-button" data-library-action="restore-book" data-book-id="' + esc(book.id) + '">Restore</button>'
-      : '<button type="button" class="text-button" data-library-action="edit-book" data-book-id="' + esc(book.id) + '">Edit</button>' +
-        '<button type="button" class="text-button text-button--danger" data-library-action="trash-book" data-book-id="' + esc(book.id) + '">Move to Trash</button>',
-    '</div></article>',
-  ].join('');
-}
-
-function renderLibrary(state) {
-  if (state.loading) {
-    return pageHeading('Your library', 'Preparing your local collection…') +
-      '<section class="empty-state empty-state--compact"><span class="app-state-spinner" aria-hidden="true"></span><p>Reading your books and series.</p></section>';
-  }
-  if (state.loadError) {
-    return pageHeading('Your library', 'Your collection could not be opened.') +
-      '<section class="empty-state empty-state--compact"><p>' + esc(state.loadError) + '</p><button class="button button--primary" type="button" data-library-action="retry">Try again</button></section>';
-  }
-
-  const seriesById = new Map(state.series.map(item => [item.id, item]));
-  const activeBooks = state.books.filter(book => Boolean(book.deletedAt) === state.showTrash);
-  const query = state.filters.query.trim().toLowerCase();
-  let filtered = activeBooks.filter(book => {
-    const seriesName = book.seriesId ? (seriesById.get(book.seriesId)?.title ?? '') : '';
-    const searchable = [book.title, book.author, bookDescription(book), ...genresOf(book), seriesName].join(' ').toLowerCase();
-    if (query && !searchable.includes(query)) return false;
-    if (state.filters.status !== 'all' && book.status !== state.filters.status) return false;
-    if (state.filters.genre !== 'all' && !genresOf(book).includes(state.filters.genre)) return false;
-    if (state.filters.series !== 'all' && (book.seriesId ?? '') !== state.filters.series) return false;
-    return true;
+async function storageSnapshot(page) {
+  return page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const [books, chapters, editions, bibles, series] = await Promise.all([
+      storage.repository('books').getAll(),
+      storage.repository('chapters').getAll(),
+      storage.repository('editions').getAll(),
+      storage.repository('storyBible').getAll(),
+      storage.repository('series').getAll(),
+    ]);
+    await storage.close();
+    return { books, chapters, editions, bibles, series };
   });
-
-  const sorters = {
-    updated: (a, b) => String(b.updatedAt ?? b.createdAt ?? '').localeCompare(String(a.updatedAt ?? a.createdAt ?? '')),
-    title: (a, b) => String(a.title).localeCompare(String(b.title)),
-    author: (a, b) => String(a.author ?? '').localeCompare(String(b.author ?? '')),
-    created: (a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? '')),
-  };
-  filtered.sort(sorters[state.filters.sort] ?? sorters.updated);
-
-  const genres = [...new Set(activeBooks.flatMap(genresOf))].sort((a, b) => a.localeCompare(b));
-  const bookRows = filtered.length
-    ? filtered.map(book => renderBookCard(book, seriesById, state.showTrash)).join('')
-    : '<section class="library-empty"><span class="empty-state__icon">▤</span><h2>' +
-      (state.showTrash ? 'Trash is empty.' : query || state.filters.status !== 'all' || state.filters.genre !== 'all' || state.filters.series !== 'all' ? 'No books match these filters.' : 'Your library starts here.') +
-      '</h2><p>' + (state.showTrash ? 'Books you move here stay recoverable until you restore them.' : 'Create your first book, or add a series to organise related stories.') + '</p>' +
-      (!state.showTrash ? '<button class="button button--primary" type="button" data-library-action="new-book">Create your first book</button>' : '') +
-      '</section>';
-
-  const seriesRows = state.series.length ? state.series.map(item => {
-    const linkedCount = state.books.filter(book => !book.deletedAt && book.seriesId === item.id).length;
-    return '<article class="library-series-row"><span class="library-series-row__mark">▤</span><span class="library-series-row__copy"><strong>' +
-      esc(item.title) + '</strong><small>' + linkedCount + ' book(s) · ' + esc(item.description || 'No description') +
-      '</small></span><button type="button" class="text-button" data-library-action="edit-series" data-series-id="' + esc(item.id) + '">Edit</button>' +
-      '<button type="button" class="text-button text-button--danger" data-library-action="delete-series" data-series-id="' + esc(item.id) + '">Delete</button></article>';
-  }).join('') : '<p class="library-muted">Create a series to group related books. Deleting a series never deletes its books.</p>';
-
-  return [
-    pageHeading('Your library', state.showTrash ? 'Trash.' : 'Your library.', state.showTrash ? 'Restore a book to return it to your collection. Its manuscripts remain intact.' : 'Create books, organise series and keep every story easy to find.'),
-    renderNotice(state.notice, state.noticeError),
-    '<div class="library-toolbar"><div><strong>' + (state.showTrash ? filtered.length + ' in Trash' : state.books.filter(book => !book.deletedAt).length + ' book(s)') +
-      '</strong><small>' + state.series.length + ' series · stored on this device</small></div>',
-    '<div class="library-toolbar__actions">',
-    '<button class="button button--quiet" type="button" data-library-action="toggle-trash">' + (state.showTrash ? 'Back to Library' : 'Trash (' + state.books.filter(book => book.deletedAt).length + ')') + '</button>',
-    state.showTrash ? '' : '<button class="button button--primary" type="button" data-library-action="new-book">＋ New book</button>',
-    '</div></div>',
-    state.showTrash ? '' : renderBookForm(state.editor, state.series),
-    state.showTrash ? '' : renderSeriesForm(state.editor),
-    state.showTrash ? '' : '<section class="library-series-section"><div class="section-heading"><div><h2>Your series</h2><p class="library-muted">Group books without moving their manuscripts.</p></div><button class="text-button" type="button" data-library-action="new-series">＋ New series</button></div>' + seriesRows + '</section>',
-    '<form class="library-filters" data-module-form="library-filters">',
-    '<label class="search-field library-search"><span aria-hidden="true">⌕</span><span class="sr-only">Search books and series</span><input name="query" type="search" value="' + esc(state.filters.query) + '" placeholder="Search title, author, genre…" autocomplete="off"></label>',
-    '<div class="library-filters__row"><label>Status<select name="status">' + optionRows([['all', 'All statuses'], ...STATUS_OPTIONS], state.filters.status) + '</select></label>',
-    '<label>Genre<select name="genre">' + optionRows([['all', 'All genres'], ...genres.map(genre => [genre, genre])], state.filters.genre) + '</select></label>',
-    '<label>Series<select name="series">' + optionRows([['all', 'All series'], ...state.series.map(item => [item.id, item.title])], state.filters.series) + '</select></label>',
-    '<label>Sort<select name="sort">' + optionRows([['updated', 'Recently updated'], ['created', 'Recently created'], ['title', 'Title'], ['author', 'Author']], state.filters.sort) + '</select></label></div>',
-    '<div class="library-filters__actions"><button class="button button--quiet" type="reset" data-library-action="reset-filters">Reset filters</button><button class="button button--primary" type="submit">Apply filters</button></div>',
-    '</form>',
-    '<section class="library-book-list" aria-label="' + (state.showTrash ? 'Books in Trash' : 'Books') + '">' + bookRows + '</section>',
-  ].join('');
 }
 
-function renderBookDetail(state) {
-  if (state.loading) return pageHeading('BOOK WORKSPACE', 'Loading book…');
-  const book = state.books.find(item => item.id === state.activeBookId);
-  if (!book || book.deletedAt) {
-    return pageHeading('BOOK WORKSPACE', 'Book not found.', 'Return to your library and choose a book.');
-  }
-  const seriesName = state.series.find(item => item.id === book.seriesId)?.title;
-  const cover = safeCover(book.cover);
-  return [
-    pageHeading('BOOK WORKSPACE', book.title, book.author || 'Author not set'),
-    renderNotice(state.notice, state.noticeError),
-    '<section class="library-detail-hero">',
-    cover ? '<img class="library-detail-cover" src="' + esc(cover) + '" alt="" loading="lazy">' : '<div class="library-detail-cover library-detail-cover--empty">✒</div>',
-    '<div class="library-detail-copy"><span class="library-status library-status--' + statusClass(book.status) + '">' + esc(statusLabel(book.status)) + '</span>',
-    '<h2>' + esc(book.title) + '</h2><p>' + esc(bookDescription(book)) + '</p>',
-    '<div class="library-tag-row">' + genresOf(book).map(genre => '<span class="library-tag">' + esc(genre) + '</span>').join('') +
-      (seriesName ? '<span class="library-tag library-tag--series">' + esc(seriesName) + '</span>' : '') + '</div>',
-    '<button class="button button--quiet" type="button" data-library-action="edit-active-book">Edit book details</button></div></section>',
-    '<section class="library-detail-links"><div class="section-heading"><div><h2>Continue with this book</h2><p class="library-muted">These workspaces will use this selected book.</p></div></div>',
-    '<button class="feature-row" type="button" data-route="chapters"><span class="feature-icon">☷</span><span class="feature-copy"><strong>Chapters & manuscript</strong><span>Open the writing workspace for this book.</span></span><span class="feature-chevron">›</span></button>',
-    '<button class="feature-row" type="button" data-route="editions"><span class="feature-icon">▧</span><span class="feature-copy"><strong>Editions</strong><span>Manage translations and alternate versions.</span></span><span class="feature-chevron">›</span></button>',
-    '<button class="feature-row" type="button" data-route="story-bible"><span class="feature-icon">◈</span><span class="feature-copy"><strong>Story Bible</strong><span>Characters, world details and established canon.</span></span><span class="feature-chevron">›</span></button>',
-    '<button class="feature-row" type="button" data-route="notes"><span class="feature-icon">✎</span><span class="feature-copy"><strong>Notes & planning</strong><span>Collect ideas and plan the next steps.</span></span><span class="feature-chevron">›</span></button>',
-    '</section>',
-    '<button class="text-button text-button--danger library-detail-trash" type="button" data-library-action="trash-active-book">Move book to Trash</button>',
-  ].join('');
-}
+test.beforeEach(async ({ page }) => {
+  await openLibrary(page);
+});
 
-function splitGenres(value) {
-  return [...new Set(String(value ?? '').split(',').map(item => item.trim()).filter(Boolean))];
-}
+test('creates books and series, links them, and opens book-level module navigation', async ({ page }) => {
+  await page.getByRole('button', { name: /New series/ }).click();
+  const seriesForm = page.locator('form[data-module-form="library-series"]');
+  await seriesForm.locator('[name="title"]').fill('The Rainford Cycle');
+  await seriesForm.locator('[name="description"]').fill('Stories set around Rainford City.');
+  await seriesForm.getByRole('button', { name: 'Create series' }).click();
+  await expect(page.getByText('The Rainford Cycle')).toBeVisible();
 
-export function createLibraryModule({ storage, migration = Promise.resolve() } = {}) {
-  const service = createLibraryService({ storage });
-  const subscribers = new Set();
-  let navigation = null;
-  const state = {
-    books: [],
-    series: [],
-    loading: true,
-    loadError: null,
-    editor: null,
-    activeBookId: null,
-    showTrash: false,
-    notice: '',
-    noticeError: false,
-    filters: { query: '', status: 'all', genre: 'all', series: 'all', sort: 'updated' },
-  };
+  await page.getByRole('button', { name: /New book/ }).click();
+  const bookForm = page.locator('form[data-module-form="library-book"]');
+  await bookForm.locator('[name="title"]').fill('Midnight Circuit');
+  await bookForm.locator('[name="author"]').fill('I. Khan');
+  await bookForm.locator('[name="description"]').fill('A driver finds a second life after midnight.');
+  await bookForm.locator('[name="genres"]').fill('Action, Urban Fantasy');
+  await bookForm.locator('[name="status"]').selectOption('planned');
+  await bookForm.locator('[name="seriesId"]').selectOption({ label: 'The Rainford Cycle' });
+  await bookForm.getByRole('button', { name: 'Create book' }).click();
 
-  function emit() {
-    for (const subscriber of subscribers) subscriber();
-  }
+  const card = page.getByRole('article').filter({ has: page.getByRole('button', { name: 'Open Midnight Circuit' }) });
+  await expect(card).toBeVisible();
+  await expect(card.getByText('The Rainford Cycle')).toBeVisible();
+  await expect(card.getByText('Action')).toBeVisible();
 
-  function setNotice(message, error = false) {
-    state.notice = message;
-    state.noticeError = error;
-  }
+  await card.getByRole('button', { name: 'Open Midnight Circuit' }).click();
+  await expect(page.getByRole('heading', { name: 'Midnight Circuit' })).toBeVisible();
+  await expect(page.getByText('A driver finds a second life after midnight.')).toBeVisible();
+  await page.getByRole('button', { name: /Chapters & manuscript/ }).click();
+  await expect(page.getByRole('heading', { name: 'Chapters.' })).toBeVisible();
+  await expect(page).toHaveURL(/#chapters$/);
+});
 
-  async function refresh() {
-    try {
-      const [books, series] = await Promise.all([
-        service.listBooks({ includeTrash: true }),
-        service.listSeries(),
-      ]);
-      state.books = books;
-      state.series = series;
-      state.loading = false;
-      state.loadError = null;
-    } catch (error) {
-      state.loading = false;
-      state.loadError = error.message || String(error);
-    }
-    emit();
-  }
+test('edits series metadata without changing its linked books', async ({ page }) => {
+  await page.getByRole('button', { name: /New series/ }).click();
+  let form = page.locator('form[data-module-form="library-series"]');
+  await form.locator('[name="title"]').fill('First Draft Series');
+  await form.locator('[name="description"]').fill('Original series description.');
+  await form.getByRole('button', { name: 'Create series' }).click();
 
-  async function initialize() {
-    state.loading = true;
-    emit();
-    await Promise.resolve(migration).catch(() => {});
-    await refresh();
-  }
+  await page.getByRole('button', { name: /New book/ }).click();
+  const bookForm = page.locator('form[data-module-form="library-book"]');
+  await bookForm.locator('[name="title"]').fill('Series Member');
+  await bookForm.locator('[name="seriesId"]').selectOption({ label: 'First Draft Series' });
+  await bookForm.getByRole('button', { name: 'Create book' }).click();
 
-  function openBook(id) {
-    if (!state.books.some(book => book.id === id && !book.deletedAt)) return false;
-    state.activeBookId = id;
-    state.editor = null;
-    navigation?.navigate('library-book');
-    emit();
-    return true;
-  }
+  const before = await storageSnapshot(page);
+  const bookId = before.books.find(book => book.title === 'Series Member')?.id;
+  const seriesId = before.series.find(item => item.title === 'First Draft Series')?.id;
+  expect(before.books.find(book => book.id === bookId)?.seriesId).toBe(seriesId);
 
-  async function submitBook(form) {
-    const data = new FormData(form);
-    await service.saveBook({
-      id: data.get('id') || undefined,
-      title: data.get('title'),
-      author: data.get('author'),
-      description: data.get('description'),
-      cover: data.get('cover'),
-      genres: splitGenres(data.get('genres')),
-      status: data.get('status'),
-      seriesId: data.get('seriesId'),
+  const seriesRow = page.locator('.library-series-row').filter({ hasText: 'First Draft Series' });
+  await seriesRow.getByRole('button', { name: 'Edit' }).click();
+  form = page.locator('form[data-module-form="library-series"]');
+  await form.locator('[name="title"]').fill('Revised Series Name');
+  await form.locator('[name="description"]').fill('Updated collection description.');
+  await form.getByRole('button', { name: 'Save series' }).click();
+
+  const after = await storageSnapshot(page);
+  expect(after.series.find(item => item.id === seriesId)).toMatchObject({
+    title: 'Revised Series Name',
+    description: 'Updated collection description.',
+  });
+  expect(after.books.find(book => book.id === bookId)?.seriesId).toBe(seriesId);
+});
+
+test('search, status/genre/series filters and sorting operate on the saved collection', async ({ page }) => {
+  await page.getByRole('button', { name: /New series/ }).click();
+  const seriesForm = page.locator('form[data-module-form="library-series"]');
+  await seriesForm.locator('[name="title"]').fill('Northbound');
+  await seriesForm.getByRole('button', { name: 'Create series' }).click();
+
+  await page.getByRole('button', { name: /New book/ }).click();
+  let form = page.locator('form[data-module-form="library-book"]');
+  await form.locator('[name="title"]').fill('Amber Station');
+  await form.locator('[name="author"]').fill('Leena');
+  await form.locator('[name="genres"]').fill('Mystery');
+  await form.locator('[name="status"]').selectOption('completed');
+  await form.locator('[name="seriesId"]').selectOption({ label: 'Northbound' });
+  await form.getByRole('button', { name: 'Create book' }).click();
+
+  await page.getByRole('button', { name: /New book/ }).click();
+  form = page.locator('form[data-module-form="library-book"]');
+  await form.locator('[name="title"]').fill('Blue Orchard');
+  await form.locator('[name="author"]').fill('Mira');
+  await form.locator('[name="genres"]').fill('Romance');
+  await form.locator('[name="status"]').selectOption('idea');
+  await form.getByRole('button', { name: 'Create book' }).click();
+
+  const filters = page.locator('form[data-module-form="library-filters"]');
+  await filters.locator('[name="query"]').fill('Amber');
+  await filters.locator('[name="status"]').selectOption('completed');
+  await filters.locator('[name="genre"]').selectOption('Mystery');
+  await filters.locator('[name="series"]').selectOption({ label: 'Northbound' });
+  await filters.locator('[name="sort"]').selectOption('title');
+  await filters.getByRole('button', { name: 'Apply filters' }).click();
+
+  await expect(page.getByRole('button', { name: 'Open Amber Station' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open Blue Orchard' })).toHaveCount(0);
+
+  const updatedFilters = page.locator('form[data-module-form="library-filters"]');
+  await updatedFilters.locator('[name="query"]').fill('does-not-exist');
+  await updatedFilters.getByRole('button', { name: 'Apply filters' }).click();
+  await expect(page.getByRole('heading', { name: 'No books match these filters.' })).toBeVisible();
+});
+
+test('editing book metadata preserves unknown metadata, manuscript chapters, editions and Story Bible', async ({ page }) => {
+  await createBook(page, { title: 'The Quiet Engine' });
+  const seeded = await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const books = storage.repository('books');
+    const book = (await books.getAll()).find(record => record.title === 'The Quiet Engine');
+    await books.put({
+      ...book,
+      protectedProjectMetadata: { canonLock: true, originalSource: 'author-import' },
     });
-    state.editor = null;
-    setNotice(data.get('id') ? 'Book details saved. Manuscript content was left untouched.' : 'Book created.');
-    await refresh();
-  }
-
-  async function submitSeries(form) {
-    const data = new FormData(form);
-    await service.saveSeries({
-      id: data.get('id') || undefined,
-      title: data.get('title'),
-      description: data.get('description'),
+    await storage.repository('chapters').put({
+      id: 'quiet-chapter-1', bookId: book.id, title: 'Chapter One', text: '<p>Original manuscript body.</p>',
+      wordCount: 4,
     });
-    state.editor = null;
-    setNotice(data.get('id') ? 'Series details saved.' : 'Series created.');
-    await refresh();
-  }
-
-  async function submitFilters(form) {
-    const data = new FormData(form);
-    state.filters = {
-      query: String(data.get('query') ?? ''),
-      status: String(data.get('status') ?? 'all'),
-      genre: String(data.get('genre') ?? 'all'),
-      series: String(data.get('series') ?? 'all'),
-      sort: String(data.get('sort') ?? 'updated'),
-    };
-    state.notice = '';
-    emit();
-  }
-
-  async function handleClick(event, context = {}) {
-    const button = event.target.closest?.('[data-library-action]');
-    if (!button) return;
-    const action = button.dataset.libraryAction;
-    const bookId = button.dataset.bookId;
-    const seriesId = button.dataset.seriesId;
-    event.preventDefault();
-
-    try {
-      switch (action) {
-        case 'new-book':
-          state.editor = { type: 'book', record: null };
-          break;
-        case 'edit-book':
-          state.editor = { type: 'book', record: state.books.find(book => book.id === bookId) ?? null };
-          break;
-        case 'edit-active-book':
-          state.editor = { type: 'book', record: state.books.find(book => book.id === state.activeBookId) ?? null };
-          navigation?.navigate('library');
-          break;
-        case 'new-series':
-          state.editor = { type: 'series', record: null };
-          break;
-        case 'edit-series':
-          state.editor = { type: 'series', record: state.series.find(item => item.id === seriesId) ?? null };
-          break;
-        case 'close-editor':
-          state.editor = null;
-          break;
-        case 'open-book':
-          openBook(bookId);
-          return;
-        case 'trash-book':
-        case 'trash-active-book':
-          await service.moveBookToTrash(action === 'trash-active-book' ? state.activeBookId : bookId);
-          setNotice('Moved to Trash. Chapters, editions and Story Bible records were preserved.');
-          state.editor = null;
-          if (action === 'trash-active-book') navigation?.navigate('library');
-          await refresh();
-          return;
-        case 'restore-book':
-          await service.restoreBook(bookId);
-          setNotice('Book restored to your library.');
-          await refresh();
-          return;
-        case 'delete-series': {
-          const linked = state.books.filter(book => !book.deletedAt && book.seriesId === seriesId).length;
-          await service.deleteSeries(seriesId);
-          setNotice(linked
-            ? 'Series deleted. ' + linked + ' book(s) remain in your library as standalone books.'
-            : 'Series deleted. No books or manuscripts were removed.');
-          await refresh();
-          return;
-        }
-        case 'toggle-trash':
-          state.showTrash = !state.showTrash;
-          state.editor = null;
-          state.notice = '';
-          break;
-        case 'reset-filters':
-          state.filters = { query: '', status: 'all', genre: 'all', series: 'all', sort: 'updated' };
-          break;
-        case 'retry':
-          await refresh();
-          return;
-        default:
-          return;
-      }
-      emit();
-    } catch (error) {
-      setNotice(error.message || String(error), true);
-      emit();
-    }
-  }
-
-  async function handleSubmit(event) {
-    const form = event.target.closest?.('form[data-module-form]');
-    if (!form) return;
-    const type = form.dataset.moduleForm;
-    event.preventDefault();
-    try {
-      if (type === 'library-book') await submitBook(form);
-      else if (type === 'library-series') await submitSeries(form);
-      else if (type === 'library-filters') await submitFilters(form);
-    } catch (error) {
-      setNotice(error.message || String(error), true);
-      emit();
-    }
-  }
-
-  const descriptor = Object.freeze({
-    id: 'module-03-library',
-    name: 'Library Management',
-    version: '1.0.0',
-    routes: [
-      {
-        id: 'library-book',
-        title: 'Book details',
-        module: '03',
-        kind: 'library-book',
-        backTo: 'library',
-        description: 'Book metadata, series and module navigation.',
-      },
-    ],
-    screens: {
-      library: () => renderLibrary(state),
-      'library-book': () => renderBookDetail(state),
-    },
+    await storage.repository('editions').put({
+      id: 'quiet-edition-1', bookId: book.id, title: 'English Edition', language: 'en',
+    });
+    await storage.repository('storyBible').put({
+      id: 'quiet-bible-1', bookId: book.id, sections: { protagonist: 'A careful mechanic.' },
+    });
+    await storage.close();
+    return book.id;
   });
 
-  return Object.freeze({
-    descriptor,
-    initialize,
-    refresh,
-    setNavigation(controller) { navigation = controller; },
-    subscribe(callback) { subscribers.add(callback); return () => subscribers.delete(callback); },
-    handleClick,
-    handleSubmit,
-    getActiveBookId: () => state.activeBookId,
-    openBook,
-    async getActiveBook() {
-      if (!state.activeBookId) return null;
-      return service.getBook(state.activeBookId);
-    },
-    get state() {
-      return {
-        books: state.books.map(book => structuredClone(book)),
-        series: state.series.map(item => structuredClone(item)),
-        activeBookId: state.activeBookId,
-      };
-    },
+  await page.getByRole('button', { name: 'Edit' }).click();
+  const form = page.locator('form[data-module-form="library-book"]');
+  await form.locator('[name="title"]').fill('The Quiet Engine — Revised');
+  await form.locator('[name="description"]').fill('The revised synopsis.');
+  await form.locator('[name="genres"]').fill('Literary, Mystery');
+  await form.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByRole('button', { name: 'Open The Quiet Engine — Revised' })).toBeVisible();
+
+  const snapshot = await storageSnapshot(page);
+  const book = snapshot.books.find(record => record.id === seeded);
+  expect(book.title).toBe('The Quiet Engine — Revised');
+  expect(book.description).toBe('The revised synopsis.');
+  expect(book.protectedProjectMetadata).toEqual({ canonLock: true, originalSource: 'author-import' });
+  expect(snapshot.chapters).toContainEqual(expect.objectContaining({
+    id: 'quiet-chapter-1',
+    bookId: seeded,
+    text: '<p>Original manuscript body.</p>',
+    wordCount: 4,
+  }));
+  expect(snapshot.editions).toContainEqual(expect.objectContaining({
+    id: 'quiet-edition-1',
+    bookId: seeded,
+    language: 'en',
+  }));
+  expect(snapshot.bibles).toContainEqual(expect.objectContaining({
+    id: 'quiet-bible-1',
+    bookId: seeded,
+    sections: { protagonist: 'A careful mechanic.' },
+  }));
+});
+
+test('moving a book to Trash and restoring it never deletes its associated writing data', async ({ page }) => {
+  await createBook(page, { title: 'Saved Manuscript' });
+  const bookId = await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const book = (await storage.repository('books').getAll()).find(record => record.title === 'Saved Manuscript');
+    await storage.repository('chapters').put({ id: 'saved-chapter', bookId: book.id, title: 'Saved chapter', text: 'Keep me.' });
+    await storage.repository('editions').put({ id: 'saved-edition', bookId: book.id, title: 'Original edition' });
+    await storage.repository('storyBible').put({ id: 'saved-bible', bookId: book.id, sections: { world: 'Do not remove.' } });
+    await storage.close();
+    return book.id;
   });
-}
+
+  const card = page.getByRole('article').filter({ has: page.getByRole('button', { name: 'Open Saved Manuscript' }) });
+  await card.getByRole('button', { name: 'Move to Trash' }).click();
+  await expect(page.getByRole('button', { name: 'Open Saved Manuscript' })).toHaveCount(0);
+  await expect(page.getByText(/Chapters, editions and Story Bible records were preserved/)).toBeVisible();
+
+  await page.getByRole('button', { name: /Trash/ }).click();
+  await expect(page.getByRole('button', { name: 'Open Saved Manuscript' })).toBeVisible();
+  await page.getByRole('button', { name: 'Restore' }).click();
+  await expect(page.getByRole('button', { name: 'Open Saved Manuscript' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Back to Library' }).click();
+  await expect(page.getByRole('button', { name: 'Open Saved Manuscript' })).toBeVisible();
+
+  const snapshot = await storageSnapshot(page);
+  expect(snapshot.books.find(book => book.id === bookId)?.deletedAt).toBeUndefined();
+  expect(snapshot.chapters).toContainEqual(expect.objectContaining({ id: 'saved-chapter', bookId, text: 'Keep me.' }));
+  expect(snapshot.editions).toContainEqual(expect.objectContaining({ id: 'saved-edition', bookId }));
+  expect(snapshot.bibles).toContainEqual(expect.objectContaining({ id: 'saved-bible', bookId }));
+});
+
+test('deleting a series keeps its books and turns them into standalone books', async ({ page }) => {
+  await page.getByRole('button', { name: /New series/ }).click();
+  const seriesForm = page.locator('form[data-module-form="library-series"]');
+  await seriesForm.locator('[name="title"]').fill('Delete Me Series');
+  await seriesForm.getByRole('button', { name: 'Create series' }).click();
+
+  await page.getByRole('button', { name: /New book/ }).click();
+  const bookForm = page.locator('form[data-module-form="library-book"]');
+  await bookForm.locator('[name="title"]').fill('Book Stays');
+  await bookForm.locator('[name="seriesId"]').selectOption({ label: 'Delete Me Series' });
+  await bookForm.getByRole('button', { name: 'Create book' }).click();
+  const bookId = await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const book = (await storage.repository('books').getAll()).find(record => record.title === 'Book Stays');
+    await storage.repository('chapters').put({ id: 'series-child-chapter', bookId: book.id, title: 'Kept chapter', text: 'Still here.' });
+    await storage.close();
+    return book.id;
+  });
+
+  const seriesRow = page.locator('.library-series-row').filter({ hasText: 'Delete Me Series' });
+  await seriesRow.getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByText(/books remain in your library as standalone books/)).toBeVisible();
+  await expect(page.getByText('Delete Me Series')).toHaveCount(0);
+
+  const snapshot = await storageSnapshot(page);
+  const book = snapshot.books.find(record => record.id === bookId);
+  expect(book).toBeTruthy();
+  expect(book.seriesId).toBeUndefined();
+  expect(snapshot.chapters).toContainEqual(expect.objectContaining({
+    id: 'series-child-chapter',
+    bookId,
+    text: 'Still here.',
+  }));
+});
+
+test('the library and book details survive a page reload', async ({ page }) => {
+  await createBook(page, { title: 'Reload Keeps My Book' });
+  await page.reload();
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Library' }).click();
+  await expect(page.getByRole('button', { name: 'Open Reload Keeps My Book' })).toBeVisible();
+  await page.getByRole('button', { name: 'Open Reload Keeps My Book' }).click();
+  await expect(page.getByRole('heading', { name: 'Reload Keeps My Book' })).toBeVisible();
+});
