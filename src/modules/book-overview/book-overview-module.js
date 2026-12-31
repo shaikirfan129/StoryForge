@@ -182,12 +182,15 @@ function renderChapterRow(chapter, index, wordCount) {
     '<span class="book-overview-list-row__status">' + (wordCount > 0 ? 'Written' : 'Outline') + '</span></div>';
 }
 
-function renderEditionRow(edition) {
+function renderEditionRow(edition, activeEditionId) {
   const title = edition.title || edition.name || 'Untitled edition';
   const language = edition.languageName || edition.language || edition.locale || '';
+  const isActive = edition.id === activeEditionId;
+  const isArchived = Boolean(edition.archivedAt) || edition.status === 'archived';
+  const marker = isArchived ? 'Archived' : isActive ? 'Active edition' : edition.isDefault ? 'Default' : 'Saved';
   return '<div class="book-overview-list-row"><span class="book-overview-list-row__number">▧</span>' +
     '<span class="book-overview-list-row__copy"><strong>' + esc(title) + '</strong><small>' +
-    esc(language || edition.status || 'Edition') + '</small></span><span class="book-overview-list-row__status">Saved</span></div>';
+    esc(language || edition.status || 'Edition') + '</small></span><span class="book-overview-list-row__status">' + esc(marker) + '</span></div>';
 }
 
 function renderRecentActivity(items) {
@@ -206,7 +209,7 @@ function renderBookOverview(state, activeBookId) {
   }
   if (state.loading || state.error || !state.book) return renderEmpty(state);
 
-  const { book, series, chapters, editions, storyBible, progress, recentActivity } = state;
+  const { book, series, chapters, editions, storyBible, progress, recentActivity, activeEdition } = state;
   const cover = safeCover(book.cover);
   const genres = genreList(book);
   const chapterRows = chapters.length
@@ -215,7 +218,7 @@ function renderBookOverview(state, activeBookId) {
     ).join('')
     : '<div class="book-overview-empty-note">No chapters saved yet. Open Chapters to start organising this manuscript.</div>';
   const editionRows = editions.length
-    ? editions.slice(0, 4).map(renderEditionRow).join('')
+    ? editions.slice(0, 4).map(edition => renderEditionRow(edition, activeEdition?.id)).join('')
     : '<div class="book-overview-empty-note">No editions yet. Your original book can be developed before adding translations or alternate versions.</div>';
   const bibleCount = storyBible.reduce((sum, record) => sum + storyBibleSectionCount(record), 0);
   const bibleSummary = storyBible.length
@@ -231,6 +234,7 @@ function renderBookOverview(state, activeBookId) {
     '<h2>' + esc(book.title) + '</h2>',
     book.author ? '<p class="book-overview-author">by ' + esc(book.author) + '</p>' : '',
     '<p class="book-overview-description">' + esc(book.description || book.synopsis || 'Add a description from Library to capture what this story is about.') + '</p>',
+    activeEdition ? '<p class="book-overview-current-edition">Current manuscript edition: <strong>' + esc(activeEdition.title) + '</strong></p>' : '',
     '<div class="book-overview-tags">' + genres.map(genre => '<span class="library-tag">' + esc(genre) + '</span>').join('') +
       (series ? '<span class="library-tag library-tag--series">' + esc(series.title) + '</span>' : '') + '</div>',
     '<button type="button" class="text-button" data-route="library">Edit book information in Library</button>',
@@ -265,6 +269,7 @@ export function createBookOverviewModule({
   storage,
   library,
   appState = null,
+  editionManagement = null,
   migration = Promise.resolve(),
 } = {}) {
   if (!storage?.repository || !library?.getActiveBookId || !library?.getActiveBook) {
@@ -280,6 +285,7 @@ export function createBookOverviewModule({
     chapters: [],
     editions: [],
     storyBible: [],
+    activeEdition: null,
     availableBooks: [],
     progress: calculateWritingProgress([]),
     recentActivity: [],
@@ -317,6 +323,7 @@ export function createBookOverviewModule({
         state.chapters = [];
         state.editions = [];
         state.storyBible = [];
+        state.activeEdition = null;
         state.progress = calculateWritingProgress([]);
         state.recentActivity = [];
         state.loading = false;
@@ -324,6 +331,8 @@ export function createBookOverviewModule({
         return;
       }
 
+      await editionManagement?.refresh?.();
+      const activeEditionId = editionManagement?.getActiveEditionId?.() ?? null;
       const [book, allChapters, allEditions, allStoryBible] = await Promise.all([
         library.getActiveBook(),
         storage.repository('chapters').getAll(),
@@ -339,6 +348,7 @@ export function createBookOverviewModule({
         state.chapters = [];
         state.editions = [];
         state.storyBible = [];
+        state.activeEdition = null;
         state.progress = calculateWritingProgress([]);
         state.recentActivity = [];
         state.loading = false;
@@ -347,7 +357,9 @@ export function createBookOverviewModule({
         return;
       }
 
-      const chapters = allChapters.filter(record => record.bookId === activeBookId);
+      const chapters = allChapters.filter(record =>
+        record.bookId === activeBookId && (!activeEditionId || record.editionId === activeEditionId),
+      );
       const editions = allEditions.filter(record => record.bookId === activeBookId);
       const storyBible = allStoryBible.filter(record => record.bookId === activeBookId);
       const series = book.seriesId ? await storage.repository('series').get(book.seriesId) : null;
@@ -359,6 +371,7 @@ export function createBookOverviewModule({
       state.chapters = chapters;
       state.editions = editions;
       state.storyBible = storyBible;
+      state.activeEdition = editionManagement?.getActiveEdition?.() ?? null;
       state.progress = calculateWritingProgress(chapters);
       state.recentActivity = buildRecentActivity(book, chapters, editions, storyBible);
       state.loading = false;
@@ -442,6 +455,7 @@ export function createBookOverviewModule({
         editions: state.editions.map(record => structuredClone(record)),
         storyBible: state.storyBible.map(record => structuredClone(record)),
         progress: { ...state.progress },
+        activeEdition: state.activeEdition ? structuredClone(state.activeEdition) : null,
       };
     },
   });

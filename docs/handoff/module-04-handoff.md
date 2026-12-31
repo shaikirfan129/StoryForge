@@ -71,3 +71,8 @@ Module 05 — Edition Management is next. It can build the full edition workflow
 - Tested PR head: `867ca8724f42d80c7856deeadfb72204b9888a20`
 - Squash merge: `954209aaadf75e881b573990621a1397d3ee7e7c`
 - Latest-head CI run #71 (`52908624302`): 31 unit, 41 mobile Chromium and 5 static-host tests passed; syntax checks and production build passed.
+
+
+## Module 05 integration
+
+Book Overview is edition-aware: chapter statistics and recent chapter activity follow runtime.editionManagement.getActiveEditionId(). The editions preview remains book-wide. Switching editions does not rewrite the records read by this screen.

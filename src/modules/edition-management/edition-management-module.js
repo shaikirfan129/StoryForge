@@ -632,7 +632,7 @@ export function createEditionManagementModule({
   }
 
   const descriptor = Object.freeze({
-    id: 'module-05-edition-management',
+    id: 'module-05-editions',
     name: 'Edition Management',
     version: '1.0.0',
     screens: {

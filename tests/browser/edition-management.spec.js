@@ -124,6 +124,13 @@ test('edits metadata, sets a default, archives and restores without deleting edi
   await form.getByRole('button', { name: 'Save edition' }).click();
   await expect(page.getByText('Updated edition description.')).toBeVisible();
 
+  await seedChapter(page, {
+    id: 'archived-edition-chapter',
+    bookId: ids.bookId,
+    editionId: ids.secondId,
+    title: 'Chapter kept through archive',
+    text: 'This manuscript must remain saved while its edition is archived.',
+  });
   await page.locator('[data-edition-action="default"][data-edition-id="' + ids.secondId + '"]').click();
   await expect(page.getByText('Default opening edition').first()).toBeVisible();
 
@@ -134,6 +141,15 @@ test('edits metadata, sets a default, archives and restores without deleting edi
   await archived.getByRole('button', { name: 'Restore' }).click();
   await expect(archived.getByText('Archived')).toHaveCount(0);
   await expect(archived.getByRole('button', { name: 'Switch to Revised Edition' })).toBeVisible();
+  const retained = await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const chapter = await storage.repository('chapters').get('archived-edition-chapter');
+    await storage.close();
+    return chapter;
+  });
+  expect(retained.text).toBe('This manuscript must remain saved while its edition is archived.');
+  expect(retained.editionId).toBe(ids.secondId);
 
   const book = await page.evaluate(async id => {
     const { createStorageService } = await import('/src/storage/index.js');

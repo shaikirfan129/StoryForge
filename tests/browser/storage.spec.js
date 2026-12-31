@@ -32,7 +32,7 @@ test('uses a versioned IndexedDB schema and rejects incomplete records', async (
     await storage.close();
     return { version: database.version, stores, expected: DATA_STORES, rejected };
   }, name);
-  expect(result.version).toBe(2);
+  expect(result.version).toBe(3);
   expect(result.stores).toEqual(expect.arrayContaining(['books', 'series', 'chapters', 'editions', 'storyBible', 'recovery', 'metadata']));
   expect(result.rejected).toBe(true);
   await deleteDatabase(page, name);
@@ -117,7 +117,7 @@ test('upgrades the previous StoryForge records database and migrates nested book
     return output;
   }, name);
 
-  expect(result.dbVersion).toBe(2);
+  expect(result.dbVersion).toBe(3);
   expect(result.hasLegacyRecordsStore).toBe(true);
   expect(result.bookTitle).toBe('IndexedDB Legacy Novel');
   expect(result.hasNestedChapters).toBe(false);
@@ -607,4 +607,153 @@ test('API keys are encrypted in a separate vault and excluded from story backups
   expect(result.ciphertextExists).toBe(true);
   await deleteDatabase(page, dataName);
   await deleteDatabase(page, vaultName);
+});
+
+
+test('backup restore remaps default and chapter edition references with their book', async ({ page }) => {
+  const sourceName = await createDatabase(page, 'storyforge-edition-backup-source');
+  const targetName = await createDatabase(page, 'storyforge-edition-backup-target');
+  const result = await page.evaluate(async ({ sourceName, targetName }) => {
+    const { createStorageService, createBackupService } = await import('/src/storage/index.js');
+    const source = createStorageService({ databaseName: sourceName });
+    await source.repository('books').put({
+      id: 'edition-book', title: 'Edition Backup', defaultEditionId: 'edition-standard',
+    });
+    await source.repository('editions').put({
+      id: 'edition-standard', bookId: 'edition-book', title: 'Standard Edition',
+    });
+    await source.repository('editions').put({
+      id: 'edition-telugu', bookId: 'edition-book', title: 'Telugu Edition',
+    });
+    await source.repository('chapters').put({
+      id: 'edition-chapter-1', bookId: 'edition-book', editionId: 'edition-standard',
+      title: 'Original chapter', text: 'Original manuscript text.',
+    });
+    await source.repository('chapters').put({
+      id: 'edition-chapter-2', bookId: 'edition-book', editionId: 'edition-telugu',
+      title: 'Translated chapter', text: 'Translated manuscript text.',
+    });
+    await source.repository('storyBible').put({
+      id: 'edition-bible', bookId: 'edition-book', title: 'Shared canon',
+    });
+    const payload = await createBackupService(source).exportBackup();
+
+    const target = createStorageService({ databaseName: targetName });
+    await target.repository('books').put({ id: 'edition-book', title: 'Existing book' });
+    await target.repository('editions').put({
+      id: 'edition-standard', bookId: 'edition-book', title: 'Existing edition',
+    });
+    const report = await createBackupService(target).importBackup(payload);
+    const books = await target.repository('books').getAll();
+    const editions = await target.repository('editions').getAll();
+    const chapters = await target.repository('chapters').getAll();
+    const bible = await target.repository('storyBible').getAll();
+    const importedBook = books.find(record => record.id !== 'edition-book');
+    const importedEditions = editions.filter(record => record.bookId === importedBook.id);
+    const importedChapters = chapters.filter(record => record.bookId === importedBook.id);
+    const standard = importedEditions.find(record => record.title === 'Standard Edition');
+    await source.close();
+    await target.close();
+    return {
+      importedBookId: importedBook.id,
+      defaultEditionId: importedBook.defaultEditionId,
+      standardEditionId: standard.id,
+      chapterEditionIds: importedChapters.map(record => record.editionId).sort(),
+      expectedEditionIds: importedEditions.map(record => record.id).sort(),
+      allChapterBookIdsMatch: importedChapters.every(record => record.bookId === importedBook.id),
+      bibleHasNoEdition: !Object.hasOwn(bible.find(record => record.bookId === importedBook.id), 'editionId'),
+      remapped: report.remapped.map(item => item.store),
+    };
+  }, { sourceName, targetName });
+  expect(result.defaultEditionId).toBe(result.standardEditionId);
+  expect(result.chapterEditionIds).toEqual(result.expectedEditionIds);
+  expect(result.allChapterBookIdsMatch).toBe(true);
+  expect(result.bibleHasNoEdition).toBe(true);
+  expect(result.remapped).toContain('books');
+  expect(result.remapped).toContain('editions');
+  await deleteDatabase(page, sourceName);
+  await deleteDatabase(page, targetName);
+});
+
+test('rejects chapter edition references owned by another book before writing the backup', async ({ page }) => {
+  const name = await createDatabase(page, 'storyforge-edition-reference-validation');
+  const result = await page.evaluate(async name => {
+    const { createStorageService, createBackupService } = await import('/src/storage/index.js');
+    const storage = createStorageService({ databaseName: name });
+    let rejected = false;
+    try {
+      await createBackupService(storage).importBackup({
+        format: 'storyforge-backup',
+        version: 1,
+        data: {
+          books: [{ id: 'valid-book', title: 'Valid Book' }, { id: 'other-book', title: 'Other Book' }],
+          editions: [{ id: 'other-edition', bookId: 'other-book', title: 'Other edition' }],
+          chapters: [{ id: 'bad-chapter', bookId: 'valid-book', editionId: 'other-edition', title: 'Wrong edition' }],
+        },
+      });
+    } catch { rejected = true; }
+    const counts = {
+      books: await storage.repository('books').count(),
+      editions: await storage.repository('editions').count(),
+      chapters: await storage.repository('chapters').count(),
+    };
+    await storage.close();
+    return { rejected, counts };
+  }, name);
+  expect(result).toEqual({ rejected: true, counts: { books: 0, editions: 0, chapters: 0 } });
+  await deleteDatabase(page, name);
+});
+
+test('assigns legacy chapters without an edition to Standard Edition without changing manuscript fields', async ({ page }) => {
+  const name = await createDatabase(page, 'storyforge-standard-edition-migration');
+  const result = await page.evaluate(async name => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const { createLibraryModule } = await import('/src/modules/library/library-module.js');
+    const { createEditionManagementModule } = await import('/src/modules/edition-management/edition-management-module.js');
+    const storage = createStorageService({ databaseName: name });
+    await storage.repository('books').put({
+      id: 'legacy-edition-book', title: 'Legacy Edition Book',
+      author: 'Original Author', synopsis: 'Keep this book metadata.',
+    });
+    await storage.repository('chapters').put({
+      id: 'legacy-edition-chapter',
+      bookId: 'legacy-edition-book',
+      title: 'Legacy chapter',
+      text: '<p>Keep the original manuscript intact.</p>',
+      wordCount: 7,
+      formatting: { alignment: 'center', emphasis: true },
+    });
+
+    const library = createLibraryModule({ storage, migration: Promise.resolve() });
+    await library.initialize();
+    const editions = createEditionManagementModule({ storage, library, migration: Promise.resolve() });
+    await editions.initialize();
+
+    const book = await storage.repository('books').get('legacy-edition-book');
+    const chapter = await storage.repository('chapters').get('legacy-edition-chapter');
+    const allEditions = await storage.repository('editions').getAll();
+    const standard = allEditions.find(record => record.bookId === book.id && record.title === 'Standard Edition');
+    const result = {
+      defaultEditionId: book.defaultEditionId,
+      standardEditionId: standard?.id,
+      chapterEditionId: chapter.editionId,
+      chapterText: chapter.text,
+      wordCount: chapter.wordCount,
+      formatting: chapter.formatting,
+      chapterId: chapter.id,
+      bookId: chapter.bookId,
+    };
+    editions.destroy();
+    await storage.close();
+    return result;
+  }, name);
+  expect(result.standardEditionId).toBeTruthy();
+  expect(result.defaultEditionId).toBe(result.standardEditionId);
+  expect(result.chapterEditionId).toBe(result.standardEditionId);
+  expect(result.chapterId).toBe('legacy-edition-chapter');
+  expect(result.bookId).toBe('legacy-edition-book');
+  expect(result.chapterText).toBe('<p>Keep the original manuscript intact.</p>');
+  expect(result.wordCount).toBe(7);
+  expect(result.formatting).toEqual({ alignment: 'center', emphasis: true });
+  await deleteDatabase(page, name);
 });

@@ -33,6 +33,14 @@ export function validateRecord(storeName, record) {
       errors.push(`Record field "${field}" must be a valid date string.`);
     }
   }
+  if (storeName === 'books' && record.defaultEditionId !== undefined &&
+      (typeof record.defaultEditionId !== 'string' || record.defaultEditionId.trim() === '')) {
+    errors.push('Record field "defaultEditionId" must be a non-empty string when supplied.');
+  }
+  if (storeName === 'chapters' && record.editionId !== undefined &&
+      (typeof record.editionId !== 'string' || record.editionId.trim() === '')) {
+    errors.push('Record field "editionId" must be a non-empty string when supplied.');
+  }
   if (record.seriesId !== undefined &&
       (typeof record.seriesId !== 'string' || record.seriesId.trim() === '')) {
     errors.push('Record field "seriesId" must be a non-empty string when supplied.');

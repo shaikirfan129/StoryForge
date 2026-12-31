@@ -25,9 +25,11 @@ async function seedBookRecords(page, title = 'The Midnight Archive') {
     const storage = createStorageService();
     const book = (await storage.repository('books').getAll()).find(record => record.title === title);
     const now = Date.now();
+    const activeEditionId = await storage.getMetadata('editions.active:' + book.id);
     await storage.repository('chapters').put({
       id: 'overview-chapter-1',
       bookId: book.id,
+      ...(activeEditionId ? { editionId: activeEditionId } : {}),
       title: 'The First Clue',
       text: '<p>The archive opened at midnight.</p><p>Nothing inside was older than tomorrow.</p>',
       updatedAt: new Date(now - 120000).toISOString(),
@@ -35,6 +37,7 @@ async function seedBookRecords(page, title = 'The Midnight Archive') {
     await storage.repository('chapters').put({
       id: 'overview-chapter-2',
       bookId: book.id,
+      ...(activeEditionId ? { editionId: activeEditionId } : {}),
       title: 'A Map of Silence',
       wordCount: 120,
       text: 'The manuscript body has been saved for this chapter.',
@@ -43,6 +46,7 @@ async function seedBookRecords(page, title = 'The Midnight Archive') {
     await storage.repository('chapters').put({
       id: 'overview-chapter-3',
       bookId: book.id,
+      ...(activeEditionId ? { editionId: activeEditionId } : {}),
       title: 'Unwritten Room',
     });
     await storage.repository('editions').put({
@@ -58,6 +62,14 @@ async function seedBookRecords(page, title = 'The Midnight Archive') {
       title: 'Telugu edition',
       language: 'te',
     });
+    await storage.repository('chapters').put({
+      id: 'inactive-edition-chapter',
+      bookId: book.id,
+      editionId: 'overview-edition-2',
+      title: 'Inactive edition chapter must stay separate',
+      wordCount: 999,
+      text: 'Do not include this text in the active manuscript total.',
+    });
     await storage.repository('storyBible').put({
       id: 'overview-bible-1',
       bookId: book.id,
@@ -67,6 +79,7 @@ async function seedBookRecords(page, title = 'The Midnight Archive') {
     await storage.repository('chapters').put({
       id: 'unrelated-book-chapter',
       bookId: 'another-book',
+      editionId: 'another-edition',
       title: 'Must not appear',
       wordCount: 999,
     });
@@ -102,6 +115,7 @@ test('opens the real book overview with isolated chapter, edition, Story Bible a
   await expect(page.getByText('1 Story Bible record(s) · 2 section(s)')).toBeVisible();
   await expect(page.getByText('Chapter · The First Clue')).toBeVisible();
   await expect(page.getByText('Must not appear')).toHaveCount(0);
+  await expect(chapterPanel.getByText('Inactive edition chapter must stay separate')).toHaveCount(0);
   await expect(page.locator('#app')).toHaveAttribute('data-current-route', 'book-overview');
 });
 
