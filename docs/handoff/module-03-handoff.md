@@ -1,8 +1,9 @@
 # Module 03 — Library Management Handoff
 
-**Status:** Implementation in progress; acceptance validation pending  
-**Branch:** `module-03-library-mainline`  
-**Base:** Current `main` after Module 02 compatibility merge `68dc627a3a3d67181c0151a3557f53898aa8783b` and GitHub Pages startup fix `0ea686fba106ca89b1f67ee0631c3e8c8104ebd6`
+**Status:** Accepted and merged — [PR #36](https://github.com/shaikirfan129/StoryForge/pull/36)  
+**Branch:** `module-03-library-mainline` (merged)  
+**Base:** Current `main` after Module 02 compatibility merge `68dc627a3a3d67181c0151a3557f53898aa8783b` and GitHub Pages startup fix `0ea686fba106ca89b1f67ee0631c3e8c8104ebd6`  
+**Merge:** `35896f5da67c5cfeab7edaac1fa4a2295ef353ed`
 
 ## Delivered in the branch
 
@@ -48,8 +49,16 @@ npm run test:browser:static
 npm run build
 ```
 
-Record the exact latest-head workflow run, test counts and merge SHA here after CI passes. Do not mark Module 03 complete based on the existence of UI screens or a successful build alone.
+Latest-head PR CI is verified in run #65 (`52906042545`): both jobs succeeded. The run passed 28/28 unit tests, 35/35 mobile Chromium browser tests and 5/5 static-host browser tests, along with syntax checks and the production build.
 
 ## Next module
 
-After Module 03 is accepted, Module 04 — Book Overview can replace the future-facing book workspace links with the dedicated book overview experience while consuming `runtime.library.getActiveBook()`.
+Module 04 — Book Overview is next. It can replace the future-facing book workspace link with the dedicated overview experience while consuming `runtime.library.getActiveBook()`.
+
+
+## Final merge record
+
+- PR #36: https://github.com/shaikirfan129/StoryForge/pull/36
+- Tested PR head: `b610114a089a0fdd333c288475369b4d04ff2435`
+- Squash merge: `35896f5da67c5cfeab7edaac1fa4a2295ef353ed`
+- Latest-head CI run #65 (`52906042545`): 28 unit, 35 mobile Chromium and 5 static-host tests passed; syntax checks and production build passed.
