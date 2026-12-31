@@ -30,8 +30,8 @@ test('raw static hosting loads every app module and mounts the Home screen', asy
   expect(failedRequests).toEqual([]);
   expect(assetResponses.length).toBeGreaterThan(2);
   expect(assetResponses.every(asset => asset.status === 200)).toBe(true);
-  expect(assetResponses.some(asset => asset.url.endsWith('/src/main.js'))).toBe(true);
-  expect(assetResponses.some(asset => asset.url.endsWith('/src/styles/base.css'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/main.js?'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/styles/base.css?'))).toBe(true);
 });
 
 test('raw static hosting supports primary tabs and deep-linked detail recovery', async ({ page }) => {
@@ -51,9 +51,34 @@ test('raw static hosting supports primary tabs and deep-linked detail recovery',
 
 
 test('module load failures replace the startup placeholder with a recovery screen', async ({ page }) => {
-  await page.route('**/src/app/bootstrap.js', route => route.abort());
+  await page.route('**/src/app/bootstrap.js*', route => route.abort());
   await page.goto('/StoryForge/');
   await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'error');
   await expect(page.getByRole('heading', { name: 'StoryForge could not start.' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+});
+
+
+test('entry module download failures replace the original startup placeholder', async ({ page }) => {
+  await page.route('**/src/main.js*', route => route.abort());
+  await page.goto('/StoryForge/');
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'error');
+  await expect(page.getByRole('heading', { name: 'StoryForge could not load.' })).toBeVisible();
+  await expect(page.getByText(/could not download or execute/i)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Reload StoryForge' })).toBeVisible();
+});
+
+test('startup watchdog replaces a stalled entry module with a recoverable message', async ({ page }) => {
+  await page.clock.install();
+  await page.route('**/src/main.js*', route => route.fulfill({
+    status: 200,
+    contentType: 'text/javascript',
+    body: '// Simulate a module file that downloads but never starts StoryForge.',
+  }));
+  await page.goto('/StoryForge/');
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'starting');
+  await page.clock.runFor(12_100);
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'error');
+  await expect(page.getByRole('heading', { name: 'StoryForge could not load.' })).toBeVisible();
+  await expect(page.getByText(/did not finish loading/i)).toBeVisible();
 });
