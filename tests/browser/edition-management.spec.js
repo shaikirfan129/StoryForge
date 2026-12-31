@@ -42,7 +42,7 @@ test('creates independent editions and switching never overwrites another manusc
     id: 'edition-standard-chapter',
     bookId: context.bookId,
     editionId: context.standardEditionId,
-    title: 'Original manuscript',
+    title: 'Original manuscript chapter',
     text: 'The original edition must remain unchanged.',
   });
 
@@ -76,11 +76,11 @@ test('creates independent editions and switching never overwrites another manusc
   await expect(page.getByText('Telugu manuscript chapter')).toBeVisible();
 
   await page.getByRole('button', { name: 'Switch to Standard Edition' }).click();
-  await expect(page.getByText('Original manuscript')).toBeVisible();
+  await expect(page.getByText('Original manuscript chapter')).toBeVisible();
   await expect(page.getByText('Telugu manuscript chapter')).toHaveCount(0);
   await page.getByRole('button', { name: 'Switch to Telugu Edition' }).click();
   await expect(page.getByText('Telugu manuscript chapter')).toBeVisible();
-  await expect(page.getByText('Original manuscript')).toHaveCount(0);
+  await expect(page.getByText('Original manuscript chapter')).toHaveCount(0);
 
   const saved = await page.evaluate(async ({ bookId, standardEditionId, secondEditionId }) => {
     const { createStorageService } = await import('/src/storage/index.js');
