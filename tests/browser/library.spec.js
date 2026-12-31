@@ -193,8 +193,9 @@ test('moving a book to Trash and restoring it never deletes its associated writi
   await page.getByRole('button', { name: /Trash/ }).click();
   await expect(page.getByRole('button', { name: 'Open Saved Manuscript' })).toBeVisible();
   await page.getByRole('button', { name: 'Restore' }).click();
-  await expect(page.getByRole('button', { name: 'Open Saved Manuscript' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open Saved Manuscript' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Back to Library' }).click();
+  await expect(page.getByRole('button', { name: 'Open Saved Manuscript' })).toBeVisible();
 
   const snapshot = await storageSnapshot(page);
   expect(snapshot.books.find(book => book.id === bookId)?.deletedAt).toBeUndefined();
