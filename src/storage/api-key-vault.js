@@ -162,3 +162,126 @@ export function createApiKeyVault({
     },
   });
 }
+
+
+const LEGACY_KEY_DATABASE = 'storyforge-secure-settings';
+const LEGACY_KEY_STORE = 'secrets';
+const LEGACY_KEY_NAME = 'openrouter_api_key';
+
+async function openLegacyKeyDatabase(indexedDBRef) {
+  if (typeof indexedDBRef.databases === 'function') {
+    const databases = await indexedDBRef.databases();
+    if (!databases.some(database => database.name === LEGACY_KEY_DATABASE)) return null;
+  }
+
+  return new Promise((resolve, reject) => {
+    let createdDuringLookup = false;
+    const request = indexedDBRef.open(LEGACY_KEY_DATABASE, 1);
+    request.onupgradeneeded = () => { createdDuringLookup = true; };
+    request.onsuccess = async () => {
+      const database = request.result;
+      if (createdDuringLookup) {
+        database.close();
+        // Avoid leaving an empty database behind when the old app was never used.
+        const deletion = indexedDBRef.deleteDatabase(LEGACY_KEY_DATABASE);
+        deletion.onsuccess = () => resolve(null);
+        deletion.onerror = () => resolve(null);
+        deletion.onblocked = () => resolve(null);
+        return;
+      }
+      if (!database.objectStoreNames.contains(LEGACY_KEY_STORE)) {
+        database.close();
+        resolve(null);
+        return;
+      }
+      resolve(database);
+    };
+    request.onerror = () => {
+      if (request.error?.name === 'NotFoundError') resolve(null);
+      else reject(request.error ?? new Error('Could not inspect the previous API-key store.'));
+    };
+    request.onblocked = () => reject(new Error('The previous API-key store is blocked by another open tab.'));
+  });
+}
+
+async function removeLegacyKeyRecord(database) {
+  const transaction = database.transaction(LEGACY_KEY_STORE, 'readwrite');
+  const completion = transactionToPromise(transaction);
+  transaction.objectStore(LEGACY_KEY_STORE).delete(LEGACY_KEY_NAME);
+  await completion;
+}
+
+export async function migrateLegacyApiKey({
+  vault,
+  indexedDBRef = globalThis.indexedDB,
+} = {}) {
+  if (!vault || typeof vault.get !== 'function' || typeof vault.save !== 'function') {
+    throw new TypeError('Legacy API-key migration requires the Module 02 credential vault.');
+  }
+  if (!indexedDBRef) {
+    return { migrated: false, found: false, removedLegacyCopy: false, warning: 'IndexedDB is unavailable.' };
+  }
+
+  const legacyDatabase = await openLegacyKeyDatabase(indexedDBRef);
+  if (!legacyDatabase) {
+    return { migrated: false, found: false, removedLegacyCopy: false };
+  }
+
+  let legacyValue;
+  try {
+    const transaction = legacyDatabase.transaction(LEGACY_KEY_STORE, 'readonly');
+    const completion = transactionToPromise(transaction);
+    legacyValue = await requestToPromise(
+      transaction.objectStore(LEGACY_KEY_STORE).get(LEGACY_KEY_NAME),
+    );
+    await completion;
+
+    if (typeof legacyValue !== 'string' || !legacyValue.trim()) {
+      legacyDatabase.close();
+      return { migrated: false, found: false, removedLegacyCopy: false };
+    }
+
+    const existing = await vault.get('openrouter');
+    if (existing !== null && existing !== legacyValue.trim()) {
+      legacyDatabase.close();
+      return {
+        migrated: false,
+        found: true,
+        conflict: true,
+        removedLegacyCopy: false,
+        warning: 'A different OpenRouter key is already saved in the new vault; the previous key was left untouched.',
+      };
+    }
+
+    if (existing === null) {
+      await vault.save('openrouter', legacyValue.trim());
+    }
+    const verified = await vault.get('openrouter');
+    if (verified !== legacyValue.trim()) {
+      throw new Error('The encrypted vault did not verify the migrated API key.');
+    }
+
+    let removedLegacyCopy = false;
+    try {
+      await removeLegacyKeyRecord(legacyDatabase);
+      removedLegacyCopy = true;
+    } catch {
+      // Keep the readable legacy copy if its cleanup fails; the encrypted copy is verified.
+    }
+    legacyDatabase.close();
+    return {
+      migrated: existing === null,
+      found: true,
+      removedLegacyCopy,
+      warning: removedLegacyCopy ? null : 'The key was encrypted and verified, but the old plaintext copy could not be removed.',
+    };
+  } catch (error) {
+    try { legacyDatabase.close(); } catch {}
+    return {
+      migrated: false,
+      found: typeof legacyValue === 'string' && legacyValue.length > 0,
+      removedLegacyCopy: false,
+      warning: `Legacy API-key migration failed; the original value was left untouched: ${error.message}`,
+    };
+  }
+}
