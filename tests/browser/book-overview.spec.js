@@ -37,6 +37,7 @@ async function seedBookRecords(page, title = 'The Midnight Archive') {
       bookId: book.id,
       title: 'A Map of Silence',
       wordCount: 120,
+      text: 'The manuscript body has been saved for this chapter.',
       updatedAt: new Date(now - 60000).toISOString(),
     });
     await storage.repository('chapters').put({
@@ -87,11 +88,17 @@ test('opens the real book overview with isolated chapter, edition, Story Bible a
   await expect(page.getByRole('progressbar', { name: 'Chapters with manuscript text' })).toHaveAttribute('aria-valuenow', '67');
   await expect(page.getByText('2 of 3 chapters have text')).toBeVisible();
   await expect(page.getByText('131 words written')).toBeVisible();
-  await expect(page.getByText('The First Clue')).toBeVisible();
-  await expect(page.getByText('A Map of Silence')).toBeVisible();
-  await expect(page.getByText('Unwritten Room')).toBeVisible();
-  await expect(page.getByText('English edition')).toBeVisible();
-  await expect(page.getByText('Telugu edition')).toBeVisible();
+  const chapterPanel = page.locator('.book-overview-panel').filter({
+    has: page.getByRole('heading', { name: 'Chapter overview' }),
+  });
+  await expect(chapterPanel.getByText('The First Clue')).toBeVisible();
+  await expect(chapterPanel.getByText('A Map of Silence')).toBeVisible();
+  await expect(chapterPanel.getByText('Unwritten Room')).toBeVisible();
+  const editionPanel = page.locator('.book-overview-panel').filter({
+    has: page.getByRole('heading', { name: 'Edition overview' }),
+  });
+  await expect(editionPanel.getByText('English edition')).toBeVisible();
+  await expect(editionPanel.getByText('Telugu edition')).toBeVisible();
   await expect(page.getByText('1 Story Bible record(s) · 2 section(s)')).toBeVisible();
   await expect(page.getByText('Chapter · The First Clue')).toBeVisible();
   await expect(page.getByText('Must not appear')).toHaveCount(0);
