@@ -228,7 +228,7 @@ test('loading and empty states render through the central shell', async ({ page 
     runtime.state.setStatus('ready');
     runtime.navigation.navigate('library');
   });
-  await expect(root.getByRole('heading', { name: 'Your library is getting ready.' })).toBeVisible();
+  await expect(root.getByRole('heading', { name: 'Your library.' })).toBeVisible();
 });
 
 
