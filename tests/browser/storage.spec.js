@@ -251,6 +251,57 @@ test('normalises nested legacy localStorage books into chapters, editions and St
   await deleteDatabase(page, name);
 });
 
+test('retries interrupted legacy migration without duplicating generated IDs or recovery entries', async ({ page }) => {
+  const name = await createDatabase(page, 'storyforge-migration-retry');
+  const result = await page.evaluate(async name => {
+    localStorage.setItem('storyforge.library.v1', JSON.stringify({
+      books: [{
+        title: 'Book Without Legacy ID',
+        chapters: [{ title: 'Chapter Without Legacy ID', text: 'Preserve me.' }],
+      }, {
+        id: 'invalid-book',
+        title: '',
+      }],
+    }));
+    const { createStorageService, migrateLegacyLocalStorage } = await import('/src/storage/index.js');
+    const storage = createStorageService({ databaseName: name });
+    const interruptedStorage = {
+      ...storage,
+      setMetadata: async () => { throw new Error('Simulated interrupted completion marker.'); },
+    };
+    let interrupted = false;
+    try {
+      await migrateLegacyLocalStorage({ storage: interruptedStorage });
+    } catch { interrupted = true; }
+    const firstBooks = await storage.repository('books').getAll();
+    const firstChapters = await storage.repository('chapters').getAll();
+    const firstRecovery = await storage.repository('recovery').getAll();
+    const retry = await migrateLegacyLocalStorage({ storage });
+    const secondBooks = await storage.repository('books').getAll();
+    const secondChapters = await storage.repository('chapters').getAll();
+    const secondRecovery = await storage.repository('recovery').getAll();
+    await storage.close();
+    return {
+      interrupted,
+      firstCounts: [firstBooks.length, firstChapters.length, firstRecovery.length],
+      secondCounts: [secondBooks.length, secondChapters.length, secondRecovery.length],
+      idsStable: firstBooks[0]?.id === secondBooks[0]?.id &&
+        firstChapters[0]?.id === secondChapters[0]?.id &&
+        firstRecovery[0]?.id === secondRecovery[0]?.id,
+      chapterBookId: secondChapters[0]?.bookId,
+      bookId: secondBooks[0]?.id,
+      retrySkipped: retry.skipped,
+    };
+  }, name);
+  expect(result.interrupted).toBe(true);
+  expect(result.firstCounts).toEqual([1, 1, 1]);
+  expect(result.secondCounts).toEqual([1, 1, 1]);
+  expect(result.idsStable).toBe(true);
+  expect(result.chapterBookId).toBe(result.bookId);
+  expect(result.retrySkipped).toBe(2);
+  await deleteDatabase(page, name);
+});
+
 test('versioned restore remaps duplicate ids and keeps imported relationships intact', async ({ page }) => {
   const sourceName = await createDatabase(page, 'storyforge-backup-source');
   const targetName = await createDatabase(page, 'storyforge-backup-target');
