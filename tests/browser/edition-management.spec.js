@@ -53,7 +53,7 @@ test('creates independent editions and switching never overwrites another manusc
   await form.locator('[name="language"]').fill('Telugu');
   await form.locator('[name="locale"]').fill('te-IN');
   await form.getByRole('button', { name: 'Create edition' }).click();
-  await expect(page.getByRole('heading', { name: 'Telugu Edition' })).toBeVisible();
+  await expect(page.locator('.edition-current-panel').getByRole('heading', { name: 'Telugu Edition' })).toBeVisible();
   await expect(page.getByText('No chapters in this edition yet.')).toBeVisible();
 
   const secondEditionId = await page.evaluate(async bookId => {
@@ -122,7 +122,7 @@ test('edits metadata, sets a default, archives and restores without deleting edi
   await form.locator('[name="description"]').fill('Updated edition description.');
   await form.locator('[name="locale"]').fill('en-IN');
   await form.getByRole('button', { name: 'Save edition' }).click();
-  await expect(page.getByText('Updated edition description.')).toBeVisible();
+  await expect(page.locator('.edition-card[data-edition-id="' + ids.secondId + '"]').getByText('Updated edition description.')).toBeVisible();
 
   await seedChapter(page, {
     id: 'archived-edition-chapter',

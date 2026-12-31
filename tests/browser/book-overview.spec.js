@@ -142,7 +142,7 @@ test('book-specific links open the correct writing and planning destinations', a
   await expect(page.locator('.page-heading h1')).toHaveText('Route Test Book');
 
   await page.getByRole('button', { name: 'Editions' }).click();
-  await expect(page.getByRole('heading', { name: 'Editions.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Route Test Book · Editions' })).toBeVisible();
   await page.getByRole('button', { name: 'Go back' }).click();
 
   await page.getByRole('button', { name: 'Story Bible' }).click();
@@ -218,5 +218,5 @@ test('shows a useful empty overview and zero progress when the selected book has
   await expect(page.getByRole('progressbar', { name: 'Chapters with manuscript text' })).toHaveAttribute('aria-valuenow', '0');
   await expect(page.getByText('0 of 0 chapters have text')).toBeVisible();
   await expect(page.getByText('No chapters saved yet.')).toBeVisible();
-  await expect(page.getByText('No editions yet.')).toBeVisible();
+  await expect(page.getByText('Standard Edition')).toBeVisible();
 });
