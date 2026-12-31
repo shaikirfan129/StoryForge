@@ -54,7 +54,7 @@ export function getChapterWordCount(chapter = {}) {
   if (
     (typeof savedCount === 'number' || (typeof savedCount === 'string' && savedCount.trim() !== '')) &&
     Number.isFinite(Number(savedCount)) &&
-    Number(savedCount) >= 0
+    Number(savedCount) > 0
   ) {
     return Math.floor(Number(savedCount));
   }
