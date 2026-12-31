@@ -91,6 +91,7 @@ test('feature modules can register their screens and open through central naviga
     document.body.append(root);
     const { bootstrap } = await import('/src/app/bootstrap.js');
     const runtime = bootstrap(root, {
+      libraryModule: false,
       modules: [
         {
           id: 'module-03-library',
