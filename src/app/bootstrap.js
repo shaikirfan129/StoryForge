@@ -1,5 +1,6 @@
 import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, migrateLegacyApiKey } from '../storage/index.js?v=20261231-startup-1';
 import { createLibraryModule } from '../modules/library/library-module.js';
+import { createBookOverviewModule } from '../modules/book-overview/book-overview-module.js';
 import { createAppState } from './app-state.js';
 import { attachAppLifecycle } from './lifecycle.js';
 import { createModuleRegistry } from './module-registry.js';
@@ -65,8 +66,15 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
   const library = options.libraryModule === false
     ? null
     : createLibraryModule({ storage, migration });
+  const libraryReady = library ? null : Promise.resolve();
 
   if (library) registry.registerModule(library.descriptor);
+
+  const bookOverview = library && options.bookOverviewModule !== false
+    ? createBookOverviewModule({ storage, library, migration, libraryReady: libraryReady ?? Promise.resolve() })
+    : null;
+
+  if (bookOverview) registry.registerModule(bookOverview.descriptor);
 
   const modules = options.modules ?? [];
   if (!Array.isArray(modules)) throw new TypeError('Bootstrap modules must be an array of module descriptors.');
@@ -90,10 +98,15 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     registry,
     state,
     navigation,
-    interactions: library ? [library] : [],
+    interactions: [library, bookOverview].filter(Boolean),
   });
 
-  if (library) void library.initialize();
+  const initializedLibrary = library ? library.initialize() : Promise.resolve();
+  if (bookOverview) {
+    // The overview waits for the library's saved selection and collection snapshot.
+    void bookOverview.initializeWithLibrary?.(initializedLibrary);
+    void initializedLibrary.then(() => bookOverview.initialize());
+  }
 
   const runtime = Object.freeze({
     get status() { return state.getSnapshot().status; },
@@ -105,8 +118,10 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     migration,
     apiKeyMigration,
     library,
+    bookOverview,
     destroy() {
       shell.destroy();
+      bookOverview?.destroy();
       navigation.stop();
       detachLifecycle();
       void Promise.resolve(migration).finally(() => storage.close?.());
