@@ -41,7 +41,7 @@ test('main bottom tabs navigate between the four app destinations', async ({ pag
 test('detail screens have back navigation and no duplicate bottom tabs', async ({ page }) => {
   await openApp(page);
   await page.getByRole('button', { name: /Your book workspace/ }).click();
-  await expect(page.getByRole('heading', { name: 'Your book title.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your book workspace.' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Go back' }).click();
@@ -66,7 +66,7 @@ test('supports deep links and browser history for detail screens', async ({ page
 
   await page.getByRole('button', { name: /Book workspace/ }).click();
   await expect(page).toHaveURL(/#book-overview$/);
-  await expect(page.getByRole('heading', { name: 'Your book title.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your book workspace.' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Go back' }).click();
   await expect(page).toHaveURL(/#library$/);
@@ -173,7 +173,7 @@ test('deep-linked chapters can step back through their declared parents', async 
 
   await page.getByRole('button', { name: 'Go back' }).click();
   await expect(page).toHaveURL(/#book-overview$/);
-  await expect(page.getByRole('heading', { name: 'Your book title.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your book workspace.' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Go back' }).click();
   await expect(page).toHaveURL(/#library$/);
@@ -261,7 +261,17 @@ test('bootstrap is idempotent per root and runtime destruction permits a clean r
 test('book, chapter and supporting-tool screens share the same navigation controller', async ({ page }) => {
   await openApp(page);
   await page.getByRole('button', { name: /Your book workspace/ }).click();
-  await expect(page.getByRole('heading', { name: 'Your book title.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your book workspace.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Open Library' }).click();
+  await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
+
+  await page.getByRole('button', { name: /New book/ }).click();
+  const form = page.locator('form[data-module-form="library-book"]');
+  await form.locator('[name="title"]').fill('Foundation Book');
+  await form.locator('[name="author"]').fill('Foundation Author');
+  await form.getByRole('button', { name: 'Create book' }).click();
+  await page.getByRole('button', { name: 'Open Foundation Book' }).click();
+  await expect(page.locator('.page-heading h1')).toHaveText('Foundation Book');
 
   await page.getByRole('button', { name: /Chapters/ }).click();
   await expect(page.getByRole('heading', { name: 'Chapters.' })).toBeVisible();
@@ -271,12 +281,12 @@ test('book, chapter and supporting-tool screens share the same navigation contro
   await page.getByRole('button', { name: 'Go back' }).click();
   await expect(page.getByRole('heading', { name: 'Chapters.' })).toBeVisible();
   await page.getByRole('button', { name: 'Go back' }).click();
-  await expect(page.getByRole('heading', { name: 'Your book title.' })).toBeVisible();
+  await expect(page.locator('.page-heading h1')).toHaveText('Foundation Book');
 
   await page.getByRole('button', { name: /Story Bible/ }).click();
   await expect(page.getByRole('heading', { name: 'Story Bible.' })).toBeVisible();
   await page.getByRole('button', { name: 'Go back' }).click();
-  await expect(page.getByRole('heading', { name: 'Your book title.' })).toBeVisible();
+  await expect(page.locator('.page-heading h1')).toHaveText('Foundation Book');
 
   await page.getByRole('button', { name: /Notes/ }).click();
   await expect(page.getByRole('heading', { name: 'Notes.' })).toBeVisible();

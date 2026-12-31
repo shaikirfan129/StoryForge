@@ -59,10 +59,10 @@ function renderHome() {
     '<button class="continue-card" type="button" data-route="book-overview">',
     '<span class="cover-placeholder" aria-hidden="true"><span>✒</span></span>',
     '<span class="continue-copy"><strong>Your book workspace</strong><span>Book overview · Chapters · Editions</span>',
-    statusChip('Coming soon') + '</span><span class="feature-chevron" aria-hidden="true">›</span>',
+    statusChip('Available', 'available') + '</span><span class="feature-chevron" aria-hidden="true">›</span>',
     '</button></section>',
     '<section class="section-block"><div class="section-heading"><h2>Explore StoryForge</h2><button class="text-button" type="button" data-route="roadmap">View roadmap</button></div>',
-    routeButton('library', '▤', 'Library', 'Books, series and editions.', 'In progress'),
+    routeButton('library', '▤', 'Library', 'Books, series and editions.', 'Available'),
     routeButton('ai', '✦', 'Vihaan AI', 'Your future writing companion.'),
     routeButton('account', '◎', 'Account & settings', 'Preferences and local data controls.'),
     '</section>',
@@ -124,16 +124,10 @@ function renderAccount() {
 
 function renderBookOverview() {
   return [
-    pageHeading('BOOK WORKSPACE', 'Your book title.', 'The central place for this story.'),
-    '<div class="book-card"><span class="book-cover" aria-hidden="true">✒</span><span><strong>Untitled book</strong><small>Add a description and book details when Library is available.</small>' + statusChip('Coming soon') + '</span></div>',
-    '<section class="stat-grid"><div><strong>—</strong><span>Chapters</span></div><div><strong>—</strong><span>Words</span></div><div><strong>—</strong><span>Editions</span></div></section>',
-    '<section class="section-block"><div class="section-heading"><h2>Book workspace</h2></div>',
-    routeButton('chapters', '☷', 'Chapters', 'Organise and open manuscript chapters.'),
-    routeButton('editions', '▧', 'Editions', 'Manage separate versions of your story.'),
-    routeButton('story-bible', '◈', 'Story Bible', 'Characters, locations and established canon.'),
-    routeButton('notes', '✎', 'Notes', 'Capture ideas and references.'),
-    routeButton('planner', '▦', 'Book planner', 'Plan acts, arcs, chapters and scenes.'),
-    '</section>',
+    pageHeading('BOOK WORKSPACE', 'Your book workspace.', 'Choose a real book from your library to open its overview.'),
+    '<section class="empty-state"><span class="empty-state__icon" aria-hidden="true">✒</span><h2>No book is selected.</h2>',
+    '<p>Book Overview connects your saved manuscript, editions, Story Bible and planning destinations.</p>',
+    '<button class="button button--primary" type="button" data-route="library">Open Library</button></section>',
   ].join('');
 }
 

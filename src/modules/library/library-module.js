@@ -285,15 +285,32 @@ export function createLibraryModule({ storage, migration = Promise.resolve() } =
     emit();
     await Promise.resolve(migration).catch(() => {});
     await refresh();
+    const savedActiveBookId = await storage.getMetadata('library.activeBookId').catch(() => null);
+    if (savedActiveBookId && state.books.some(book => book.id === savedActiveBookId && !book.deletedAt)) {
+      state.activeBookId = savedActiveBookId;
+      emit();
+    } else if (savedActiveBookId) {
+      await storage.setMetadata('library.activeBookId', null).catch(() => {});
+    }
   }
 
   function openBook(id) {
     if (!state.books.some(book => book.id === id && !book.deletedAt)) return false;
     state.activeBookId = id;
     state.editor = null;
-    navigation?.navigate('library-book');
+    void storage.setMetadata('library.activeBookId', id).catch(error => {
+      setNotice('Book opened, but the selected-book preference could not be saved: ' + error.message, true);
+      emit();
+    });
+    navigation?.navigate('book-overview');
     emit();
     return true;
+  }
+
+  function clearActiveBook() {
+    state.activeBookId = null;
+    void storage.setMetadata('library.activeBookId', null).catch(() => {});
+    emit();
   }
 
   async function submitBook(form) {
@@ -372,9 +389,11 @@ export function createLibraryModule({ storage, migration = Promise.resolve() } =
           return;
         case 'trash-book':
         case 'trash-active-book':
-          await service.moveBookToTrash(action === 'trash-active-book' ? state.activeBookId : bookId);
+          const trashedId = action === 'trash-active-book' ? state.activeBookId : bookId;
+          await service.moveBookToTrash(trashedId);
           setNotice('Moved to Trash. Chapters, editions and Story Bible records were preserved.');
           state.editor = null;
+          if (state.activeBookId === trashedId) clearActiveBook();
           if (action === 'trash-active-book') navigation?.navigate('library');
           await refresh();
           return;
@@ -458,6 +477,7 @@ export function createLibraryModule({ storage, migration = Promise.resolve() } =
     handleSubmit,
     getActiveBookId: () => state.activeBookId,
     openBook,
+    clearActiveBook,
     async getActiveBook() {
       if (!state.activeBookId) return null;
       return service.getBook(state.activeBookId);

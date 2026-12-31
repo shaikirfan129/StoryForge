@@ -52,3 +52,10 @@ Provider API keys use a separate local database and Web Crypto AES-GCM encryptio
 ## ADR-012 — Library ownership and non-destructive deletion
 
 Module 03 owns book/series collection metadata and Library navigation, while manuscript chapters, editions and Story Bible records remain in their own Module 02 repositories and later feature modules. Book metadata edits must merge into the existing record to preserve properties owned by other modules. Removing a book from the visible Library is a soft delete to Trash; restoring it must not rewrite its related data. Deleting a series detaches its books in one IndexedDB read/write transaction and never cascades into book or manuscript deletion. A permanent book purge is deferred until all future book-linked stores can participate in one audited operation.
+
+
+## ADR-013 — Central book overview and progress derivation
+
+Module 04 owns the central `book-overview` screen and consumes the active-book contract from Module 03. It aggregates book/chapter/edition/Story Bible repository records for the selected `bookId`; it does not duplicate or edit those records. The last-selected book ID is a Module 02 metadata preference (`library.activeBookId`), not a property on the book entity.
+
+Writing progress is a transparent chapter-coverage measure: chapters with non-zero saved or derived manuscript word counts divided by total saved chapters. It is not overall book completion and does not assume a target word count. Recent activity is derived from valid record timestamps; actual writing-session history remains owned by Module 10. Notes and planner remain navigational links until Modules 11 and 12 are implemented.

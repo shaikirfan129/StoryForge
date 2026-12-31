@@ -17,7 +17,7 @@ Module 03 is the collection manager for StoryForge. It gives the author a mobile
 - Filter by status, genre and series; sort by last update, creation time, title or author.
 - Separate Library and Trash views.
 - Book detail screen with module navigation to Chapters & Manuscript, Editions, Story Bible, and Notes & Planning.
-- A shared selected-book contract exposed through `runtime.library.getActiveBookId()`, `runtime.library.getActiveBook()` and `runtime.library.openBook(id)`.
+- A shared selected-book contract exposed through `runtime.library.getActiveBookId()`, `runtime.library.getActiveBook()` and `runtime.library.openBook(id)`. Opening a book now navigates to the Module 04 `book-overview` route, and the selected ID is saved in Module 02 metadata as `library.activeBookId`.
 - Persistence through Module 02 IndexedDB repositories, including reloads.
 - Preservation of unknown/book-module-owned fields when known Library metadata is edited.
 
@@ -31,7 +31,7 @@ Implementation files:
 - `src/app/shell.js`: delegates module-owned click and form events without creating another router.
 - `src/styles/base.css`: mobile-first Library and book-workspace styles.
 
-The module registers the existing `library` route, whose screen ownership was reserved for `module-03-library`, and adds `library-book` as its own detail route. It uses the shared Module 01 navigation controller and Module 02 repositories. It does not open a separate database or copy manuscript data into the Library.
+The module registers the existing `library` route, whose screen ownership was reserved for `module-03-library`, and retains `library-book` as a supplemental detail route. Opening a book card selects it and navigates to Module 04's central `book-overview` route. It uses the shared Module 01 navigation controller and Module 02 repositories. It does not open a separate database or copy manuscript data into the Library.
 
 ### Book record fields
 

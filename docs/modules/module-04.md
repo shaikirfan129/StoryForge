@@ -1,0 +1,81 @@
+# Module 04 — Book Overview
+
+**Status:** Implementation on `module-04-book-overview-mainline`; awaiting latest-head acceptance tests  
+**Depends on:** Module 01 — Core App and Navigation; Module 02 — Storage and Data Management; Module 03 — Library Management
+
+## Purpose
+
+Module 04 provides one central overview for the selected book. It joins the book's Library metadata with its saved chapter, edition and Story Bible records, calculates writing progress from actual manuscript data, and provides book-specific navigation into writing and planning destinations.
+
+It is a read-oriented aggregation workspace. It does not duplicate or own book, chapter, edition or Story Bible records.
+
+## Delivered in this implementation
+
+- Book identity and metadata: title, author, description, cover, status, genres and series.
+- Chapter count, stored/derived word count and chapters-with-text progress.
+- A chapter overview preview, using the selected book's chapter records only.
+- An edition overview preview, using the selected book's edition records only.
+- Story Bible record and section summary with navigation to the Story Bible destination.
+- Book-specific links to Chapters, Editions, Story Bible, Notes and Book Planner.
+- Recent updates derived from saved book/chapter/edition/Story Bible timestamps.
+- A real book picker when the workspace is opened without an active selection.
+- Persisted last-selected book context through Module 02 metadata so reloads and deep links can return to the same overview.
+- Mobile-first layout integrated with the Module 01 shell and Module 03 selected-book contract.
+
+## Public contract and ownership
+
+Implementation:
+
+- `src/modules/book-overview/book-overview-module.js`: Module 04 renderer, data aggregation, progress calculations and overview interactions.
+- `src/app/bootstrap.js`: registers Module 04 and exposes `runtime.bookOverview`.
+- `src/modules/library/library-module.js`: persists/restores the selected book and navigates book-card selection to the central overview.
+- `src/app/shell.js`: labels the Home workspace shortcut as available and retains a non-fake fallback screen.
+- `src/styles/base.css`: mobile overview, progress, detail, activity and picker styles.
+
+Module 04 registers the screen for the existing `book-overview` route owned by `module-04-book-overview`. It uses the single navigation controller. It reads the selected book ID from `runtime.library` and its records from Module 02 repositories.
+
+The selected book ID is saved in Module 02 metadata under `library.activeBookId`. It is not written into the book entity itself. When a selected book is moved to Trash, Module 03 clears the selected-book preference.
+
+## Progress and statistics
+
+Chapter statistics are scoped to records whose `bookId` matches the selected book.
+
+- Chapter count is the number of saved chapter records.
+- A positive saved numeric `wordCount` takes precedence. Missing or zero counts are derived from saved manuscript content from the first available string manuscript field among `content`, `text`, `body`, `manuscript`, `html`, `markdown` or `plainText`.
+- Rich-text markup and script/style blocks are stripped before derived word counting.
+- A chapter is considered to contain manuscript text when its resolved word count is greater than zero.
+- The percentage is `chapters with manuscript text / saved chapters × 100`. It is a chapter coverage measure, not a claim about a target word count or completed-book percentage. With no chapters, progress is 0%.
+
+The overview shows the total saved editions for this book. It does not treat editions as additional chapters or add their words to the manuscript total.
+
+## Recent activity
+
+The Recent Activity panel is a best-effort summary derived from the latest valid `updatedAt` or `createdAt` timestamp on the selected book, its chapters, its editions and its Story Bible records. It is not a writing-session log. Module 10 remains the owner of session history, daily activity and historical writing analytics.
+
+## Notes and planning access
+
+Notes and Book Planner links navigate to their reserved Module 11 and Module 12 destinations. These modules are not implemented by Module 04; their existing Coming Soon screens remain until their own acceptance and merge.
+
+## Empty and recovery states
+
+- If the Library contains no books, the overview directs the author to create one.
+- If books exist but none is selected, the overview provides a book picker.
+- If the saved selected-book ID no longer resolves or the book is in Trash, the overview falls back to the picker instead of showing stale book details.
+- If a repository read fails, the overview displays a recoverable error and a retry action. It does not write, repair or delete book content.
+
+## Acceptance criteria
+
+- [ ] Open a selected book from Library into the Module 04 overview.
+- [ ] Show the selected book's identity and Library metadata.
+- [ ] Compute chapter count, words and manuscript-text coverage from that book's actual records.
+- [ ] Isolate overview chapters, editions and Story Bible records by `bookId`.
+- [ ] Show recent updates from valid record timestamps without fabricating activity events.
+- [ ] Navigate to Chapters, Editions, Story Bible, Notes and Book Planner through the shared router.
+- [ ] Offer a book picker when there is no selected book and a clear path to Library when there are no books.
+- [ ] Restore the last selected book after reload and deep-link navigation.
+- [ ] Keep progress at zero and render clear empty states when the selected book has no chapters or editions.
+- [ ] Preserve existing Module 00–03 behaviour and pass the full unit, mobile browser, static-host and production-build checks.
+
+## Boundaries
+
+Module 04 does not create or edit chapters, editions, Story Bible records, notes or planner entries. It does not implement writing-session history, goals, AI activity, a word-count target system or permanent deletion. Those remain with Modules 05–13 and their own data contracts.
