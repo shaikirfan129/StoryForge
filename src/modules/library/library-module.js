@@ -134,8 +134,8 @@ function renderBookCard(book, seriesById, trash = false) {
 
 function renderLibrary(state) {
   if (state.loading) {
-    return pageHeading('Your library', 'Loading your books…') +
-      '<section class="empty-state empty-state--compact"><span class="app-state-spinner" aria-hidden="true"></span><p>Reading your local collection.</p></section>';
+    return pageHeading('Your library', 'Preparing your local collection…') +
+      '<section class="empty-state empty-state--compact"><span class="app-state-spinner" aria-hidden="true"></span><p>Reading your books and series.</p></section>';
   }
   if (state.loadError) {
     return pageHeading('Your library', 'Your collection could not be opened.') +
