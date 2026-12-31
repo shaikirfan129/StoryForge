@@ -456,6 +456,7 @@ export function createLibraryModule({ storage, migration = Promise.resolve() } =
     handleClick,
     handleSubmit,
     getActiveBookId: () => state.activeBookId,
+    openBook,
     async getActiveBook() {
       if (!state.activeBookId) return null;
       return service.getBook(state.activeBookId);
