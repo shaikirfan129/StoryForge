@@ -283,6 +283,7 @@ export function createBookOverviewModule({
   };
 
   let initialized = false;
+  let destroyed = false;
   let generation = 0;
   let unsubscribeLibrary = null;
 
@@ -295,6 +296,7 @@ export function createBookOverviewModule({
   }
 
   async function refresh() {
+    if (destroyed) return;
     const currentGeneration = ++generation;
     state.loading = true;
     state.error = null;
@@ -371,6 +373,7 @@ export function createBookOverviewModule({
       Promise.resolve(migration).catch(() => {}),
       Promise.resolve(libraryReady).catch(() => {}),
     ]);
+    if (destroyed) return;
     if (!unsubscribeLibrary) unsubscribeLibrary = library.subscribe(() => { void refresh(); });
     await refresh();
   }
@@ -412,6 +415,7 @@ export function createBookOverviewModule({
     subscribe(callback) { subscribers.add(callback); return () => subscribers.delete(callback); },
     handleClick,
     destroy() {
+      destroyed = true;
       generation += 1;
       unsubscribeLibrary?.();
       unsubscribeLibrary = null;
