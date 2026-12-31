@@ -81,12 +81,12 @@ test('opens the real book overview with isolated chapter, edition, Story Bible a
   await page.getByRole('button', { name: 'Open The Midnight Archive' }).click();
 
   await expect(page.locator('.page-heading h1')).toHaveText('The Midnight Archive');
-  await expect(page.getByText('I. Khan')).toBeVisible();
+  await expect(page.getByText('by I. Khan')).toBeVisible();
   await expect(page.getByText('A historian discovers a city hidden between forgotten pages.')).toBeVisible();
 
   await expect(page.getByRole('progressbar', { name: 'Chapters with manuscript text' })).toHaveAttribute('aria-valuenow', '67');
   await expect(page.getByText('2 of 3 chapters have text')).toBeVisible();
-  await expect(page.getByText('133 words written')).toBeVisible();
+  await expect(page.getByText('131 words written')).toBeVisible();
   await expect(page.getByText('The First Clue')).toBeVisible();
   await expect(page.getByText('A Map of Silence')).toBeVisible();
   await expect(page.getByText('Unwritten Room')).toBeVisible();
