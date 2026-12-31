@@ -66,9 +66,23 @@ export function createApiKeyVault({
         );
         const write = database.transaction('keyring', 'readwrite');
         const writeComplete = transactionToPromise(write);
-        write.objectStore('keyring').put({ id: KEY_ID, cryptoKey, extractable: false });
-        await writeComplete;
-        return cryptoKey;
+        try {
+          // add() is intentional: across tabs, the first writer wins. A later
+          // writer must read that key instead of replacing it with another key.
+          await requestToPromise(
+            write.objectStore('keyring').add({ id: KEY_ID, cryptoKey, extractable: false }),
+          );
+          await writeComplete;
+          return cryptoKey;
+        } catch (error) {
+          await writeComplete.catch(() => {});
+          const retry = database.transaction('keyring', 'readonly');
+          const retryComplete = transactionToPromise(retry);
+          const winner = await requestToPromise(retry.objectStore('keyring').get(KEY_ID));
+          await retryComplete;
+          if (winner?.cryptoKey) return winner.cryptoKey;
+          throw error;
+        }
       })().catch(error => {
         keyPromise = null;
         throw error;
