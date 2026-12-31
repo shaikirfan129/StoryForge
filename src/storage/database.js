@@ -23,6 +23,8 @@ export function openDatabase({
     const request = indexedDBRef.open(name, version);
     request.onupgradeneeded = () => {
       const database = request.result;
+      // Keep the legacy "records" object store intact. Older StoryForge releases
+      // used it to store the complete library under the key "library".
       for (const storeName of DATA_STORES) {
         const store = database.objectStoreNames.contains(storeName)
           ? request.transaction.objectStore(storeName)
