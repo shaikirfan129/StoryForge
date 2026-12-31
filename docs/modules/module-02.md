@@ -1,6 +1,6 @@
 # Module 02 — Storage and Data Management
 
-**Status:** Complete and merged — PR [#33](https://github.com/shaikirfan129/StoryForge/pull/33), merge commit `81ddab67b345c29739634ecaa2b03c982e8cf967`  
+**Status:** Complete and merged — PRs [#33](https://github.com/shaikirfan129/StoryForge/pull/33) and [#34](https://github.com/shaikirfan129/StoryForge/pull/34); final compatibility merge `68dc627a3a3d67181c0151a3557f53898aa8783b`  
 **Owner:** Shared persistence and local-data services  
 **Depends on:** Module 00 — Foundation and mobile UI shell; Module 01 — Core App and Navigation
 
@@ -30,12 +30,12 @@ The implementation lives under `src/storage/`:
 - `repository.js`: validated CRUD repository contract.
 - `storage-service.js`: lazy database provider, repositories and metadata access.
 - `validation.js`: entity and backup envelope validation.
-- `migration.js`: non-destructive legacy localStorage migration and quarantine.
+- `migration.js`: non-destructive legacy localStorage and previous IndexedDB library migration, nested record normalization and recovery quarantine.
 - `backup.js`: versioned export/import and relationship-aware duplicate handling.
-- `api-key-vault.js`: separate AES-GCM encrypted credential database.
+- `api-key-vault.js`: separate AES-GCM encrypted credential database, concurrent-safe key creation and migration from the previous browser credential store.
 - `index.js`: stable public exports for other modules.
 
-The Module 01 runtime exposes `runtime.storage` and `runtime.apiKeys`. The repository service is lazy when used directly. During app bootstrap, the runtime starts the idempotent legacy migration as a non-blocking promise exposed as `runtime.migration`; feature modules that immediately read imported data should await it. The credential vault remains lazy until a key is accessed. The services may also be created directly for isolated tests or tools:
+The Module 01 runtime exposes `runtime.storage`, `runtime.apiKeys`, `runtime.migration` and `runtime.apiKeyMigration`. During app bootstrap, the idempotent story-data migration and the previous API-key migration start as non-blocking promises; feature modules that immediately read imported data should await `runtime.migration`. The credential vault itself remains lazy until a key is accessed. The services may also be created directly for isolated tests or tools:
 
 ```js
 import {
@@ -67,7 +67,7 @@ Additional properties are preserved. Later feature modules own their domain-spec
 
 ## Database and schema versioning
 
-The application database is `storyforge-data`, schema version **1**. It contains entity stores plus `recovery` and `metadata`. Indexes support series and book relationships and update-time queries.
+The application database is `storyforge-data`, schema version **2**. It contains entity stores plus `recovery` and `metadata`. Indexes support series and book relationships and update-time queries. Version 2 upgrades the previous StoryForge schema, which used a single `records` object store. The upgrade creates the new stores and deliberately preserves `records` until the legacy library has been safely migrated; it does not delete that store.
 
 Schema changes must increment `DATABASE_VERSION` and add an explicit, forward-only `onupgradeneeded` migration. Never delete or recreate an existing store to make a schema change. New migrations must be covered by an upgrade test using a prior-version database fixture.
 
@@ -75,7 +75,7 @@ The credential vault is separate (`storyforge-secrets`). Its version is managed 
 
 ## Legacy migration and recovery
 
-The initial migration recognizes these legacy keys:
+The migration recognizes these legacy localStorage keys and the previous IndexedDB library record:
 
 - `storyforge.library.v1` — an object containing one or more supported entity arrays; an array value is treated as a legacy books collection.
 - `storyforge.books.v1`
@@ -84,7 +84,9 @@ The initial migration recognizes these legacy keys:
 - `storyforge.editions.v1`
 - `storyforge.storyBible.v1`
 
-The individual entity keys may contain JSON arrays. Migration is idempotent through a database metadata marker. Existing IDs are not overwritten. The original localStorage values are deliberately retained; cleanup is a separate future decision after backup/recovery confidence is established.
+It also reads the previous `storyforge-data` database's `records` store at key `library`, where the old app stored `{ version: 1, updatedAt, data: { books } }`. The old localStorage mirror is `storyforge.library.v1`, with its sync timestamp in `storyforge.library.updated-at.v1`. When both old copies are valid, the migration uses the same timestamp preference as the previous app loader. The original library source values and old `records` store are retained.
+
+The individual entity keys may contain JSON arrays. Previous book records may embed `chapters`, `editions` and a `bible` object. Migration normalizes those nested values into the new chapter, edition and Story Bible repositories while preserving remaining book fields (including notes and planner data). Missing legacy IDs are derived deterministically so an interrupted migration can safely retry without multiplying records. Migration is idempotent through a database metadata marker. Existing IDs are not overwritten. The original localStorage values and previous IndexedDB `records` store are deliberately retained.
 
 Malformed JSON, unsupported collection shapes, invalid records and per-record write failures are copied into the `recovery` store with the source key, payload and reason. The source key remains untouched. This gives a later recovery UI a durable queue to inspect.
 
@@ -118,7 +120,7 @@ Duplicate IDs inside a single backup are rejected because their references are a
 
 ## API-key vault and security boundary
 
-The vault stores OpenRouter or other provider credentials in a separate IndexedDB database. Web Crypto AES-GCM encrypts each value with a non-extractable AES-256 key stored as a CryptoKey in the vault database. The stored credential record contains the provider ID, random IV, ciphertext and update time; the plaintext key is returned only to the caller that requests it.
+The vault stores OpenRouter or other provider credentials in a separate IndexedDB database. It also migrates the previous OpenRouter key from `storyforge-secure-settings` / `secrets` / `openrouter_api_key`. After encrypting and reading the key back successfully, the old plaintext record is removed. If migration conflicts or fails, the old value is left intact. Web Crypto AES-GCM encrypts each value with a non-extractable AES-256 key stored as a CryptoKey in the vault database. The stored credential record contains the provider ID, random IV, ciphertext and update time; the plaintext key is returned only to the caller that requests it.
 
 This is local browser-side encryption, not a promise of protection against malicious scripts executing on the same origin, browser-profile compromise, device compromise or userland debugging. Keep the key out of logs, ordinary data records, JSON backups and source control. Stronger platform-backed Android Keystore integration remains deferred until the Capacitor phase.
 
@@ -126,14 +128,14 @@ This is local browser-side encryption, not a promise of protection against malic
 
 - [x] IndexedDB repositories persist supported records through reloads.
 - [x] Entity validation and schema version contract are covered by tests.
-- [x] Legacy migration is idempotent and leaves original localStorage values intact.
+- [x] Legacy migration is idempotent, preserves original localStorage and the previous `records` store, and normalizes nested chapters, editions and Story Bible data.
 - [x] Malformed and incomplete legacy records are recoverable from the recovery store.
 - [x] Versioned JSON exports include all five entity collections and exclude secrets.
 - [x] Restore handles duplicate IDs and rewrites record relationships.
 - [x] Invalid imports fail before writes; valid imports commit atomically.
-- [x] API keys are encrypted in the separate vault and can be saved, read and removed.
+- [x] API keys are encrypted in the separate vault, can be saved/read/removed, and the previous plaintext OpenRouter key is migrated and verified before legacy cleanup.
 - [x] Module 01 exposes the single shared storage and credential services.
-- [x] Latest-head PR CI run #44 (`52855421180`) passed: 28 unit tests, 23 mobile Chromium browser tests, 3 static-host tests, syntax checks and production build.
+- [x] Latest-head compatibility PR CI run #50 (`52899636765`) passed: 28 unit tests, 28 mobile Chromium browser tests, 3 static-host tests, syntax checks and production build.
 
 ## Boundaries
 
@@ -142,8 +144,7 @@ Module 02 does not implement book/series screens, manuscript editing, Story Bibl
 
 ## Merge and verification record
 
-- PR: [#33 — Module 02: Storage and Data Management](https://github.com/shaikirfan129/StoryForge/pull/33)
-- Tested PR head: `d8ca6ec01c0d040bb0c897d116f2535c829bb9d6`
-- Squash merge commit: `81ddab67b345c29739634ecaa2b03c982e8cf967`
-- Latest-head CI run #44 (`52855421180`): both jobs succeeded. `unit-and-build` passed syntax checks, 28 unit tests and production build. `browser` passed 23 mobile Chromium tests and 3 static-host tests.
-- A separate post-merge push run was not returned by the workflow lookup when this record was written.
+- Initial implementation PR: [#33 — Module 02: Storage and Data Management](https://github.com/shaikirfan129/StoryForge/pull/33), merged as `81ddab67b345c29739634ecaa2b03c982e8cf967`.
+- Compatibility audit PR: [#34 — Fix Module 02 legacy database and API-key migration](https://github.com/shaikirfan129/StoryForge/pull/34), merged as `68dc627a3a3d67181c0151a3557f53898aa8783b`.
+- Tested compatibility PR head: `275ce95aaf384a65cb6e35be499ec4d911c297a2`.
+- Latest-head CI run #50 (`52899636765`): both jobs succeeded. `unit-and-build` passed syntax checks, 28 unit tests and production build. `browser` passed 28 mobile Chromium tests and 3 static-host tests.
