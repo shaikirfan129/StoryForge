@@ -144,6 +144,31 @@ test('book-specific links open the correct writing and planning destinations', a
   await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
 });
 
+test('refreshes manuscript statistics after returning from another book module', async ({ page }) => {
+  await openLibrary(page);
+  await createBook(page, 'Refreshable Book');
+  await seedBookRecords(page, 'Refreshable Book');
+  await page.getByRole('button', { name: 'Open Refreshable Book' }).click();
+  await expect(page.getByText('131 words written')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Chapters' }).click();
+  await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const chapter = await storage.repository('chapters').get('overview-chapter-1');
+    await storage.repository('chapters').put({
+      ...chapter,
+      wordCount: 80,
+      updatedAt: new Date().toISOString(),
+    });
+    await storage.close();
+  });
+
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await expect(page.locator('.page-heading h1')).toHaveText('Refreshable Book');
+  await expect(page.getByText('200 words written')).toBeVisible();
+});
+
 test('remembers the selected book and restores its overview after reload', async ({ page }) => {
   await openLibrary(page);
   await createBook(page, 'Remembered Book');
