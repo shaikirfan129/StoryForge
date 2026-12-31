@@ -1,4 +1,5 @@
 import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, migrateLegacyApiKey } from '../storage/index.js?v=20261231-startup-1';
+import { createLibraryModule } from '../modules/library/library-module.js';
 import { createAppState } from './app-state.js';
 import { attachAppLifecycle } from './lifecycle.js';
 import { createModuleRegistry } from './module-registry.js';
@@ -15,16 +16,11 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
 
   const registry = createModuleRegistry();
   registerCoreRoutes(registry);
-
-  const modules = options.modules ?? [];
-  if (!Array.isArray(modules)) throw new TypeError('Bootstrap modules must be an array of module descriptors.');
-  for (const moduleDescriptor of modules) registry.registerModule(moduleDescriptor);
-
   const state = createAppState();
-  // Repository access and the credential vault are lazy; the one-time migration opens storage below.
+
   const storage = options.storage ?? createStorageService(options.storageOptions);
   const apiKeys = options.apiKeys ?? createApiKeyVault(options.apiKeyVaultOptions);
-  // Migration runs once per database and never blocks mounting the existing UI shell.
+
   let migration;
   if (options.migrateLegacyData === false) {
     migration = Promise.resolve({ migrated: false, skipped: 0, imported: {}, recovered: 0, warnings: [] });
@@ -50,6 +46,7 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
       });
     }
   }
+
   let apiKeyMigration;
   if (options.migrateLegacyData === false) {
     apiKeyMigration = Promise.resolve({ migrated: false, found: false, removedLegacyCopy: false });
@@ -64,7 +61,24 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
       warning: `Legacy API-key migration could not complete: ${error.message}`,
     }));
   }
-  const navigation = createNavigationController({ registry, state, windowRef: options.windowRef ?? globalThis.window ?? null });
+
+  const library = options.libraryModule === false
+    ? null
+    : createLibraryModule({ storage, migration });
+
+  if (library) registry.registerModule(library.descriptor);
+
+  const modules = options.modules ?? [];
+  if (!Array.isArray(modules)) throw new TypeError('Bootstrap modules must be an array of module descriptors.');
+  for (const moduleDescriptor of modules) registry.registerModule(moduleDescriptor);
+
+  const navigation = createNavigationController({
+    registry,
+    state,
+    windowRef: options.windowRef ?? globalThis.window ?? null,
+  });
+  if (library) library.setNavigation(navigation);
+
   const detachLifecycle = attachAppLifecycle({
     state,
     windowRef: options.windowRef ?? globalThis.window ?? null,
@@ -72,7 +86,14 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
   });
 
   navigation.start();
-  const shell = mountApplicationShell(root, { registry, state, navigation });
+  const shell = mountApplicationShell(root, {
+    registry,
+    state,
+    navigation,
+    interactions: library ? [library] : [],
+  });
+
+  if (library) void library.initialize();
 
   const runtime = Object.freeze({
     get status() { return state.getSnapshot().status; },
@@ -83,6 +104,7 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     apiKeys,
     migration,
     apiKeyMigration,
+    library,
     destroy() {
       shell.destroy();
       navigation.stop();
