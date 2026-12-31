@@ -31,7 +31,7 @@ test('raw static hosting loads every app module and mounts the Home screen', asy
   expect(assetResponses.length).toBeGreaterThan(2);
   expect(assetResponses.every(asset => asset.status === 200)).toBe(true);
   expect(assetResponses.some(asset => asset.url.includes('/src/main.js?'))).toBe(true);
-  expect(assetResponses.some(asset => asset.url.endsWith('/src/styles/base.css'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/styles/base.css?'))).toBe(true);
 });
 
 test('raw static hosting supports primary tabs and deep-linked detail recovery', async ({ page }) => {
