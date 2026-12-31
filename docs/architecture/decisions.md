@@ -10,7 +10,7 @@ Use native JavaScript ES modules with Vite for local development and production 
 
 ## ADR-003 — Persistence boundary
 
-IndexedDB is the planned source of truth for structured application data. Modules must access persistence through Module 02 repositories/services, not directly from UI components. Legacy localStorage migration is a Module 02 responsibility.
+IndexedDB is the source of truth for structured application data. Modules must access persistence through Module 02 repositories/services, not directly from UI components. Legacy localStorage and previous IndexedDB migration is a Module 02 responsibility.
 
 ## ADR-004 — AI boundary
 
@@ -44,6 +44,6 @@ Module 01 provides one runtime per mounted app root. Feature modules register ro
 
 ## ADR-011 — Module 02 persistence and credential boundaries
 
-Use one versioned IndexedDB database as the source of truth for structured story entities. Feature modules consume shared repositories through the Module 01 runtime. Migrations are non-destructive and preserve legacy source values; malformed entries are quarantined for recovery. Backup files use an explicitly versioned JSON envelope and never include credentials. Restore validates before writing and commits entity stores transactionally, remapping colliding IDs and known relationships by default.
+Use one versioned IndexedDB database as the source of truth for structured story entities. Feature modules consume shared repositories through the Module 01 runtime. Version 2 upgrades the earlier single-store `records/library` schema without deleting that source store, migrates nested book chapters/editions/Story Bible into the new entity stores, and preserves legacy source data for recovery. Interrupted migrations use deterministic IDs to avoid duplicates on retry. Backup files use an explicitly versioned JSON envelope and never include credentials. Restore validates before writing and commits entity stores transactionally, remapping colliding IDs and known relationships by default.
 
-Provider API keys use a separate local database and Web Crypto AES-GCM encryption. Browser-side encryption does not protect against malicious same-origin scripts or a compromised browser profile; native Android Keystore support remains deferred to the later Capacitor phase.
+Provider API keys use a separate local database and Web Crypto AES-GCM encryption. The previous browser-side OpenRouter key is migrated into the encrypted vault, read-back verified, and only then removed from the old plaintext store. Browser-side encryption does not protect against malicious same-origin scripts or a compromised browser profile; native Android Keystore support remains deferred to the later Capacitor phase.
