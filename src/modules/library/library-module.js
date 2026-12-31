@@ -201,6 +201,7 @@ function renderLibrary(state) {
     '<div class="library-filters__actions"><button class="button button--quiet" type="reset" data-library-action="reset-filters">Reset filters</button><button class="button button--primary" type="submit">Apply filters</button></div>',
     '</form>',
     '<section class="library-book-list" aria-label="' + (state.showTrash ? 'Books in Trash' : 'Books') + '">' + bookRows + '</section>',
+    state.showTrash ? '' : '<section class="library-detail-links"><button class="feature-row" type="button" data-route="book-overview"><span class="feature-icon">▤</span><span class="feature-copy"><strong>Book workspace</strong><span>Open the reserved book overview destination.</span></span><span class="feature-chevron">›</span></button></section>',
   ].join('');
 }
 
@@ -386,7 +387,7 @@ export function createLibraryModule({ storage, migration = Promise.resolve() } =
           const linked = state.books.filter(book => !book.deletedAt && book.seriesId === seriesId).length;
           await service.deleteSeries(seriesId);
           setNotice(linked
-            ? 'Series deleted. ' + linked + ' book(s) remain in your library as standalone books.'
+            ? 'Series deleted. ' + linked + (linked === 1 ? ' book remains' : ' books remain') + ' in your library as standalone books.'
             : 'Series deleted. No books or manuscripts were removed.');
           await refresh();
           return;
