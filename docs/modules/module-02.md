@@ -67,7 +67,7 @@ Additional properties are preserved. Later feature modules own their domain-spec
 
 ## Database and schema versioning
 
-The application database is `storyforge-data`, schema version **2**. It contains entity stores plus `recovery` and `metadata`. Indexes support series and book relationships and update-time queries. Version 2 upgrades the previous StoryForge schema, which used a single `records` object store. The upgrade creates the new stores and deliberately preserves `records` until the legacy library has been safely migrated; it does not delete that store.
+The application database is `storyforge-data`, schema version **2**. It contains entity stores plus `recovery` and `metadata`. Indexes support series and book relationships and update-time queries. Version 2 upgrades the previous StoryForge schema, which used a single `records` object store. The upgrade creates the new stores and deliberately preserves `records` for compatibility; this module does not delete the legacy store.
 
 Schema changes must increment `DATABASE_VERSION` and add an explicit, forward-only `onupgradeneeded` migration. Never delete or recreate an existing store to make a schema change. New migrations must be covered by an upgrade test using a prior-version database fixture.
 
