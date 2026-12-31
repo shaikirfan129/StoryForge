@@ -150,6 +150,8 @@ test('edits metadata, sets a default, archives and restores without deleting edi
   });
   expect(retained.text).toBe('This manuscript must remain saved while its edition is archived.');
   expect(retained.editionId).toBe(ids.secondId);
+  await archived.getByRole('button', { name: 'Set as default' }).click();
+  await expect(archived.getByText('Default opening edition')).toBeVisible();
 
   const book = await page.evaluate(async id => {
     const { createStorageService } = await import('/src/storage/index.js');
