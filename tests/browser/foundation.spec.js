@@ -91,6 +91,7 @@ test('feature modules can register their screens and open through central naviga
     document.body.append(root);
     const { bootstrap } = await import('/src/app/bootstrap.js');
     const runtime = bootstrap(root, {
+      libraryModule: false,
       modules: [
         {
           id: 'module-03-library',
@@ -227,7 +228,7 @@ test('loading and empty states render through the central shell', async ({ page 
     runtime.state.setStatus('ready');
     runtime.navigation.navigate('library');
   });
-  await expect(root.getByRole('heading', { name: 'Your library is getting ready.' })).toBeVisible();
+  await expect(root.getByRole('heading', { name: 'Your library.' })).toBeVisible();
 });
 
 
