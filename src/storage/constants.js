@@ -1,5 +1,5 @@
 export const DATABASE_NAME = 'storyforge-data';
-export const DATABASE_VERSION = 1;
+export const DATABASE_VERSION = 2;
 
 export const DATA_STORES = Object.freeze([
   'books',
