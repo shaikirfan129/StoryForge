@@ -48,7 +48,7 @@ Final compatibility PR CI is verified in run #50 (`52899636765`): 28/28 unit tes
 
 ## Known security and recovery boundaries
 
-Web Crypto protects stored credential values at rest against casual inspection of the secrets store. It does not protect against malicious same-origin script execution or a compromised browser profile. The initial migration supports only the explicitly listed JSON key shapes; unknown formats are preserved in the recovery queue rather than guessed or overwritten. Original localStorage keys are not deleted.
+Web Crypto protects stored credential values at rest against casual inspection of the secrets store. It does not protect against malicious same-origin script execution or a compromised browser profile. Story data migration supports the documented legacy localStorage collection shapes and the former `records/library` IndexedDB envelope; unknown formats are preserved in the recovery queue rather than guessed or overwritten. Original story localStorage keys and the previous `records` object store are not deleted. The previous plaintext OpenRouter record is removed only after the encrypted copy has been read back and verified; on conflict or failure it remains untouched.
 
 ## Next module
 
