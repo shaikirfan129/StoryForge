@@ -1,6 +1,6 @@
 # Module 05 — Edition Management
 
-**Status:** Implementation on module-05-edition-management-mainline; acceptance testing pending  
+**Status:** Acceptance passed on PR #38; merge pending  
 **Depends on:** Modules 01–04 (shared runtime, storage, Library and Book Overview)
 
 ## Purpose
@@ -62,19 +62,27 @@ runtime.editionManagement exposes getActiveEditionId(), getActiveEdition(), getC
 
 ## Acceptance criteria
 
-- [ ] Open an existing book and create a Standard Edition when none exists.
-- [ ] Create a second edition with its own name, description and language metadata.
-- [ ] Edit edition metadata without changing manuscript records.
-- [ ] Switch editions and show only the active edition's chapter collection.
-- [ ] Preserve chapter IDs, text and editionId assignments during repeated switching.
-- [ ] Restore the active edition after reload.
-- [ ] Set and restore a default edition.
-- [ ] Archive and restore editions without deleting their chapters.
-- [ ] Prevent archiving the final available edition.
-- [ ] Keep Story Bible, Notes and Planner book-scoped.
-- [ ] Remap edition references during backup restore and reject cross-book edition references.
-- [ ] Preserve Modules 00–04 and pass syntax, unit, mobile browser, static-host and production-build checks.
+- [x] Open an existing book and create a Standard Edition when none exists.
+- [x] Create a second edition with its own name, description and language metadata.
+- [x] Edit edition metadata without changing manuscript records.
+- [x] Switch editions and show only the active edition's chapter collection.
+- [x] Preserve chapter IDs, text and editionId assignments during repeated switching.
+- [x] Restore the active edition after reload.
+- [x] Set and restore a default edition.
+- [x] Archive and restore editions without deleting their chapters.
+- [x] Prevent archiving the final available edition.
+- [x] Keep Story Bible, Notes and Planner book-scoped.
+- [x] Remap edition references during backup restore and reject cross-book edition references.
+- [x] Preserve Modules 00–04 and pass syntax, unit, mobile browser, static-host and production-build checks.
 
 ## Boundaries
 
 Module 05 does not author chapter text, merge editions, compare manuscript diffs, create edition-specific Story Bible/Notes/Planner data, or implement edition-specific publishing formats.
+
+## Acceptance record
+
+- Pull request: [#38 — Module 05: Edition Management](https://github.com/shaikirfan129/StoryForge/pull/38)
+- Verified implementation head: 9642bc3680faa7a37fd811a0384767411707d187
+- GitHub Actions run #80: [all jobs succeeded](https://github.com/shaikirfan129/StoryForge/actions/runs/53053683181)
+- Results: 34 unit tests, 47 mobile Chromium browser tests and 5 static-host browser tests passed; syntax checks and production build passed.
+- The implementation has not been merged yet. The verified head above contains the code and test changes; later handoff documentation updates do not alter implementation behavior.

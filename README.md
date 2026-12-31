@@ -16,7 +16,8 @@ StoryForge is being rebuilt from a clean repository, one verified module at a ti
 - Persistence: version 3 IndexedDB repositories, legacy localStorage/IndexedDB migration and recovery, versioned JSON backups, and a separate encrypted local API-key vault (Module 02 complete)
 - Completed: **Module 03 — Library Management** (PR #36; 28 unit, 35 mobile browser and 5 static-host tests passed)
 - Completed: **Module 04 — Book Overview** (PR #37; 31 unit, 41 mobile browser and 5 static-host tests passed)
-- In progress: **Module 05 — Edition Management** (independent edition metadata, active/default selection, and chapter isolation)
+- Acceptance passed; PR pending merge: **Module 05 — Edition Management** (independent edition metadata, active/default selection, and chapter isolation)
+- Next module after merge: **Module 06 — Reading and Writing Modes**
 - AI provider direction: OpenRouter (Modules 08 and 17)
 - Future Android packaging: Capacitor, after the web application is fully developed and verified
 

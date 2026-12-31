@@ -1,6 +1,6 @@
 # Module 05 — Edition Management Handoff
 
-**Status:** Implementation pushed; awaiting PR-head acceptance checks  
+**Status:** Acceptance passed on PR #38; merge pending  
 **Branch:** module-05-edition-management-mainline  
 **Base:** Module 04 accepted mainline
 
@@ -40,3 +40,11 @@ Run npm install, npm run check, npm test, npm run test:browser, npm run test:bro
 ## Next milestone
 
 Module 06 — Reading and Writing Modes. It must consume runtime.editionManagement, persist each chapter with both bookId and editionId, and save pending editor buffers before an edition switch.
+
+## Acceptance record
+
+- Pull request: [#38 — Module 05: Edition Management](https://github.com/shaikirfan129/StoryForge/pull/38)
+- Verified implementation head: 9642bc3680faa7a37fd811a0384767411707d187
+- GitHub Actions run #80: [successful](https://github.com/shaikirfan129/StoryForge/actions/runs/53053683181)
+- Results: 34/34 unit tests, 47/47 mobile Chromium tests, 5/5 static-host tests, syntax checks and production build passed.
+- Merge remains pending; do not treat the module as merged into main until PR #38 is merged.
