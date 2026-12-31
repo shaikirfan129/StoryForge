@@ -181,7 +181,7 @@ function renderLibrary(state) {
   }).join('') : '<p class="library-muted">Create a series to group related books. Deleting a series never deletes its books.</p>';
 
   return [
-    pageHeading('Your library', state.showTrash ? 'Trash.' : 'Your stories.', state.showTrash ? 'Restore a book to return it to your collection. Its manuscripts remain intact.' : 'Create books, organise series and keep every story easy to find.'),
+    pageHeading('Your library', state.showTrash ? 'Trash.' : 'Your library.', state.showTrash ? 'Restore a book to return it to your collection. Its manuscripts remain intact.' : 'Create books, organise series and keep every story easy to find.'),
     renderNotice(state.notice, state.noticeError),
     '<div class="library-toolbar"><div><strong>' + (state.showTrash ? filtered.length + ' in Trash' : state.books.filter(book => !book.deletedAt).length + ' book(s)') +
       '</strong><small>' + state.series.length + ' series · stored on this device</small></div>',
