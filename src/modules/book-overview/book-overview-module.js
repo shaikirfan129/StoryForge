@@ -239,10 +239,10 @@ function renderBookOverview(state, activeBookId) {
     '<div class="book-overview-progress__summary"><strong>' + progress.writtenChapters + ' of ' + progress.chapters + ' chapters have text</strong><span>' + progress.words.toLocaleString() + ' words written</span></div>',
     '<div class="book-overview-stats"><div><strong>' + progress.chapters + '</strong><span>Chapters</span></div><div><strong>' + progress.words.toLocaleString() + '</strong><span>Words</span></div><div><strong>' + editions.length + '</strong><span>Editions</span></div></div>',
     '</section>',
-    '<section class="book-overview-panel"><div class="book-overview-section-heading"><div><p class="eyebrow">MANUSCRIPT</p><h2>Chapter overview</h2></div><button type="button" class="text-button" data-route="chapters">Open chapters</button></div>',
+    '<section class="book-overview-panel"><div class="book-overview-section-heading"><div><p class="eyebrow">MANUSCRIPT</p><h2>Chapter overview</h2></div><button type="button" class="text-button" data-route="chapters">Chapters</button></div>',
     chapterRows, chapters.length > 6 ? '<p class="book-overview-more">Showing 6 of ' + chapters.length + ' chapters.</p>' : '',
     '</section>',
-    '<section class="book-overview-panel"><div class="book-overview-section-heading"><div><p class="eyebrow">VERSIONS</p><h2>Edition overview</h2></div><button type="button" class="text-button" data-route="editions">View editions</button></div>',
+    '<section class="book-overview-panel"><div class="book-overview-section-heading"><div><p class="eyebrow">VERSIONS</p><h2>Edition overview</h2></div><button type="button" class="text-button" data-route="editions">Editions</button></div>',
     editionRows, editions.length > 4 ? '<p class="book-overview-more">Showing 4 of ' + editions.length + ' editions.</p>' : '',
     '</section>',
     '<section class="book-overview-links"><div class="book-overview-section-heading"><div><p class="eyebrow">STORY DEVELOPMENT</p><h2>Planning & story intelligence</h2></div></div>',
@@ -262,7 +262,6 @@ export function createBookOverviewModule({
   storage,
   library,
   migration = Promise.resolve(),
-  libraryReady = Promise.resolve(),
 } = {}) {
   if (!storage?.repository || !library?.getActiveBookId || !library?.getActiveBook) {
     throw new TypeError('Book Overview requires Module 02 storage and the Module 03 library contract.');
@@ -369,10 +368,7 @@ export function createBookOverviewModule({
   async function initialize() {
     if (initialized) return;
     initialized = true;
-    await Promise.all([
-      Promise.resolve(migration).catch(() => {}),
-      Promise.resolve(libraryReady).catch(() => {}),
-    ]);
+    await Promise.resolve(migration).catch(() => {});
     if (destroyed) return;
     if (!unsubscribeLibrary) unsubscribeLibrary = library.subscribe(() => { void refresh(); });
     await refresh();
