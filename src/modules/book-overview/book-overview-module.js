@@ -201,6 +201,9 @@ function renderRecentActivity(items) {
 }
 
 function renderBookOverview(state, activeBookId) {
+  if (activeBookId && !state.loading && (!state.book || state.book.id !== activeBookId)) {
+    return renderHeading('BOOK WORKSPACE', 'Opening your book…', 'Loading the selected book overview.');
+  }
   if (state.loading || state.error || !state.book) return renderEmpty(state);
 
   const { book, series, chapters, editions, storyBible, progress, recentActivity } = state;
@@ -261,6 +264,7 @@ function renderBookOverview(state, activeBookId) {
 export function createBookOverviewModule({
   storage,
   library,
+  appState = null,
   migration = Promise.resolve(),
 } = {}) {
   if (!storage?.repository || !library?.getActiveBookId || !library?.getActiveBook) {
@@ -285,6 +289,8 @@ export function createBookOverviewModule({
   let destroyed = false;
   let generation = 0;
   let unsubscribeLibrary = null;
+  let unsubscribeAppState = null;
+  let lastRoute = appState?.getSnapshot?.().route ?? null;
 
   function emit() {
     for (const subscriber of subscribers) subscriber();
@@ -371,6 +377,14 @@ export function createBookOverviewModule({
     await Promise.resolve(migration).catch(() => {});
     if (destroyed) return;
     if (!unsubscribeLibrary) unsubscribeLibrary = library.subscribe(() => { void refresh(); });
+    if (!unsubscribeAppState && typeof appState?.subscribe === 'function') {
+      unsubscribeAppState = appState.subscribe(() => {
+        const nextRoute = appState.getSnapshot().route;
+        const enteredOverview = nextRoute === 'book-overview' && lastRoute !== 'book-overview';
+        lastRoute = nextRoute;
+        if (enteredOverview) void refresh();
+      });
+    }
     await refresh();
   }
 
@@ -415,6 +429,8 @@ export function createBookOverviewModule({
       generation += 1;
       unsubscribeLibrary?.();
       unsubscribeLibrary = null;
+      unsubscribeAppState?.();
+      unsubscribeAppState = null;
       subscribers.clear();
     },
     get state() {
