@@ -304,7 +304,16 @@ export async function migrateLegacyLocalStorage({
 
   const chosenLibrary = chooseLegacyLibrary(localLibrary, indexedDbLibrary);
   if (chosenLibrary) {
-    await importCollections({ books: chosenLibrary.data.books }, chosenLibrary.sourceKey);
+    const libraryCollections = collectionsFromLegacy(LEGACY_LIBRARY_KEY, chosenLibrary.data);
+    if (libraryCollections) {
+      await importCollections(libraryCollections, chosenLibrary.sourceKey);
+    } else {
+      await quarantine(
+        chosenLibrary.sourceKey,
+        chosenLibrary.data,
+        'The selected legacy library did not contain supported entity collections.',
+      );
+    }
   }
 
   for (const key of keys) {
