@@ -69,7 +69,7 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
   if (library) registry.registerModule(library.descriptor);
 
   const bookOverview = library && options.bookOverviewModule !== false
-    ? createBookOverviewModule({ storage, library, migration })
+    ? createBookOverviewModule({ storage, library, appState: state, migration })
     : null;
 
   if (bookOverview) registry.registerModule(bookOverview.descriptor);
