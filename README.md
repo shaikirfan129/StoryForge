@@ -15,7 +15,8 @@ StoryForge is being rebuilt from a clean repository, one verified module at a ti
 - Architecture: JavaScript ES modules and Vite
 - Persistence: version 2 IndexedDB repositories, legacy localStorage/IndexedDB migration and recovery, versioned JSON backups, and a separate encrypted local API-key vault (Module 02 complete)
 - Completed: **Module 03 — Library Management** (PR #36; 28 unit, 35 mobile browser and 5 static-host tests passed)
-- In progress: **Module 04 — Book Overview** (selected-book overview and progress aggregation; acceptance testing pending)
+- Completed: **Module 04 — Book Overview** (PR #37; 31 unit, 41 mobile browser and 5 static-host tests passed)
+- Next milestone: **Module 05 — Edition Management**
 - AI provider direction: OpenRouter (Modules 08 and 17)
 - Future Android packaging: Capacitor, after the web application is fully developed and verified
 
