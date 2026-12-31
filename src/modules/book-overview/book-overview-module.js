@@ -319,7 +319,7 @@ export function createBookOverviewModule({
       }
 
       const [book, allChapters, allEditions, allStoryBible] = await Promise.all([
-        storage.repository('books').get(activeBookId),
+        library.getActiveBook(),
         storage.repository('chapters').getAll(),
         storage.repository('editions').getAll(),
         storage.repository('storyBible').getAll(),
