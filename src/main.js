@@ -35,9 +35,11 @@ function showStartupError(error) {
 
 async function startStoryForge() {
   try {
-    const { bootstrap } = await import('./app/bootstrap.js');
+    const { bootstrap } = await import('./app/bootstrap.js?v=20261231-startup-1');
     bootstrap();
+    window.__storyForgeStartupComplete?.();
   } catch (error) {
+    window.__storyForgeStartupComplete?.();
     showStartupError(error);
   }
 }
