@@ -1,6 +1,6 @@
 # Module 03 — Library Management
 
-**Status:** Implementation on `module-03-library-mainline`; awaiting latest-head acceptance tests  
+**Status:** Complete and merged — [PR #36](https://github.com/shaikirfan129/StoryForge/pull/36), merge commit `35896f5da67c5cfeab7edaac1fa4a2295ef353ed`  
 **Depends on:** Module 01 — Core App and Navigation; Module 02 — Storage and Data Management
 
 ## Purpose
@@ -64,16 +64,25 @@ Search is case-insensitive and checks title, author, description/synopsis, genre
 
 ## Acceptance criteria
 
-- [ ] Create and edit book metadata, cover, genres and status.
-- [ ] Create and edit series and assign books to a series.
-- [ ] Delete a series while preserving its books and detaching their relationships.
-- [ ] Search, filter and sort the book collection.
-- [ ] Open a book detail screen and navigate to the reserved book-level feature routes.
-- [ ] Move a book to Trash and restore it without changing chapters, editions or Story Bible records.
-- [ ] Editing metadata preserves unknown book fields and every related manuscript/metadata record.
-- [ ] Books and series persist through a page reload.
-- [ ] Existing foundation, storage, mobile browser, static-host and production-build checks pass.
+- [x] Create and edit book metadata, cover, genres and status.
+- [x] Create and edit series and assign books to a series.
+- [x] Delete a series while preserving its books and detaching their relationships.
+- [x] Search, filter and sort the book collection.
+- [x] Open a book detail screen and navigate to the reserved book-level feature routes.
+- [x] Move a book to Trash and restore it without changing chapters, editions or Story Bible records.
+- [x] Editing metadata preserves unknown book fields and every related manuscript/metadata record.
+- [x] Books and series persist through a page reload.
+- [x] Existing foundation, storage, mobile browser, static-host and production-build checks pass.
 
 ## Boundaries
 
 Module 03 does not implement manuscript editing, chapter organisation, edition authoring, Story Bible authoring, notes, planner, AI, permanent book purging or multi-device sync. Book-level destinations are links to the routes reserved for later modules; their placeholder screens remain until those modules are implemented.
+
+
+## Merge and acceptance record
+
+- Pull request: [#36 — Module 03: Library Management](https://github.com/shaikirfan129/StoryForge/pull/36)
+- Tested PR head: `b610114a089a0fdd333c288475369b4d04ff2435`
+- Squash merge commit: `35896f5da67c5cfeab7edaac1fa4a2295ef353ed`
+- Latest-head CI run #65 (`52906042545`): both `unit-and-build` and `browser` jobs succeeded.
+- Verification: 28 unit tests passed; 35 mobile Chromium browser tests passed; 5 static-host browser tests passed; syntax checks and production build passed.
