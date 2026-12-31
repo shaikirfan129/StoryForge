@@ -470,6 +470,51 @@ test('Module 01 runtime exposes the shared Module 02 service contracts', async (
   await deleteDatabase(page, name);
 });
 
+test('migrates the previous plaintext OpenRouter key into the encrypted vault', async ({ page }) => {
+  const vaultName = await createDatabase(page, 'storyforge-key-migration-test');
+  const result = await page.evaluate(async vaultName => {
+    const legacy = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('storyforge-secure-settings', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('secrets');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise((resolve, reject) => {
+      const transaction = legacy.transaction('secrets', 'readwrite');
+      transaction.objectStore('secrets').put('legacy-openrouter-secret', 'openrouter_api_key');
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error);
+    });
+    legacy.close();
+
+    const { createApiKeyVault, migrateLegacyApiKey } = await import('/src/storage/index.js');
+    const vault = createApiKeyVault({ databaseName: vaultName });
+    const report = await migrateLegacyApiKey({ vault });
+    const migratedValue = await vault.get('openrouter');
+
+    const oldDb = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('storyforge-secure-settings', 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const oldValue = await new Promise((resolve, reject) => {
+      const transaction = oldDb.transaction('secrets', 'readonly');
+      const request = transaction.objectStore('secrets').get('openrouter_api_key');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    oldDb.close();
+    await vault.close();
+    return { report, migratedValue, oldValue };
+  }, vaultName);
+  expect(result.report.migrated).toBe(true);
+  expect(result.report.removedLegacyCopy).toBe(true);
+  expect(result.migratedValue).toBe('legacy-openrouter-secret');
+  expect(result.oldValue).toBeUndefined();
+  await deleteDatabase(page, vaultName);
+  await deleteDatabase(page, 'storyforge-secure-settings');
+});
+
 test('concurrent API-key vault instances use one shared encryption key', async ({ page }) => {
   const name = await createDatabase(page, 'storyforge-vault-concurrency');
   const result = await page.evaluate(async name => {
