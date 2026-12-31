@@ -66,12 +66,10 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
   const library = options.libraryModule === false
     ? null
     : createLibraryModule({ storage, migration });
-  const libraryReady = library ? null : Promise.resolve();
-
   if (library) registry.registerModule(library.descriptor);
 
   const bookOverview = library && options.bookOverviewModule !== false
-    ? createBookOverviewModule({ storage, library, migration, libraryReady: libraryReady ?? Promise.resolve() })
+    ? createBookOverviewModule({ storage, library, migration })
     : null;
 
   if (bookOverview) registry.registerModule(bookOverview.descriptor);
@@ -104,7 +102,6 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
   const initializedLibrary = library ? library.initialize() : Promise.resolve();
   if (bookOverview) {
     // The overview waits for the library's saved selection and collection snapshot.
-    void bookOverview.initializeWithLibrary?.(initializedLibrary);
     void initializedLibrary.then(() => bookOverview.initialize());
   }
 
