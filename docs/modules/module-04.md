@@ -41,7 +41,7 @@ The selected book ID is saved in Module 02 metadata under `library.activeBookId`
 Chapter statistics are scoped to records whose `bookId` matches the selected book.
 
 - Chapter count is the number of saved chapter records.
-- Word count uses a saved numeric `wordCount` where present. Otherwise it derives a count from the first available string manuscript field among `content`, `text`, `body`, `manuscript`, `html`, `markdown` or `plainText`.
+- A positive saved numeric `wordCount` takes precedence. Missing or zero counts are derived from saved manuscript content from the first available string manuscript field among `content`, `text`, `body`, `manuscript`, `html`, `markdown` or `plainText`.
 - Rich-text markup and script/style blocks are stripped before derived word counting.
 - A chapter is considered to contain manuscript text when its resolved word count is greater than zero.
 - The percentage is `chapters with manuscript text / saved chapters × 100`. It is a chapter coverage measure, not a claim about a target word count or completed-book percentage. With no chapters, progress is 0%.
