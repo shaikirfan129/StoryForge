@@ -61,6 +61,18 @@ Verify on the deployed Pages URL:
 8. Feature modules can register after bootstrap and open their screens through the same router.
 9. Repeated bootstrap calls do not create multiple shells; destroying the runtime cleans up listeners.
 
+## Post-merge GitHub Pages startup hardening
+
+The original static startup placeholder could remain visible indefinitely when the browser failed to load or execute `src/main.js`. The existing `main.js` catch handler cannot run when the entry module itself never starts.
+
+Follow-up PR [#35 — Fix StoryForge startup stall on GitHub Pages](https://github.com/shaikirfan129/StoryForge/pull/35) adds:
+- Cache-busting query versions to the HTML entry script, stylesheet, manifest, bootstrap import and storage bootstrap dependency.
+- An HTML-level 12-second startup watchdog that replaces the original placeholder with an explicit recovery message, the startup script URL and a reload button.
+- An entry-script error listener for download/parse failures that happen before `main.js` can execute.
+- Static-host browser tests for failed entry-script downloads and a module that downloads but never starts.
+
+PR #35 was merged as `0ea686fba106ca89b1f67ee0631c3e8c8104ebd6`. Latest-head CI run #58 (`52901032545`) passed: 28 unit tests, 28 mobile Chromium tests and 5 static-host tests, plus syntax checks and production build. This verifies the source and raw static-host behavior; live propagation to an end-user browser still needs confirmation.
+
 ## Known boundaries
 
 The existing screen bodies remain previews and placeholders where feature modules are not implemented. Offline notice does not imply offline data support. No storage, AI request engine, manuscript editing, service worker, install assets or Android packaging is included.
