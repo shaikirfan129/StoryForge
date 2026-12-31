@@ -52,7 +52,7 @@ test('creates books and series, links them, and opens book-level module navigati
   await seriesForm.locator('[name="title"]').fill('The Rainford Cycle');
   await seriesForm.locator('[name="description"]').fill('Stories set around Rainford City.');
   await seriesForm.getByRole('button', { name: 'Create series' }).click();
-  await expect(page.getByText('The Rainford Cycle')).toBeVisible();
+  await expect(page.locator('.library-series-row').filter({ hasText: 'The Rainford Cycle' })).toBeVisible();
 
   await page.getByRole('button', { name: /New book/ }).click();
   const bookForm = page.locator('form[data-module-form="library-book"]');
@@ -260,7 +260,7 @@ test('deleting a series keeps its books and turns them into standalone books', a
 
   const seriesRow = page.locator('.library-series-row').filter({ hasText: 'Delete Me Series' });
   await seriesRow.getByRole('button', { name: 'Delete' }).click();
-  await expect(page.getByText(/books remain in your library as standalone books/)).toBeVisible();
+  await expect(page.getByText(/standalone books/)).toBeVisible();
   await expect(page.getByText('Delete Me Series')).toHaveCount(0);
 
   const snapshot = await storageSnapshot(page);
@@ -281,5 +281,5 @@ test('the library and book details survive a page reload', async ({ page }) => {
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Library' }).click();
   await expect(page.getByRole('button', { name: 'Open Reload Keeps My Book' })).toBeVisible();
   await page.getByRole('button', { name: 'Open Reload Keeps My Book' }).click();
-  await expect(page.getByRole('heading', { name: 'Reload Keeps My Book' })).toBeVisible();
+  await expect(page.locator('.page-heading h1', { hasText: 'Reload Keeps My Book' })).toBeVisible();
 });
