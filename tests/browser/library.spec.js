@@ -70,7 +70,7 @@ test('creates books and series, links them, and opens book-level module navigati
   await expect(card.getByText('Action')).toBeVisible();
 
   await card.getByRole('button', { name: 'Open Midnight Circuit' }).click();
-  await expect(page.getByRole('heading', { name: 'Midnight Circuit' })).toBeVisible();
+  await expect(page.locator('.page-heading h1', { hasText: 'Midnight Circuit' })).toBeVisible();
   await expect(page.getByText('A driver finds a second life after midnight.')).toBeVisible();
   await page.getByRole('button', { name: /Chapters & manuscript/ }).click();
   await expect(page.getByRole('heading', { name: 'Chapters.' })).toBeVisible();
