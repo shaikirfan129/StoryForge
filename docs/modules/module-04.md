@@ -1,6 +1,6 @@
 # Module 04 — Book Overview
 
-**Status:** Implementation on `module-04-book-overview-mainline`; awaiting latest-head acceptance tests  
+**Status:** Complete and merged — [PR #37](https://github.com/shaikirfan129/StoryForge/pull/37), merge commit `954209aaadf75e881b573990621a1397d3ee7e7c`  
 **Depends on:** Module 01 — Core App and Navigation; Module 02 — Storage and Data Management; Module 03 — Library Management
 
 ## Purpose
@@ -65,17 +65,26 @@ Notes and Book Planner links navigate to their reserved Module 11 and Module 12 
 
 ## Acceptance criteria
 
-- [ ] Open a selected book from Library into the Module 04 overview.
-- [ ] Show the selected book's identity and Library metadata.
-- [ ] Compute chapter count, words and manuscript-text coverage from that book's actual records.
-- [ ] Isolate overview chapters, editions and Story Bible records by `bookId`.
-- [ ] Show recent updates from valid record timestamps without fabricating activity events.
-- [ ] Navigate to Chapters, Editions, Story Bible, Notes and Book Planner through the shared router.
-- [ ] Offer a book picker when there is no selected book and a clear path to Library when there are no books.
-- [ ] Restore the last selected book after reload and deep-link navigation.
-- [ ] Keep progress at zero and render clear empty states when the selected book has no chapters or editions.
-- [ ] Preserve existing Module 00–03 behaviour and pass the full unit, mobile browser, static-host and production-build checks.
+- [x] Open a selected book from Library into the Module 04 overview.
+- [x] Show the selected book's identity and Library metadata.
+- [x] Compute chapter count, words and manuscript-text coverage from that book's actual records.
+- [x] Isolate overview chapters, editions and Story Bible records by `bookId`.
+- [x] Show recent updates from valid record timestamps without fabricating activity events.
+- [x] Navigate to Chapters, Editions, Story Bible, Notes and Book Planner through the shared router.
+- [x] Offer a book picker when there is no selected book and a clear path to Library when there are no books.
+- [x] Restore the last selected book after reload and deep-link navigation.
+- [x] Keep progress at zero and render clear empty states when the selected book has no chapters or editions.
+- [x] Preserve existing Module 00–03 behaviour and pass the full unit, mobile browser, static-host and production-build checks.
 
 ## Boundaries
 
 Module 04 does not create or edit chapters, editions, Story Bible records, notes or planner entries. It does not implement writing-session history, goals, AI activity, a word-count target system or permanent deletion. Those remain with Modules 05–13 and their own data contracts.
+
+
+## Merge and acceptance record
+
+- Pull request: [#37 — Module 04: Book Overview](https://github.com/shaikirfan129/StoryForge/pull/37)
+- Tested PR head: `867ca8724f42d80c7856deeadfb72204b9888a20`
+- Squash merge commit: `954209aaadf75e881b573990621a1397d3ee7e7c`
+- Latest-head CI run #71 (`52908624302`): both `unit-and-build` and `browser` jobs succeeded.
+- Verification: 31 unit tests passed; 41 mobile Chromium browser tests passed; 5 static-host tests passed; syntax checks and production build passed.
