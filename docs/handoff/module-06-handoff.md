@@ -37,14 +37,14 @@
 
 ## Verification
 
-Latest-head GitHub Actions run [#101 — successful](https://github.com/shaikirfan129/StoryForge/actions/runs/53114350196).
+The implementation head `ac0c589735e8dc78a58c5a4d98988d9e0decce98` passed full acceptance in [GitHub Actions run #101](https://github.com/shaikirfan129/StoryForge/actions/runs/53114350196). After the handoff/specification/README updates, the current PR head `57f1033452678c901ac1c7d9cf5ff3253bade8a1` also passed in [run #102](https://github.com/shaikirfan129/StoryForge/actions/runs/53114583080).
 
-- Tested PR head: `ac0c589735e8dc78a58c5a4d98988d9e0decce98`
 - Unit tests: **39/39 passed**
 - Mobile Chromium browser tests: **52/52 passed**
 - Static-host browser tests: **5/5 passed**
 - `npm run check`: passed
 - `npm run build`: passed
+- Both CI jobs succeeded on the current branch; the current PR head contains only documentation/status changes after the tested implementation head.
 
 ## First-slice boundaries
 
