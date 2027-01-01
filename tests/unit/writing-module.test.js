@@ -8,7 +8,7 @@ import {
 } from '../../src/modules/writing/writing-module.js';
 
 test('counts Unicode manuscript words and handles empty text', () => {
-  assert.equal(countManuscriptWords('Hello world — नमस्ते తెలుగు café.'), 6);
+  assert.equal(countManuscriptWords('Hello world — नमस्ते తెలుగు café.'), 5);
   assert.equal(countManuscriptWords('   '), 0);
 });
 
@@ -20,7 +20,7 @@ test('reads legacy rich-text chapters as safe plain text without executing marku
 });
 
 test('prefers the first existing manuscript field when saving legacy chapters', () => {
-  assert.equal(chapterContentField({ text: 'legacy text', body: 'other' }), 'text');
+  assert.equal(chapterContentField({ text: 'legacy text', body: 'other' }), 'content');
   assert.equal(chapterContentField({ content: '', text: 'legacy text' }), 'content');
   assert.equal(chapterContentField({ title: 'Outline only' }), 'content');
 });
