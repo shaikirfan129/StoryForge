@@ -68,19 +68,19 @@ test('resolves relationships by exact in-book title and rejects missing, ambiguo
     { id: 'entry-guild', bookId: 'book-1', title: 'Meridian Guild' },
     { id: 'other-city', bookId: 'book-2', title: 'Other City' },
   ];
-  assert.deepEqual(parseRelationshipLines('lives in | Aster City\nmember of | Meridian Guild', records, 'entry-person'), [
+  assert.deepEqual(parseRelationshipLines('lives in | Aster City\nmember of | Meridian Guild', records, 'entry-person', 'book-1'), [
     { targetId: 'entry-city', type: 'lives in' },
     { targetId: 'entry-guild', type: 'member of' },
   ]);
-  assert.throws(() => parseRelationshipLines('located in | Other City', records), /not found in this book/);
-  assert.throws(() => parseRelationshipLines('related to | Unknown City', records), /not found/);
+  assert.throws(() => parseRelationshipLines('located in | Other City', records, null, 'book-1'), /not found in this book/);
+  assert.throws(() => parseRelationshipLines('related to | Unknown City', records, null, 'book-1'), /not found/);
   assert.throws(() => parseRelationshipLines('related to | Aster City', [
     ...records,
     { id: 'duplicate-city', bookId: 'book-1', title: 'Aster City' },
   ]), /More than one entry/);
   assert.throws(() => parseRelationshipLines('related to | Mira', [
     { id: 'entry-person', title: 'Mira' },
-  ], 'entry-person'), /not found/);
+  ], 'entry-person', 'book-1'), /not found/);
 });
 
 test('validates all canonical entry fields and rejects relationships outside the current book', () => {
