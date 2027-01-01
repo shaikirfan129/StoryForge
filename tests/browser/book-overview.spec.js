@@ -137,7 +137,7 @@ test('book-specific links open the correct writing and planning destinations', a
   await page.getByRole('button', { name: 'Open Route Test Book' }).click();
 
   await page.getByRole('button', { name: 'Chapters' }).click();
-  await expect(page.getByRole('heading', { name: 'Chapters.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Route Test Book · Chapters' })).toBeVisible();
   await page.getByRole('button', { name: 'Go back' }).click();
   await expect(page.locator('.page-heading h1')).toHaveText('Route Test Book');
 

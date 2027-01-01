@@ -311,6 +311,7 @@ export function createEditionManagementModule({
   const booksRepository = storage.repository('books');
   const chaptersRepository = storage.repository('chapters');
   const subscribers = new Set();
+  const editionChangeGuards = new Set();
   const state = {
     loading: true,
     error: null,
@@ -432,6 +433,10 @@ export function createEditionManagementModule({
     const edition = await editionsRepository.get(id);
     if (!edition || edition.bookId !== bookId) throw new Error('That edition does not belong to the selected book.');
     if (isEditionArchived(edition)) throw new Error('Restore this edition before selecting it.');
+    const previousEditionId = state.activeEditionId;
+    for (const guard of editionChangeGuards) {
+      await guard({ bookId, fromEditionId: previousEditionId, toEditionId: id });
+    }
     await storage.setMetadata(ACTIVE_EDITION_KEY(bookId), id);
     state.notice = 'Switched to ' + edition.title + '. Other editions were left unchanged.';
     state.noticeError = false;
@@ -649,6 +654,11 @@ export function createEditionManagementModule({
     handleSubmit,
     setActiveEdition,
     setDefaultEdition,
+    registerEditionChangeGuard(callback) {
+      if (typeof callback !== 'function') throw new TypeError('Edition-change guard must be a function.');
+      editionChangeGuards.add(callback);
+      return () => editionChangeGuards.delete(callback);
+    },
     getActiveEditionId() {
       return library.getActiveBookId() === state.book?.id ? state.activeEditionId : null;
     },
@@ -679,6 +689,7 @@ export function createEditionManagementModule({
       unsubscribeLibrary?.();
       unsubscribeLibrary = null;
       subscribers.clear();
+      editionChangeGuards.clear();
     },
   });
 }

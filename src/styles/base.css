@@ -822,3 +822,177 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .edition-editor__grid { grid-template-columns: 1fr; }
   .edition-management-toolbar { align-items: stretch; flex-direction: column; }
 }
+
+
+/* Module 06 — mobile reading and writing workspaces */
+.writing-edition-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0 16px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface-raised, #0d1922);
+}
+.writing-edition-summary > div { display: grid; gap: 4px; min-width: 0; }
+.writing-edition-summary strong { color: #e8f5fa; overflow-wrap: anywhere; }
+.writing-edition-summary small { color: var(--muted); font-size: .7rem; }
+.writing-chapter-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0 12px;
+}
+.writing-chapter-toolbar > div { display: grid; gap: 3px; }
+.writing-chapter-toolbar strong { color: #e8f5fa; font-size: .82rem; }
+.writing-chapter-toolbar span { color: var(--muted); font-size: .68rem; }
+.writing-search { display: flex; gap: 8px; margin: 12px 0; }
+.writing-search input,
+.writing-new-chapter input,
+.writing-editor__title-form input {
+  min-width: 0;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #07111a;
+  color: #e8f5fa;
+  font: inherit;
+}
+.writing-search input { flex: 1; }
+.writing-chapter-list { display: grid; gap: 9px; margin: 14px 0 22px; }
+.writing-chapter-card {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface-raised, #0d1922);
+}
+.writing-chapter-card__open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  padding: 7px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+.writing-chapter-card__number {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 46px;
+  flex: 0 0 38px;
+  border-radius: 8px;
+  background: rgba(0, 216, 255, .09);
+  color: #8deafa;
+  font-size: .73rem;
+  font-weight: 800;
+}
+.writing-chapter-card__copy { display: grid; gap: 4px; min-width: 0; }
+.writing-chapter-card__copy strong { color: #e8f5fa; overflow-wrap: anywhere; }
+.writing-chapter-card__copy small { color: var(--muted); font-size: .66rem; }
+.writing-chapter-card__chevron { color: var(--accent); font-size: 1.25rem; }
+.writing-chapter-card__order { display: flex; flex-direction: column; justify-content: center; }
+.writing-chapter-card__order button { min-width: 34px; min-height: 30px; padding: 3px; }
+.writing-chapter-card__order button:disabled { opacity: .25; }
+.writing-new-chapter {
+  display: grid;
+  gap: 11px;
+  margin: 12px 0;
+  padding: 15px;
+  border: 1px solid var(--accent);
+  border-radius: 13px;
+  background: rgba(0, 216, 255, .035);
+}
+.writing-new-chapter__heading { display: flex; align-items: center; justify-content: space-between; }
+.writing-new-chapter label { display: grid; gap: 6px; color: var(--muted); font-size: .72rem; }
+.writing-notice { margin: 10px 0; color: #9cebf6; font-size: .72rem; }
+.writing-editor {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding-bottom: 24px;
+}
+.writing-editor__top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.writing-editor__top > [data-writing-action="write"],
+.writing-editor__top > [data-writing-action="read"] { margin-left: auto; }
+.writing-editor__mode {
+  color: var(--muted);
+  font-size: .62rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.writing-editor__identity { display: grid; gap: 8px; }
+.writing-editor__identity h1 {
+  margin: 0;
+  color: #effaff;
+  font: 700 clamp(1.6rem, 7vw, 2.15rem)/1.16 Georgia, serif;
+  overflow-wrap: anywhere;
+}
+.writing-editor__title-form { display: grid; gap: 7px; }
+.writing-editor__title-form label,
+.writing-editor__manuscript { color: var(--muted); font-size: .7rem; font-weight: 700; }
+.writing-editor__title-form button { justify-self: start; }
+.writing-reader {
+  min-height: 48vh;
+  padding: clamp(18px, 5vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-raised, #0d1922);
+}
+.writing-reader__body {
+  max-width: 68ch;
+  margin: 0 auto;
+  color: #e4edf3;
+  font: 400 1rem/1.85 Georgia, serif;
+  overflow-wrap: anywhere;
+}
+.writing-reader__body p { margin: 0 0 1.35em; }
+.writing-reader__empty { color: var(--muted); font-style: italic; }
+.writing-editor__manuscript { margin-bottom: -10px; }
+.writing-editor__textarea {
+  width: 100%;
+  min-height: 58vh;
+  resize: vertical;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  outline: none;
+  background: #07111a;
+  color: #effaff;
+  font: 400 1rem/1.75 Georgia, serif;
+  tab-size: 2;
+}
+.writing-editor__textarea:focus,
+.writing-editor__title-form input:focus,
+.writing-new-chapter input:focus,
+.writing-search input:focus { border-color: var(--accent); }
+.writing-editor__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: .68rem;
+}
+@media (max-width: 390px) {
+  .writing-edition-summary { align-items: flex-start; flex-direction: column; }
+  .writing-chapter-toolbar { align-items: flex-start; }
+  .writing-chapter-card__order { flex-direction: row; align-items: center; }
+  .writing-editor__top { gap: 8px; }
+  .writing-editor__mode { font-size: .58rem; letter-spacing: .08em; }
+}
