@@ -1,8 +1,9 @@
-import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, migrateLegacyApiKey } from '../storage/index.js?v=20270101-module06-startup-3';
-import { createLibraryModule } from '../modules/library/library-module.js?v=20270101-module06-startup-3';
-import { createBookOverviewModule } from '../modules/book-overview/book-overview-module.js?v=20270101-module06-startup-3';
-import { createEditionManagementModule } from '../modules/edition-management/edition-management-module.js?v=20270101-module06-startup-3';
-import { createWritingModule } from '../modules/writing/writing-module.js?v=20270101-module06-startup-3';
+import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, migrateLegacyApiKey } from '../storage/index.js?v=20270102-module07-story-bible-1';
+import { createLibraryModule } from '../modules/library/library-module.js?v=20270102-module07-story-bible-1';
+import { createBookOverviewModule } from '../modules/book-overview/book-overview-module.js?v=20270102-module07-story-bible-1';
+import { createEditionManagementModule } from '../modules/edition-management/edition-management-module.js?v=20270102-module07-story-bible-1';
+import { createWritingModule } from '../modules/writing/writing-module.js?v=20270102-module07-story-bible-1';
+import { createStoryBibleModule } from '../modules/story-bible/story-bible-module.js?v=20270102-module07-story-bible-1';
 import { createAppState } from './app-state.js';
 import { attachAppLifecycle } from './lifecycle.js';
 import { createModuleRegistry } from './module-registry.js';
@@ -86,6 +87,11 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
 
   if (bookOverview) registry.registerModule(bookOverview.descriptor);
 
+  const storyBible = library && options.storyBibleModule !== false
+    ? createStoryBibleModule({ storage, library, migration })
+    : null;
+  if (storyBible) registry.registerModule(storyBible.descriptor);
+
   const modules = options.modules ?? [];
   if (!Array.isArray(modules)) throw new TypeError('Bootstrap modules must be an array of module descriptors.');
   for (const moduleDescriptor of modules) registry.registerModule(moduleDescriptor);
@@ -108,7 +114,7 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     registry,
     state,
     navigation,
-    interactions: [library, editionManagement, bookOverview, writing].filter(Boolean),
+    interactions: [library, editionManagement, bookOverview, writing, storyBible].filter(Boolean),
   });
 
   const initializedLibrary = library ? library.initialize() : Promise.resolve();
@@ -121,12 +127,15 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
   const initializedBookOverview = bookOverview
     ? initializedEditions.then(() => bookOverview.initialize())
     : initializedEditions;
+  const initializedStoryBible = storyBible
+    ? initializedLibrary.then(() => storyBible.initialize())
+    : initializedLibrary;
 
   // Treat the full module initialization chain as startup, not just synchronous
   // shell mounting. A rejected database/edition/writing initializer must reach
   // the entry point so it can display a recoverable diagnostic instead of
   // leaving a deep-linked screen on its loading placeholder.
-  const initialized = Promise.all([initializedWriting, initializedBookOverview])
+  const initialized = Promise.all([initializedWriting, initializedBookOverview, initializedStoryBible])
     .then(() => true)
     .catch(error => {
       state.setError(error);
@@ -146,12 +155,14 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     editionManagement,
     bookOverview,
     writing,
+    storyBible,
     initializedWriting,
     initialized,
     destroy() {
       shell.destroy();
       bookOverview?.destroy();
       writing?.destroy();
+      storyBible?.destroy();
       editionManagement?.destroy();
       navigation.stop();
       detachLifecycle();
