@@ -8,8 +8,12 @@ test('raw static hosting loads every app module and mounts the Home screen', asy
   const pageErrors = [];
   const failedRequests = [];
   const assetResponses = [];
+  const providerRequests = [];
 
   page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('request', request => {
+    if (/openrouter\.ai/i.test(request.url())) providerRequests.push(request.url());
+  });
   page.on('requestfailed', request => failedRequests.push({
     url: request.url(),
     error: request.failure()?.errorText,
@@ -28,15 +32,18 @@ test('raw static hosting loads every app module and mounts the Home screen', asy
 
   expect(pageErrors).toEqual([]);
   expect(failedRequests).toEqual([]);
+  expect(providerRequests).toEqual([]);
   expect(assetResponses.length).toBeGreaterThan(2);
   expect(assetResponses.every(asset => asset.status === 200)).toBe(true);
   expect(assetResponses.some(asset => asset.url.includes('/src/main.js?'))).toBe(true);
   expect(assetResponses.some(asset => asset.url.includes('/src/styles/base.css?'))).toBe(true);
-  expect(assetResponses.some(asset => asset.url.includes('/src/modules/library/library-module.js?v=20270102-module07-story-bible-2'))).toBe(true);
-  expect(assetResponses.some(asset => asset.url.includes('/src/modules/book-overview/book-overview-module.js?v=20270102-module07-story-bible-2'))).toBe(true);
-  expect(assetResponses.some(asset => asset.url.includes('/src/modules/edition-management/edition-management-module.js?v=20270102-module07-story-bible-2'))).toBe(true);
-  expect(assetResponses.some(asset => asset.url.includes('/src/modules/writing/writing-module.js?v=20270102-module07-story-bible-2'))).toBe(true);
-  expect(assetResponses.some(asset => asset.url.includes('/src/modules/story-bible/story-bible-module.js?v=20270102-module07-story-bible-2'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/modules/library/library-module.js?v=20270102-module08-vihaan-ai-3'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/modules/book-overview/book-overview-module.js?v=20270102-module08-vihaan-ai-3'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/modules/edition-management/edition-management-module.js?v=20270102-module08-vihaan-ai-3'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/modules/writing/writing-module.js?v=20270102-module08-vihaan-ai-3'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/modules/story-bible/story-bible-module.js?v=20270102-module08-vihaan-ai-3'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/ai/index.js?v=20270102-module08-vihaan-ai-3'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/ai/index.js?v=20270102-module08-vihaan-ai-3'))).toBe(true);
 });
 
 test('raw static hosting supports primary tabs and deep-linked detail recovery', async ({ page }) => {
