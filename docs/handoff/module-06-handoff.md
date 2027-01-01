@@ -53,11 +53,19 @@ The final PR head `a082c9745efb13eeb4cb9e8e6bf4c2042e2a174a` passed the full acc
 
 The editor is plain text, not a rich-text composer. Chapter deletion/archive, revision history, import/export, formatting tools, collaboration, scene-level structure and audio are deferred.
 
+## Production publication
+
+- Project Pages address: [https://shaikirfan129.github.io/StoryForge/](https://shaikirfan129.github.io/StoryForge/).
+- The merged `main` entry point references the Module 06 cache version `20270101-module06-1`.
+- The repository contains a CI workflow that tests and builds the app, but no dedicated Pages deployment workflow. Publishing therefore depends on the repository's GitHub Pages source setting (expected: `main` / root).
+- The Pages settings endpoint and hosted page could not be independently reached from this execution environment, so the current HTTP availability of the URL is not asserted here. Confirm the “Your site is live at” status under repository Settings → Pages if the address does not open.
+
 ## Merge record
 
 - PR: [#39 — Module 06: Reading and Writing Modes](https://github.com/shaikirfan129/StoryForge/pull/39)
 - Status: **merged** into `main` by squash merge.
 - Merge commit: `b902bcba06759883962e72a91a20711196d4fc9c`.
 - PR acceptance CI: [run #105](https://github.com/shaikirfan129/StoryForge/actions/runs/53160296759) — all tests and both jobs passed.
-- Post-merge CI: run #106 was queued/running on the merge commit when this handoff was prepared; deployment verification is recorded after the production check.
+- Post-merge CI: [run #106](https://github.com/shaikirfan129/StoryForge/actions/runs/53160464317) passed on the squash merge commit (40/40 unit, 53/53 mobile Chromium, 5/5 static-host, syntax check and build).
+- Documentation reconciliation CI: [run #109](https://github.com/shaikirfan129/StoryForge/actions/runs/53160565962) passed after the handoff, specification and README updates.
 - Next module: **Module 07 — Story Bible**.
