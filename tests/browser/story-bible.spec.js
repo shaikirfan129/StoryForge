@@ -111,6 +111,10 @@ test('creates, links, searches, edits and persists structured canon records', as
     .getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByRole('heading', { name: 'Aster City' })).toHaveCount(0);
   await expect(page.getByText('Aster City', { exact: true })).toHaveCount(0);
+  const miraAfterDelete = page.locator('[data-story-bible-entry]').filter({
+    has: page.getByRole('heading', { name: 'Mira Khan' }),
+  });
+  await expect(miraAfterDelete.getByText('lives in', { exact: true })).toHaveCount(0);
 });
 
 test('creates records in and filters each of the 12 Story Bible sections', async ({ page }) => {
