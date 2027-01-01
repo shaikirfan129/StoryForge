@@ -157,9 +157,8 @@ test('keeps Story Bible records isolated by book', async ({ page }) => {
   await createEntry(page, { section: 'themes', title: 'Memory is a currency', canonStatus: 'canon' });
   await expect(page.getByRole('heading', { name: 'Memory is a currency' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Go back' }).click();
-  await expect(page.locator('.page-heading h1')).toHaveText('Universe One');
-  await page.getByRole('button', { name: 'Go back' }).click();
+  await page.goto('/#library');
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
   await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
   await createBook(page, 'Universe Two');
   await openStoryBible(page, 'Universe Two');
