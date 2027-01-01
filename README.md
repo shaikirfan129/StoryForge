@@ -19,7 +19,7 @@ StoryForge is being rebuilt from a clean repository, one verified module at a ti
 - Completed: **Module 05 — Edition Management** (PR #38; 34 unit, 47 mobile browser and 5 static-host tests passed)
 - Completed and merged: **Module 06 — Reading and Writing Modes** (PR #39; 40 unit, 53 mobile Chromium and 5 static-host tests passed; syntax check and production build passed)
 - Startup recovery hardening merged in [PR #40](https://github.com/shaikirfan129/StoryForge/pull/40): wait for async module initialization, show startup errors, and verify raw-static Pages behavior (40 unit, 53 mobile Chromium and 6 static-host tests passed on the fix).
-- Follow-up cache-coherence fix: the raw-static startup entry, bootstrap and all four core feature-module imports now share `20270101-module06-startup-3`; static-host coverage checks these URLs to prevent mixed cached module contracts.
+- Startup cache-coherence fix merged in [PR #41](https://github.com/shaikirfan129/StoryForge/pull/41): the entry point, bootstrap and all four core feature-module imports share `20270101-module06-startup-3`. PR and post-merge CI passed (40 unit, 53 mobile Chromium and 6 static-host tests); GitHub Pages build and deploy succeeded.
 - AI provider direction: OpenRouter (Modules 08 and 17)
 - Future Android packaging: Capacitor, after the web application is fully developed and verified
 
