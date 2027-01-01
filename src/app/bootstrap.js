@@ -1,9 +1,9 @@
-import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, migrateLegacyApiKey } from '../storage/index.js?v=20270102-module07-story-bible-1';
-import { createLibraryModule } from '../modules/library/library-module.js?v=20270102-module07-story-bible-1';
-import { createBookOverviewModule } from '../modules/book-overview/book-overview-module.js?v=20270102-module07-story-bible-1';
-import { createEditionManagementModule } from '../modules/edition-management/edition-management-module.js?v=20270102-module07-story-bible-1';
-import { createWritingModule } from '../modules/writing/writing-module.js?v=20270102-module07-story-bible-1';
-import { createStoryBibleModule } from '../modules/story-bible/story-bible-module.js?v=20270102-module07-story-bible-1';
+import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, migrateLegacyApiKey } from '../storage/index.js?v=20270102-module07-story-bible-2';
+import { createLibraryModule } from '../modules/library/library-module.js?v=20270102-module07-story-bible-2';
+import { createBookOverviewModule } from '../modules/book-overview/book-overview-module.js?v=20270102-module07-story-bible-2';
+import { createEditionManagementModule } from '../modules/edition-management/edition-management-module.js?v=20270102-module07-story-bible-2';
+import { createWritingModule } from '../modules/writing/writing-module.js?v=20270102-module07-story-bible-2';
+import { createStoryBibleModule } from '../modules/story-bible/story-bible-module.js?v=20270102-module07-story-bible-2';
 import { createAppState } from './app-state.js';
 import { attachAppLifecycle } from './lifecycle.js';
 import { createModuleRegistry } from './module-registry.js';
