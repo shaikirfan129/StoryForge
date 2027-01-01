@@ -1,6 +1,6 @@
 # Module 07 — Story Bible Handoff
 
-**Status:** Accepted and merged — PR [#42](https://github.com/shaikirfan129/StoryForge/pull/42)  
+**Status:** Accepted and merged — feature PR [#42](https://github.com/shaikirfan129/StoryForge/pull/42), audit fix [#43](https://github.com/shaikirfan129/StoryForge/pull/43)  
 **Branch:** \`module-07-story-bible\`  
 **Route:** \`story-bible\`  
 **Runtime module ID:** \`module-07-story-bible\`
@@ -53,7 +53,7 @@ Latest PR head: `4cb31f1bd4c135a085ca353d46e107c3d4cda242`.
 - Merge commit: `eb2f479745d6843a507e06122df2c982474af73d`.
 - Post-merge CI [run #129](https://github.com/shaikirfan129/StoryForge/actions/runs/53183508187): **48/48 unit**, **58/58 mobile Chromium**, **6/6 raw-static-host** tests passed; syntax check and production build passed.
 - GitHub Pages automatic build/deploy [run #130](https://github.com/shaikirfan129/StoryForge/actions/runs/53183506473): build, deploy and status-report jobs succeeded.
-- Published app URL: `https://shaikirfan129.github.io/StoryForge/?v=20270102-module07-story-bible-1`. The Pages deploy job succeeded, but direct HTTP inspection of the live page was unavailable from this environment.
+- Initial published URL with cache key `20270102-module07-story-bible-1` was superseded by the audit release documented below. Direct HTTP inspection of the live page was unavailable from this environment.
 
 
 
