@@ -28,7 +28,7 @@ test('creates a chapter, opens in Reading Mode and flushes unsaved writing befor
   await expect(page.getByText('This edition has no chapters yet.')).toBeVisible();
 
   await createChapter(page, 'The First Chapter');
-  await expect(page.getByText('READING MODE')).toBeVisible();
+  await expect(page.getByText('READING MODE', { exact: true })).toBeVisible();
   await expect(page.getByText('This chapter is empty. Switch to Writing Mode to begin.')).toBeVisible();
 
   await page.getByRole('button', { name: /Write/ }).click();
