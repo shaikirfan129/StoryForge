@@ -44,8 +44,8 @@ test('registers an edition-change guard that saves pending manuscript text befor
     bookId: book.id,
     editionId: edition.id,
     title: 'Guarded Chapter',
-    content: 'Original text',
-    wordCount: 2,
+    text: 'Original legacy manuscript',
+    wordCount: 3,
     order: 1,
   };
   const records = new Map([[chapter.id, structuredClone(chapter)]]);
@@ -99,6 +99,8 @@ test('registers an edition-change guard that saves pending manuscript text befor
 
   assert.equal(savedBeforeSwitch, true);
   assert.equal(switchCompleted, true);
+  assert.equal(records.get(chapter.id).content, 'Unsaved manuscript draft');
+  assert.equal(records.get(chapter.id).text, 'Original legacy manuscript');
   assert.equal(records.get(chapter.id).wordCount, 3);
   assert.equal(writing.state.dirty, false);
   assert.equal(statusElement.textContent, 'Saved');
