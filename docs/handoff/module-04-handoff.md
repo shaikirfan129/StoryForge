@@ -73,6 +73,36 @@ Module 05 — Edition Management is next. It can build the full edition workflow
 - Latest-head CI run #71 (`52908624302`): 31 unit, 41 mobile Chromium and 5 static-host tests passed; syntax checks and production build passed.
 
 
+## Post-merge audit — 2027-01-01
+
+A follow-up audit checked the merged Module 04 implementation on `main` at `4e292e3c59f4ded17f1688d486e11401b7830823`, including route ownership, bootstrap registration, the Module 03 selected-book contract, Module 02 repository reads, progress/word-count derivation, refresh lifecycle, and the unit/browser acceptance coverage.
+
+### Audit findings
+
+- No blocking defect was found in the Module 04 scope audited.
+- Module 04 remains a read-oriented overview. It reads the selected book, chapters, editions and Story Bible records; book, chapter and Story Bible ownership stays with their existing modules.
+- Word-count/progress behavior, record isolation, book picker, navigation, return refresh, saved selection after reload, and empty states are covered by unit and mobile browser tests.
+- Story Bible, Notes and Planner destinations remain reserved/Coming Soon screens pending their own feature modules. Edition management is also a separate Module 05 responsibility; Module 04 only provides its overview and navigation.
+- No source-code changes were required by this audit.
+
+### Re-verified acceptance
+
+- PR #37 latest-head run #71: [successful](https://github.com/shaikirfan129/StoryForge/actions/runs/52908624302).
+- Post-merge `main` run #75: [successful](https://github.com/shaikirfan129/StoryForge/actions/runs/52908798054).
+- Both runs passed 31/31 unit tests, 41/41 mobile Chromium browser tests and 5/5 static-host browser tests. Both also passed `npm run check` and `npm run build`.
+- PR #37 was merged as squash commit `954209aaadf75e881b573990621a1397d3ee7e7c` after its PR acceptance run passed; the mainline workflow subsequently passed too.
+
+### Live deployment status
+
+GitHub Pages is enabled for this repository. The deployment workflow published the current `main` commit `f633b52debffaa8d78a0bf03bfc5a85e65813e99` successfully in Pages workflow run #113 on 2027-01-01.
+
+- Live application: https://shaikirfan129.github.io/StoryForge/
+- Deployment workflow: https://github.com/shaikirfan129/StoryForge/actions/runs/53073974632
+- The deployment job reported success and emitted the Pages environment URL.
+
+This is a public static PWA deployment; it is distinct from the local static-host acceptance test.
+
+
 ## Module 05 integration
 
-Book Overview is edition-aware: chapter statistics and recent chapter activity follow runtime.editionManagement.getActiveEditionId(). The editions preview remains book-wide. Switching editions does not rewrite the records read by this screen.
+Book Overview is edition-aware: chapter statistics and recent chapter activity follow `runtime.editionManagement.getActiveEditionId()`. The editions preview remains book-wide. Switching editions does not rewrite the records read by this screen.
