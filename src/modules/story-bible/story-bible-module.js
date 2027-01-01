@@ -171,7 +171,14 @@ function dateLabel(value) {
 }
 
 function entrySearchText(record, records) {
-  const targets = (record.relationships ?? []).map(relationship =>
+  const relationships = Array.isArray(record.relationships) ? record.relationships : [];
+  const tags = Array.isArray(record.tags) ? record.tags : (record.tags ? [String(record.tags)] : []);
+  const fields = record.structuredFields && typeof record.structuredFields === 'object' && !Array.isArray(record.structuredFields)
+    ? record.structuredFields
+    : {};
+  const references = Array.isArray(record.references) ? record.references : [];
+  const evidence = Array.isArray(record.evidence) ? record.evidence : [];
+  const targets = relationships.map(relationship =>
     records.find(item => item.id === relationship.targetId)?.title ?? '',
   );
   const legacy = record.sections ?? record.entries ?? record.data ?? {};
@@ -180,10 +187,10 @@ function entrySearchText(record, records) {
     record.description,
     record.section,
     record.canonStatus,
-    ...(record.tags ?? []),
-    ...Object.entries(record.structuredFields ?? {}).flat(),
-    ...(record.references ?? []).flatMap(reference => [reference.label, reference.locator, reference.note]),
-    ...(record.evidence ?? []).flatMap(item => [item.claim, item.evidence]),
+    ...tags,
+    ...Object.entries(fields).flat(),
+    ...references.flatMap(reference => [reference.label, reference.locator, reference.note]),
+    ...evidence.flatMap(item => [item.claim, item.evidence]),
     ...targets,
     JSON.stringify(legacy),
   ].join(' ').toLocaleLowerCase();
