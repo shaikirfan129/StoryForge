@@ -113,6 +113,47 @@ test('creates, links, searches, edits and persists structured canon records', as
   await expect(page.getByText('Aster City', { exact: true })).toHaveCount(0);
 });
 
+test('creates records in and filters each of the 12 Story Bible sections', async ({ page }) => {
+  await createBook(page, 'Twelve Section Test');
+  await openStoryBible(page, 'Twelve Section Test');
+
+  const sections = [
+    ['characters', 'Characters', 'Section Character'],
+    ['locations', 'Locations & Geography', 'Section Location'],
+    ['organisations', 'Organisations & Factions', 'Section Organisation'],
+    ['worldbuilding', 'Worldbuilding & Cultures', 'Section Culture'],
+    ['systems', 'Rules, Powers & Systems', 'Section System'],
+    ['timeline', 'Timeline & History', 'Section Timeline'],
+    ['relationships', 'Relationships', 'Section Relationship'],
+    ['items', 'Objects & Items', 'Section Item'],
+    ['events', 'Story Events & Plot', 'Section Event'],
+    ['terminology', 'Terminology & Naming', 'Section Terminology'],
+    ['themes', 'Themes & Narrative', 'Section Theme'],
+    ['canon-reference', 'Additional Canon & References', 'Section Reference'],
+  ];
+
+  for (const [sectionId, , title] of sections) {
+    await page.getByRole('button', { name: /New entry/ }).click();
+    const form = page.locator('form[data-module-form="story-bible-entry"]');
+    await form.locator('[name="section"]').selectOption(sectionId);
+    await form.locator('[name="title"]').fill(title);
+    await form.locator('[name="canonStatus"]').selectOption('canon');
+    await form.getByRole('button', { name: 'Save entry' }).click();
+    await expect(form).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  }
+
+  const navigation = page.getByRole('navigation', { name: 'Story Bible sections' });
+  await expect(navigation.getByRole('button')).toHaveCount(13);
+
+  for (const [sectionId, sectionTitle, entryTitle] of sections) {
+    await navigation.locator('button[data-story-bible-action="section"][data-section="' + sectionId + '"]').click();
+    await expect(page.locator('.story-bible-workspace__heading h2')).toHaveText(sectionTitle);
+    await expect(page.locator('[data-story-bible-entry]')).toHaveCount(1);
+    await expect(page.getByRole('heading', { name: entryTitle })).toBeVisible();
+  }
+});
+
 test('keeps Story Bible canon shared when the active edition changes', async ({ page }) => {
   await createBook(page, 'Edition Shared Story');
   await openStoryBible(page, 'Edition Shared Story');
