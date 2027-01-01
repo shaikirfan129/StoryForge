@@ -315,7 +315,7 @@ function renderEntryCard(record, state) {
     evidence.length ? '<div class="story-bible-entry__subsection"><strong>Evidence</strong><ul>' + evidence.map(item =>
       '<li><span>' + esc(item.claim) + '</span><small>' + esc(item.evidence) + '</small></li>',
     ).join('') + '</ul></div>' : '',
-    '<div class="story-bible-entry__footer"><small>Updated ' + esc(dateLabel(record.updatedAt)) + '</small>',
+    '<div class="story-bible-entry__footer"><small>Created ' + esc(dateLabel(record.createdAt)) + ' · Updated ' + esc(dateLabel(record.updatedAt)) + '</small>',
     '<div><button type="button" class="text-button" data-story-bible-action="edit" data-entry-id="' + esc(record.id) + '">Edit</button>',
     '<button type="button" class="text-button text-button--danger" data-story-bible-action="delete" data-entry-id="' + esc(record.id) + '">Delete</button></div></div>',
     '</article>',
@@ -500,6 +500,9 @@ export function createStoryBibleModule({
   }
 
   async function saveEntry(form) {
+    if (!state.book || library.getActiveBookId() !== state.book.id) {
+      throw new Error('The selected book changed. Reopen its Story Bible before saving this entry.');
+    }
     const data = new FormData(form);
     const current = state.editor?.record ?? null;
     const id = current?.id ?? createId(cryptoRef);
@@ -536,6 +539,9 @@ export function createStoryBibleModule({
   }
 
   async function deleteEntry(id) {
+    if (!state.book || library.getActiveBookId() !== state.book.id) {
+      throw new Error('The selected book changed. Reopen its Story Bible before deleting an entry.');
+    }
     const record = state.entries.find(item => item.id === id);
     if (!record) throw new Error('This Story Bible entry is no longer available.');
     for (const other of state.entries) {
@@ -578,11 +584,21 @@ export function createStoryBibleModule({
           return;
         case 'new':
           if (!state.book) return;
+          if (state.editor) {
+            state.notice = 'Save or cancel the open entry before creating another one.';
+            emit();
+            return;
+          }
           state.editor = { record: null };
           state.notice = '';
           emit();
           return;
         case 'edit': {
+          if (state.editor) {
+            state.notice = 'Save or cancel the open entry before editing another one.';
+            emit();
+            return;
+          }
           const record = state.entries.find(item => item.id === button.dataset.entryId);
           if (!record) throw new Error('This Story Bible entry is no longer available.');
           state.editor = { record: structuredClone(record) };
@@ -597,6 +613,11 @@ export function createStoryBibleModule({
           emit();
           return;
         case 'delete':
+          if (state.editor) {
+            state.notice = 'Save or cancel the open entry before deleting another one.';
+            emit();
+            return;
+          }
           if (globalThis.confirm && !globalThis.confirm('Delete this Story Bible entry? References from other entries will also be removed.')) return;
           await deleteEntry(button.dataset.entryId);
           return;
