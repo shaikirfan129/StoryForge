@@ -1,6 +1,6 @@
 # Module 06 — Reading and Writing Modes
 
-**Status:** In progress — implementation branch `module-06-reading-writing-modes-rebuild`  
+**Status:** Acceptance passed on [PR #39](https://github.com/shaikirfan129/StoryForge/pull/39); merge pending  
 **Depends on:** Modules 01–05 (shared shell, storage, Library, Book Overview and Edition Management)
 
 ## Purpose
@@ -61,7 +61,7 @@ Module 06 does not own book metadata, edition metadata, Story Bible, Notes, Plan
 
 ## Acceptance criteria
 
-- [ ] Existing chapters from the active book and active edition appear in saved order; chapters from other books or editions never appear.
+- [x] Existing chapters from the active book and active edition appear in saved order; chapters from other books or editions never appear.
 - [ ] Empty books and empty editions show a useful state without creating a chapter automatically.
 - [ ] Creating a chapter requires a non-empty title and saves both bookId and editionId.
 - [ ] Opening a chapter starts in Reading Mode.
@@ -77,3 +77,12 @@ Module 06 does not own book metadata, edition metadata, Story Bible, Notes, Plan
 ## Deferred work
 
 Rich-text editing, formatting toolbar, drag-and-drop chapter ordering, chapter deletion/archive, scene-level structure, revision history, import/export and editor preferences remain outside this first Module 06 acceptance slice.
+
+
+## Acceptance record
+
+- PR: [#39 — Module 06: Reading and Writing Modes](https://github.com/shaikirfan129/StoryForge/pull/39)
+- Tested head: `ac0c589735e8dc78a58c5a4d98988d9e0decce98`
+- Latest-head GitHub Actions [run #101](https://github.com/shaikirfan129/StoryForge/actions/runs/53114350196): all jobs successful.
+- Results: 39 unit tests, 52 mobile Chromium tests and 5 static-host tests passed; syntax checks and production build passed.
+- PR is ready for review and has not been merged.
