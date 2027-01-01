@@ -19,7 +19,7 @@ test('reads legacy rich-text chapters as safe plain text without executing marku
   );
 });
 
-test('prefers the first existing manuscript field when saving legacy chapters', () => {
+test('uses the canonical content field when editing legacy chapters', () => {
   assert.equal(chapterContentField({ text: 'legacy text', body: 'other' }), 'content');
   assert.equal(chapterContentField({ content: '', text: 'legacy text' }), 'content');
   assert.equal(chapterContentField({ title: 'Outline only' }), 'content');
