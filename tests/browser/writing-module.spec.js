@@ -166,4 +166,52 @@ test('persists chapter ordering within the active edition', async ({ page }) => 
   await expect(reloadedCards.nth(0).locator('.writing-chapter-card__copy strong')).toHaveText('Second Chapter');
   await expect(reloadedCards.nth(1).locator('.writing-chapter-card__copy strong')).toHaveText('First Chapter');
 });
+test('clearing a legacy manuscript stays cleared after save and reload', async ({ page }) => {
+  await openBookInChapters(page, 'Legacy Clearing Book');
+  const identity = await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const bookId = await storage.getMetadata('library.activeBookId');
+    const editionId = await storage.getMetadata('editions.active:' + bookId);
+    await storage.repository('chapters').put({
+      id: 'legacy-clear-chapter',
+      bookId,
+      editionId,
+      title: 'Legacy Chapter',
+      text: 'Old legacy manuscript text.',
+      wordCount: 4,
+      order: 1,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+    await storage.close();
+    return { bookId, editionId };
+  });
+  expect(identity.bookId).toBeTruthy();
+  expect(identity.editionId).toBeTruthy();
 
+  await page.reload();
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
+  await page.locator('[data-writing-action="open-chapter"][data-chapter-id="legacy-clear-chapter"]').click();
+  await expect(page.locator('.writing-reader')).toContainText('Old legacy manuscript text.');
+
+  await page.getByRole('button', { name: /Write/ }).click();
+  await page.locator('[data-writing-editor]').fill('');
+  await expect(page.locator('[data-word-count]')).toHaveText('0 words');
+  await expect(page.locator('[data-save-status]')).toHaveText('Saved', { timeout: 5000 });
+  await page.getByRole('button', { name: 'Reading Mode' }).click();
+  await expect(page.locator('.writing-reader')).toContainText('This chapter is empty.');
+
+  await page.reload();
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
+  await expect(page.locator('.writing-reader')).toContainText('This chapter is empty.');
+  const saved = await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const chapter = await storage.repository('chapters').get('legacy-clear-chapter');
+    const result = { content: chapter.content, legacyText: chapter.text, wordCount: chapter.wordCount };
+    await storage.close();
+    return result;
+  });
+  expect(saved).toEqual({ content: '', legacyText: 'Old legacy manuscript text.', wordCount: 0 });
+});
