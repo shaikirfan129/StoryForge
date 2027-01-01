@@ -1,6 +1,6 @@
 # Module 07 — Story Bible
 
-**Status:** Complete and merged — PR [#42](https://github.com/shaikirfan129/StoryForge/pull/42); merge `eb2f479745d6843a507e06122df2c982474af73d`  
+**Status:** Complete and merged — feature PR [#42](https://github.com/shaikirfan129/StoryForge/pull/42), audit fix [#43](https://github.com/shaikirfan129/StoryForge/pull/43); latest follow-up merge `ef4702c2ca489b4bdafe69d184e26aad756d68c1`  
 **Owner:** Book-scoped canon, story-universe reference and relationship records  
 **Depends on:** Module 02 — Storage and Data Management; Module 03 — Library Management  
 **Route:** \`story-bible\`  
