@@ -116,9 +116,7 @@ test('keeps chapter collections isolated when the active edition changes', async
 });
 
 test('restores a useful book picker when Chapters is opened without an active book', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/#home');
-  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
+  await openBookInChapters(page, 'Book Picker Test');
   await page.evaluate(async () => {
     const { createStorageService } = await import('/src/storage/index.js');
     const storage = createStorageService();
@@ -128,4 +126,5 @@ test('restores a useful book picker when Chapters is opened without an active bo
   await page.goto('/#chapters');
   await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
   await expect(page.getByRole('heading', { name: 'Choose a book.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Book Picker Test/ })).toBeVisible();
 });
