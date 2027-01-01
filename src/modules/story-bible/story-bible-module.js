@@ -76,7 +76,10 @@ export function parseTags(value) {
 
 export function parseReferences(value) {
   return parseLines(value, 'References', 30).map((line, index) => {
-    const [label = '', locator = '', note = ''] = line.split('|').map(part => part.trim());
+    const parts = line.split('|');
+    const label = (parts.shift() ?? '').trim();
+    const locator = (parts.shift() ?? '').trim();
+    const note = parts.join('|').trim();
     if (!label) throw new TypeError('Reference line ' + (index + 1) + ' needs a label.');
     if (label.length > 200 || locator.length > 2000 || note.length > 2000) {
       throw new TypeError('Reference labels, locations and notes are too long.');
@@ -141,7 +144,7 @@ function formatStructuredFields(fields = {}) {
 
 function formatReferences(references = []) {
   return references.map(reference =>
-    [reference.label, reference.locator, reference.note].filter((value, index) => index === 0 || value).join(' | '),
+    [reference.label ?? '', reference.locator ?? '', reference.note ?? ''].join(' | '),
   ).join('\n');
 }
 
