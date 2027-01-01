@@ -236,9 +236,10 @@ function renderEntryForm(state) {
   const record = state.editor.record ?? {};
   const section = SECTION_IDS.has(record.section) ? record.section : (state.selectedSection === 'all' ? 'characters' : state.selectedSection);
   const fields = formatStructuredFields(record.structuredFields);
-  const references = formatReferences(record.references);
-  const evidence = formatEvidence(record.evidence);
-  const relationships = formatRelationships(record.relationships, state.entries);
+  const references = formatReferences(Array.isArray(record.references) ? record.references : []);
+  const evidence = formatEvidence(Array.isArray(record.evidence) ? record.evidence : []);
+  const relationships = formatRelationships(Array.isArray(record.relationships) ? record.relationships : [], state.entries);
+  const tags = Array.isArray(record.tags) ? record.tags : (record.tags ? [String(record.tags)] : []);
   return [
     '<section class="story-bible-editor" aria-labelledby="story-bible-editor-title">',
     '<div class="story-bible-editor__heading"><div><p class="eyebrow">' + (record.id ? 'UPDATE CANON RECORD' : 'NEW CANON RECORD') +
@@ -252,7 +253,7 @@ function renderEntryForm(state) {
     '<label>Description<textarea name="description" rows="3" maxlength="12000" placeholder="Describe what is established about this entry.">' + esc(record.description ?? '') + '</textarea></label>',
     '<div class="story-bible-form__grid">',
     '<label>Structured fields<textarea name="structuredFields" rows="5" placeholder="Age: 24&#10;Role: Cartographer&#10;First appearance: Chapter 3">' + esc(fields) + '</textarea><small>One field per line, using “Name: value”.</small></label>',
-    '<label>Tags<textarea name="tags" rows="5" placeholder="protagonist&#10;royal family&#10;magic user">' + esc((record.tags ?? []).join('\n')) + '</textarea><small>One tag per line, or separate tags with commas.</small></label>',
+    '<label>Tags<textarea name="tags" rows="5" placeholder="protagonist&#10;royal family&#10;magic user">' + esc(tags.join('\n')) + '</textarea><small>One tag per line, or separate tags with commas.</small></label>',
     '</div>',
     '<label>Canon status<select name="canonStatus">' + STORY_BIBLE_CANON_STATUSES.map(item =>
       '<option value="' + item.id + '"' + ((record.canonStatus ?? 'provisional') === item.id ? ' selected' : '') + '>' + esc(item.title) + '</option>',
@@ -272,10 +273,14 @@ function renderEntryForm(state) {
 function renderEntryCard(record, state) {
   const section = getStoryBibleSection(record);
   const status = record.canonStatus ?? 'provisional';
-  const fields = Object.entries(record.structuredFields ?? {});
-  const references = record.references ?? [];
-  const evidence = record.evidence ?? [];
-  const relationships = record.relationships ?? [];
+  const structuredFields = record.structuredFields && typeof record.structuredFields === 'object' && !Array.isArray(record.structuredFields)
+    ? record.structuredFields
+    : {};
+  const fields = Object.entries(structuredFields);
+  const references = Array.isArray(record.references) ? record.references : [];
+  const evidence = Array.isArray(record.evidence) ? record.evidence : [];
+  const relationships = Array.isArray(record.relationships) ? record.relationships : [];
+  const tags = Array.isArray(record.tags) ? record.tags : (record.tags ? [String(record.tags)] : []);
   const legacy = record.sections ?? record.entries ?? record.data;
   const related = relationships.map(relationship => {
     const target = state.entries.find(item => item.id === relationship.targetId);
@@ -289,7 +294,7 @@ function renderEntryCard(record, state) {
     '<h3>' + esc(record.title || 'Untitled entry') + '</h3></div>',
     '<span class="story-bible-canon story-bible-canon--' + esc(status) + '">' + esc(canonLabel(status)) + '</span></div>',
     record.description ? '<p class="story-bible-entry__description">' + esc(record.description) + '</p>' : '',
-    record.tags?.length ? '<div class="story-bible-tags">' + record.tags.map(tag => '<span>' + esc(tag) + '</span>').join('') + '</div>' : '',
+    tags.length ? '<div class="story-bible-tags">' + tags.map(tag => '<span>' + esc(tag) + '</span>').join('') + '</div>' : '',
     fields.length ? '<dl class="story-bible-fields">' + fields.map(([key, value]) =>
       '<div><dt>' + esc(key) + '</dt><dd>' + esc(value) + '</dd></div>',
     ).join('') + '</dl>' : '',
@@ -456,6 +461,11 @@ export function createStoryBibleModule({
       const [book, allEntries] = await Promise.all([library.getActiveBook(), repository.getAll()]);
       if (currentGeneration !== generation || destroyed) return;
       if (!book || book.deletedAt) throw new Error('The selected book is no longer available.');
+      if (state.book && state.book.id !== bookId) {
+        state.selectedSection = 'all';
+        state.searchQuery = '';
+        state.editor = null;
+      }
       state.book = book;
       state.entries = allEntries.filter(record => record.bookId === bookId);
       state.loading = false;
