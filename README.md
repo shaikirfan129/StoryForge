@@ -17,11 +17,13 @@ StoryForge is being rebuilt from a clean repository, one verified module at a ti
 - Completed: **Module 03 — Library Management** (PR #36; 28 unit, 35 mobile browser and 5 static-host tests passed)
 - Completed: **Module 04 — Book Overview** (PR #37; 31 unit, 41 mobile browser and 5 static-host tests passed)
 - Completed: **Module 05 — Edition Management** (PR #38; 34 unit, 47 mobile browser and 5 static-host tests passed)
-- In progress: **Module 06 — Reading and Writing Modes** (active book/edition chapter workspace, Reading Mode, plain-text Writing Mode and protected autosave)
+- Acceptance passed; PR #39 ready for review: **Module 06 — Reading and Writing Modes** (39 unit, 52 mobile browser and 5 static-host tests passed)
 - AI provider direction: OpenRouter (Modules 08 and 17)
 - Future Android packaging: Capacitor, after the web application is fully developed and verified
 
 The shell includes preview destinations and Coming Soon states. These are navigation and layout scaffolds, not claims that the underlying writing, storage or AI features are implemented.
+
+- Next milestone after Module 06 review: **Module 07 — Story Bible**
 
 ## Development
 
