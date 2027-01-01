@@ -49,8 +49,14 @@ function htmlToText(value) {
 }
 
 export function getChapterPlainText(chapter) {
-  const field = CONTENT_FIELDS.find(key => typeof chapter?.[key] === 'string' && chapter[key].trim()) ??
-    CONTENT_FIELDS.find(key => typeof chapter?.[key] === 'string') ?? 'content';
+  // Once the canonical field exists, even an empty string is authoritative.
+  // This lets an author intentionally clear a legacy manuscript without the
+  // preserved legacy field reappearing on the next reload.
+  const hasCanonicalContent = typeof chapter?.content === 'string';
+  const field = hasCanonicalContent
+    ? 'content'
+    : CONTENT_FIELDS.find(key => typeof chapter?.[key] === 'string' && chapter[key].trim()) ??
+      CONTENT_FIELDS.find(key => typeof chapter?.[key] === 'string') ?? 'content';
   const value = String(chapter?.[field] ?? '');
   return /<\/?[a-z][^>]*>/i.test(value) ? htmlToText(value) : value;
 }
