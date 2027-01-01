@@ -1,6 +1,6 @@
 # Module 06 — Reading and Writing Modes
 
-**Status:** Acceptance passed on [PR #39](https://github.com/shaikirfan129/StoryForge/pull/39); merge pending  
+**Status:** Accepted and merged — [PR #39](https://github.com/shaikirfan129/StoryForge/pull/39), squash merge into `main` (commit `b902bcba06759883962e72a91a20711196d4fc9c`)  
 **Depends on:** Modules 01–05 (shared shell, storage, Library, Book Overview and Edition Management)
 
 ## Purpose
@@ -62,17 +62,17 @@ Module 06 does not own book metadata, edition metadata, Story Bible, Notes, Plan
 ## Acceptance criteria
 
 - [x] Existing chapters from the active book and active edition appear in saved order; chapters from other books or editions never appear.
-- [ ] Empty books and empty editions show a useful state without creating a chapter automatically.
-- [ ] Creating a chapter requires a non-empty title and saves both bookId and editionId.
-- [ ] Opening a chapter starts in Reading Mode.
-- [ ] Switching to Writing Mode edits the selected chapter and updates its word count.
-- [ ] Autosave persists edits after the idle interval.
-- [ ] Navigating away immediately after typing flushes the pending buffer before the route changes.
-- [ ] Switching editions flushes pending edits before Module 05 changes the active edition.
-- [ ] The selected chapter is restored after reload for the same book and edition.
-- [ ] Chapter ordering persists and remains isolated within the active edition.
-- [ ] Legacy chapter text remains recoverable when the author edits the new canonical content field.
-- [ ] Modules 00–05 continue to pass all unit, mobile browser, static-host and production-build checks.
+- [x] Empty books and empty editions show a useful state without creating a chapter automatically.
+- [x] Creating a chapter requires a non-empty title and saves both bookId and editionId.
+- [x] Opening a chapter starts in Reading Mode.
+- [x] Switching to Writing Mode edits the selected chapter and updates its word count.
+- [x] Autosave persists edits after the idle interval.
+- [x] Navigating away immediately after typing flushes the pending buffer before the route changes.
+- [x] Switching editions flushes pending edits before Module 05 changes the active edition.
+- [x] The selected chapter is restored after reload for the same book and edition.
+- [x] Chapter ordering persists and remains isolated within the active edition.
+- [x] Legacy chapter text remains recoverable when the author edits the new canonical content field.
+- [x] Modules 00–05 continue to pass all unit, mobile browser, static-host and production-build checks.
 
 ## Deferred work
 
@@ -81,9 +81,9 @@ Rich-text editing, formatting toolbar, drag-and-drop chapter ordering, chapter d
 
 ## Acceptance record
 
-- PR: [#39 — Module 06: Reading and Writing Modes](https://github.com/shaikirfan129/StoryForge/pull/39)
-- Tested implementation head: `ac0c589735e8dc78a58c5a4d98988d9e0decce98`
-- Current PR head after documentation updates: `57f1033452678c901ac1c7d9cf5ff3253bade8a1`
-- Current-head GitHub Actions [run #102](https://github.com/shaikirfan129/StoryForge/actions/runs/53114583080): all jobs successful.
-- Results: 39 unit tests, 52 mobile Chromium tests and 5 static-host tests passed; syntax checks and production build passed.
-- PR is ready for review and has not been merged.
+- PR: [#39 — Module 06: Reading and Writing Modes](https://github.com/shaikirfan129/StoryForge/pull/39), merged into `main`.
+- Final tested PR head: `a082c9745efb13eeb4cb9e8e6bf4c2042e2a174a`.
+- GitHub Actions [run #105](https://github.com/shaikirfan129/StoryForge/actions/runs/53160296759): both jobs successful.
+- Results: **40/40 unit**, **53/53 mobile Chromium**, and **5/5 static-host** browser tests passed; `npm run check` and `npm run build` passed.
+- Regression coverage verifies explicitly clearing legacy manuscript content remains empty after autosave and reload while the original legacy field remains preserved.
+- Squash merge commit: `b902bcba06759883962e72a91a20711196d4fc9c`.
