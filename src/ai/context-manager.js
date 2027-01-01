@@ -77,7 +77,6 @@ export function createContextManager({ storage, library, editionManagement, writ
     includeChapterContent = true,
     includeStoryBible = true,
     maxChapterCharacters = 10000,
-    maxBibleEntries = 80,
   } = {}) {
     const active = getActiveSelection();
     const selectedBookId = bookId ?? active.bookId;
@@ -124,14 +123,11 @@ export function createContextManager({ storage, library, editionManagement, writ
       }
     }
 
+    // Rank the full selected-book canon set before SFIE applies its prompt limit.
+    // Slicing here would bias retrieval by IndexedDB insertion order.
     const bibleRecords = includeStoryBible
-      ? allEntries.filter(entry => entry.bookId === selectedBookId)
-        .slice(0, Math.max(0, maxBibleEntries))
-        .map(toBibleEntry)
+      ? allEntries.filter(entry => entry.bookId === selectedBookId).map(toBibleEntry)
       : [];
-    if (includeStoryBible && allEntries.some(entry => entry.bookId === selectedBookId) && bibleRecords.length === maxBibleEntries) {
-      warnings.push('Story Bible context was limited to the first ' + maxBibleEntries + ' records before relevance ranking.');
-    }
 
     let chapterContext = null;
     if (chapter) {

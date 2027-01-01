@@ -19,7 +19,7 @@ Module 08 is a service layer. Module 16 remains the owner of the conversation in
 - `tests/unit/ai-architecture.test.js`: coverage for scoped context, SFIE/prompt construction, OpenRouter requests/streaming, model persistence, fallback, token budgets and missing credentials.
 - `tests/browser/static-hosting.spec.js`: asserts that the AI module loads on the raw static deployment.
 - `docs/modules/module-08.md`: module contract and acceptance criteria.
-- Cache release key: `20270102-module08-vihaan-ai-1`.
+- Cache release key: `20270102-module08-vihaan-ai-2`.
 
 ## Architectural decisions
 

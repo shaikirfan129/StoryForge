@@ -1,4 +1,4 @@
-import { AIArchitectureError } from './errors.js';
+import { AIArchitectureError } from './errors.js?v=20270102-module08-vihaan-ai-2';
 
 const DEFAULT_PROVIDER = 'openrouter';
 const MODEL_ID_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,239}$/;
@@ -55,7 +55,8 @@ export function createModelManager({ storage, providers } = {}) {
         code: 'MODEL_NOT_SELECTED', provider,
       });
     }
-    return [...new Set([preferred, ...selection.fallbackModelIds])];
+    const fallbacks = selection.fallbackModelIds.map(validateModelId);
+    return [...new Set([preferred, ...fallbacks])];
   }
 
   async function listModels({ provider = DEFAULT_PROVIDER, refresh = false } = {}) {

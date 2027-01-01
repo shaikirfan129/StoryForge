@@ -239,3 +239,59 @@ test('missing credentials fail safely without exposing or persisting a key', asy
   );
   architecture.destroy();
 });
+
+test('streaming never switches models after partial text has been delivered', async () => {
+  const { architecture } = createArchitecture();
+  const attempts = [];
+  architecture.registerProvider({
+    id: 'stream-fixture', name: 'Streaming fixture',
+    listModels: async () => [],
+    complete: async () => ({ content: 'unused' }),
+    async *stream({ model }) {
+      attempts.push(model);
+      yield { type: 'delta', text: 'A partial answer.' };
+      throw new AIArchitectureError('Stream interrupted.', {
+        code: 'STREAM_INTERRUPTED', provider: 'stream-fixture', retryable: true,
+      });
+    },
+  });
+  await architecture.models.setSelection({
+    provider: 'stream-fixture',
+    modelId: 'stream-fixture/primary',
+    fallbackModelIds: ['stream-fixture/backup'],
+  });
+
+  const received = [];
+  await assert.rejects(async () => {
+    for await (const event of architecture.forge.stream({
+      provider: 'stream-fixture',
+      messages: [{ role: 'user', content: 'Continue.' }],
+    })) received.push(event);
+  }, error => error.code === 'STREAM_INTERRUPTED');
+  assert.deepEqual(attempts, ['stream-fixture/primary']);
+  assert.deepEqual(received.map(event => event.text), ['A partial answer.']);
+  architecture.destroy();
+});
+
+test('known model context length is enforced before provider traffic', async () => {
+  let calls = 0;
+  const { architecture } = createArchitecture({ fetchRef: async () => { calls += 1; return openRouterSuccess(); } });
+  architecture.registerProvider({
+    id: 'small-window', name: 'Small-window provider',
+    listModels: async () => [{ id: 'small-window/model', contextLength: 64 }],
+    complete: async () => { calls += 1; return { content: 'unexpected' }; },
+    async *stream() {},
+  });
+  await architecture.models.listModels({ provider: 'small-window', refresh: true });
+  await architecture.models.setSelection({ provider: 'small-window', modelId: 'small-window/model' });
+  await assert.rejects(
+    architecture.forge.request({
+      provider: 'small-window',
+      messages: [{ role: 'user', content: 'A'.repeat(500) }],
+      maxTokens: 20,
+    }),
+    error => error.code === 'INPUT_TOKEN_BUDGET_EXCEEDED' || error.code === 'CONTEXT_WINDOW_EXCEEDED',
+  );
+  assert.equal(calls, 0);
+  architecture.destroy();
+});

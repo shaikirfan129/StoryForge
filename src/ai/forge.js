@@ -1,5 +1,5 @@
-import { AIArchitectureError, normaliseAIError } from './errors.js';
-import { createTokenBudget } from './token-manager.js';
+import { AIArchitectureError, normaliseAIError } from './errors.js?v=20270102-module08-vihaan-ai-2';
+import { createTokenBudget, estimateTokens } from './token-manager.js?v=20270102-module08-vihaan-ai-2';
 
 function requestId() {
   return globalThis.crypto?.randomUUID?.() ?? ('sf-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10));
@@ -115,10 +115,11 @@ export function createForge({ providers, modelManager, maxConcurrent = 2 } = {})
             topP,
             signal: task.signal,
           });
+          const estimatedCompletionTokens = estimateTokens(result.content);
           const usage = result.usage ?? {
             prompt_tokens: tokenBudget.estimatedInputTokens,
-            completion_tokens: null,
-            total_tokens: null,
+            completion_tokens: estimatedCompletionTokens,
+            total_tokens: tokenBudget.estimatedInputTokens + estimatedCompletionTokens,
             estimated: true,
           };
           const response = Object.freeze({
@@ -197,10 +198,11 @@ export function createForge({ providers, modelManager, maxConcurrent = 2 } = {})
               final = event;
             }
           }
+          const estimatedCompletionTokens = estimateTokens(content);
           const usage = final?.usage ?? {
             prompt_tokens: tokenBudget.estimatedInputTokens,
-            completion_tokens: null,
-            total_tokens: null,
+            completion_tokens: estimatedCompletionTokens,
+            total_tokens: tokenBudget.estimatedInputTokens + estimatedCompletionTokens,
             estimated: true,
           };
           const result = {

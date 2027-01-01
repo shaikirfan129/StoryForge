@@ -1,10 +1,10 @@
-import { createContextManager } from './context-manager.js';
-import { createForge } from './forge.js';
-import { createModelManager } from './model-manager.js';
-import { createOpenRouterAdapter } from './providers/openrouter.js';
-import { createPromptManager } from './prompt-manager.js';
-import { createSFIE } from './sfie.js';
-import { createVihaan } from './vihaan.js';
+import { createContextManager } from './context-manager.js?v=20270102-module08-vihaan-ai-2';
+import { createForge } from './forge.js?v=20270102-module08-vihaan-ai-2';
+import { createModelManager } from './model-manager.js?v=20270102-module08-vihaan-ai-2';
+import { createOpenRouterAdapter } from './providers/openrouter.js?v=20270102-module08-vihaan-ai-2';
+import { createPromptManager } from './prompt-manager.js?v=20270102-module08-vihaan-ai-2';
+import { createSFIE } from './sfie.js?v=20270102-module08-vihaan-ai-2';
+import { createVihaan } from './vihaan.js?v=20270102-module08-vihaan-ai-2';
 
 function createProviderRegistry() {
   const adapters = new Map();
@@ -51,9 +51,9 @@ export function createAIArchitecture({
 
   const providers = createProviderRegistry();
   const unregisterOpenRouter = providers.register(createOpenRouterAdapter({
+    ...openRouterOptions,
     apiKeys,
     fetchRef,
-    ...openRouterOptions,
   }));
   const models = createModelManager({ storage, providers });
   const context = createContextManager({ storage, library, editionManagement, writing });
@@ -70,7 +70,7 @@ export function createAIArchitecture({
     context,
     models,
     prompts,
-    providers,
+    listProviders: providers.list,
     registerProvider: adapter => {
       if (destroyed) throw new Error('The AI architecture has been destroyed.');
       return providers.register(adapter);
@@ -87,10 +87,10 @@ export function createAIArchitecture({
 
 export { AIArchitectureError } from './errors.js';
 export { estimateTokens, createTokenBudget } from './token-manager.js';
-export { createContextManager } from './context-manager.js';
-export { createForge } from './forge.js';
-export { createModelManager } from './model-manager.js';
-export { createOpenRouterAdapter } from './providers/openrouter.js';
-export { createPromptManager } from './prompt-manager.js';
-export { createSFIE } from './sfie.js';
-export { createVihaan } from './vihaan.js';
+export { createContextManager } from './context-manager.js?v=20270102-module08-vihaan-ai-2';
+export { createForge } from './forge.js?v=20270102-module08-vihaan-ai-2';
+export { createModelManager } from './model-manager.js?v=20270102-module08-vihaan-ai-2';
+export { createOpenRouterAdapter } from './providers/openrouter.js?v=20270102-module08-vihaan-ai-2';
+export { createPromptManager } from './prompt-manager.js?v=20270102-module08-vihaan-ai-2';
+export { createSFIE } from './sfie.js?v=20270102-module08-vihaan-ai-2';
+export { createVihaan } from './vihaan.js?v=20270102-module08-vihaan-ai-2';
