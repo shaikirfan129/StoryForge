@@ -57,6 +57,28 @@ Latest PR head: `4cb31f1bd4c135a085ca353d46e107c3d4cda242`.
 
 
 
+## Post-acceptance audit and correction
+
+A code audit after PR #42 found a reference-edit round-trip defect: the editor formatter removed an empty middle locator field. For references containing a label, an empty locator and a note, reopening the record could move the note into the locator on the next save.
+
+- Fixed the formatter to preserve all three positional fields, including an empty locator.
+- The parser now preserves additional pipe characters in the note field.
+- Added a unit regression for an empty locator and a note containing a pipe.
+- Added a browser regression that edits and reopens a note-only reference without shifting its fields.
+- Added browser acceptance that creates records in and filters each of the 12 sections.
+- Added browser verification that deleting a target removes incoming relationship links.
+- Bumped the deployed release URL from `20270102-module07-story-bible-1` to `20270102-module07-story-bible-2` so browsers fetch the corrected module.
+
+Audit fix: [PR #43 — Fix Module 07 reference round-tripping](https://github.com/shaikirfan129/StoryForge/pull/43), squash merged as `ef4702c2ca489b4bdafe69d184e26aad756d68c1`.
+
+### PR #43 latest-head acceptance and post-merge verification
+
+- Latest tested PR head: `43e8fadbc0d52f4589c4847bdbb9a08852404908`.
+- Latest-head acceptance workflow [run #140](https://github.com/shaikirfan129/StoryForge/actions/runs/53190693257): **48/48 unit**, **59/59 mobile Chromium**, **6/6 raw-static-host** tests passed; `npm run check` and `npm run build` passed.
+- Post-merge mainline CI [run #141](https://github.com/shaikirfan129/StoryForge/actions/runs/53190935005): the same **48/48**, **59/59** and **6/6** suites passed; syntax check and production build passed.
+- GitHub Pages build/deploy [run #134](https://github.com/shaikirfan129/StoryForge/actions/runs/53190933654): build, deploy and status-report jobs succeeded.
+- Published URL: `https://shaikirfan129.github.io/StoryForge/?v=20270102-module07-story-bible-2`. The Pages deployment workflow succeeded; the live page could not be independently opened by the web inspection tool in this session.
+
 ## Next milestone
 
-Module 08 — Vihaan AI Architecture, after Module 07 is accepted.
+Module 08 — Vihaan AI Architecture.
