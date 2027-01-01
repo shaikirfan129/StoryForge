@@ -1,21 +1,23 @@
 # Module 06 — Reading and Writing Modes Handoff
 
-**Status:** Acceptance passed — [PR #39 ready for review](https://github.com/shaikirfan129/StoryForge/pull/39); merge pending  
-**Branch:** `module-06-reading-writing-modes-rebuild`  
-**Base:** Accepted Module 05 mainline at `221328526dcc8ba1f1593b03ef3cc33a3be2e897`
+**Status:** Accepted and merged — [PR #39](https://github.com/shaikirfan129/StoryForge/pull/39)  
+**Branch:** `module-06-reading-writing-modes-rebuild` (squash merged into `main`)  
+**Base:** Accepted Module 05 mainline at `221328526dcc8ba1f1593b03ef3cc33a3be2e897`  
+**Merge commit:** `b902bcba06759883962e72a91a20711196d4fc9c`
 
 ## Delivered
 
 - Added `src/modules/writing/writing-module.js` as the screen owner for the existing `chapters` and `editor` routes.
-- Registered the writing module after Library and Edition Management in application bootstrap.
+- Registered the writing module after Library and Edition Management in application bootstrap and exposed it as `runtime.writing`.
 - Added an active-book and active-edition scoped chapter list with title search, word totals and persisted order.
-- Added explicit chapter creation, title editing, and move-up/move-down ordering.
+- Added explicit chapter creation with a required title, chapter title editing, and move-up/move-down ordering.
 - Opened selected chapters in Reading Mode by default; added a separate mobile-friendly plain-text Writing Mode.
 - Added Unicode-aware word counting, live word-count feedback and idle autosave.
 - Added shell `beforeNavigate` flushing so unsaved manuscript text is persisted before in-app navigation.
 - Added a Module 05 edition-change guard that awaits pending Module 06 saves before changing the active-edition preference.
 - Saved the active chapter preference independently per book and edition in Module 02 metadata.
-- Preserved legacy manuscript data by writing new edits to canonical `content` and retaining old `text`, `body`, `html` and related fields.
+- Preserved legacy manuscript fields by writing new edits to canonical `content` and retaining old `text`, `body`, `html` and related fields.
+- Made the canonical `content` field authoritative when present, including an intentionally empty string, so clearing a legacy manuscript does not revive its old text on reload.
 - Updated existing route regression tests to assert the now-functional chapter and editor screens instead of the former Coming Soon placeholders.
 - Added Module 06 specification, this handoff and ADR-015.
 
@@ -28,23 +30,24 @@
 - Module 05's `registerEditionChangeGuard()` is the public contract for edition changes; do not modify `editions.active:<bookId>` directly.
 - Story Bible, Notes and Planner remain book-scoped and shared.
 - Reading Mode renders escaped text, never raw stored HTML. The current writer is plain text; legacy fields remain stored when content is edited.
+- If a canonical `content` string exists, it is authoritative even when empty; legacy fields are only the fallback for records without canonical content.
 
 ## Acceptance coverage
 
-- `tests/unit/writing-module.test.js`: Unicode word counting, safe legacy HTML-to-text display, canonical content field, stable ordering, and edition-change guard save behavior including preservation of legacy text.
-- `tests/browser/writing-module.spec.js`: chapter creation, default Reading Mode, immediate navigation flush, reload persistence, active-edition isolation, empty-book picker, idle autosave and persistent chapter reordering.
+- `tests/unit/writing-module.test.js`: Unicode word counting, safe legacy HTML-to-text display, canonical content field precedence (including an explicitly empty value), stable ordering, and edition-change guard save behavior including preservation of legacy text.
+- `tests/browser/writing-module.spec.js`: chapter creation, default Reading Mode, immediate navigation flush, reload persistence, active-edition isolation, empty-book picker, idle autosave, persistent chapter reordering, and clearing a legacy manuscript through autosave and reload.
 - Updated regressions: `tests/browser/foundation.spec.js`, `tests/browser/book-overview.spec.js` and `tests/browser/library.spec.js`.
 
 ## Verification
 
-The implementation head `ac0c589735e8dc78a58c5a4d98988d9e0decce98` passed full acceptance in [GitHub Actions run #101](https://github.com/shaikirfan129/StoryForge/actions/runs/53114350196). After the handoff/specification/README updates, the current PR head `57f1033452678c901ac1c7d9cf5ff3253bade8a1` also passed in [run #102](https://github.com/shaikirfan129/StoryForge/actions/runs/53114583080).
+The final PR head `a082c9745efb13eeb4cb9e8e6bf4c2042e2a174a` passed the full acceptance suite in [GitHub Actions run #105](https://github.com/shaikirfan129/StoryForge/actions/runs/53160296759). Both CI jobs completed successfully on that exact commit.
 
-- Unit tests: **39/39 passed**
-- Mobile Chromium browser tests: **52/52 passed**
+- Unit tests: **40/40 passed**
+- Mobile Chromium browser tests: **53/53 passed**
 - Static-host browser tests: **5/5 passed**
 - `npm run check`: passed
 - `npm run build`: passed
-- Both CI jobs succeeded on the current branch; the current PR head contains only documentation/status changes after the tested implementation head.
+- Regression coverage confirms that intentionally clearing a legacy manuscript persists as canonical `content: ""` while preserving the original legacy `text` field for recovery.
 
 ## First-slice boundaries
 
@@ -53,7 +56,8 @@ The editor is plain text, not a rich-text composer. Chapter deletion/archive, re
 ## Merge record
 
 - PR: [#39 — Module 06: Reading and Writing Modes](https://github.com/shaikirfan129/StoryForge/pull/39)
-- Current status: ready for review; **not merged**
-- Merge commit: pending user review and merge
-- Post-merge CI and Pages deployment: pending merge
-- Next module after Module 06 review/merge: Module 07 — Story Bible
+- Status: **merged** into `main` by squash merge.
+- Merge commit: `b902bcba06759883962e72a91a20711196d4fc9c`.
+- PR acceptance CI: [run #105](https://github.com/shaikirfan129/StoryForge/actions/runs/53160296759) — all tests and both jobs passed.
+- Post-merge CI: run #106 was queued/running on the merge commit when this handoff was prepared; deployment verification is recorded after the production check.
+- Next module: **Module 07 — Story Bible**.
