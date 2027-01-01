@@ -34,7 +34,7 @@ async function createEntry(page, values) {
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.reload();
+  await page.goto('/#library');
   await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
   await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
 });
@@ -218,7 +218,7 @@ test('keeps Story Bible records isolated by book', async ({ page }) => {
     });
     await storage.close();
   });
-  await page.goto('/#library');
+  await page.reload();
   await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
   await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Open Universe One' })).toBeVisible();
