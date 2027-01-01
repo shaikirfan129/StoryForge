@@ -1,6 +1,7 @@
-import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, migrateLegacyApiKey } from '../storage/index.js?v=20261231-startup-1';
+import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, migrateLegacyApiKey } from '../storage/index.js?v=20270101-module05-1';
 import { createLibraryModule } from '../modules/library/library-module.js';
 import { createBookOverviewModule } from '../modules/book-overview/book-overview-module.js';
+import { createEditionManagementModule } from '../modules/edition-management/edition-management-module.js';
 import { createAppState } from './app-state.js';
 import { attachAppLifecycle } from './lifecycle.js';
 import { createModuleRegistry } from './module-registry.js';
@@ -68,8 +69,13 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     : createLibraryModule({ storage, migration });
   if (library) registry.registerModule(library.descriptor);
 
+  const editionManagement = library && options.editionManagementModule !== false
+    ? createEditionManagementModule({ storage, library, migration })
+    : null;
+  if (editionManagement) registry.registerModule(editionManagement.descriptor);
+
   const bookOverview = library && options.bookOverviewModule !== false
-    ? createBookOverviewModule({ storage, library, appState: state, migration })
+    ? createBookOverviewModule({ storage, library, editionManagement, appState: state, migration })
     : null;
 
   if (bookOverview) registry.registerModule(bookOverview.descriptor);
@@ -96,13 +102,16 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     registry,
     state,
     navigation,
-    interactions: [library, bookOverview].filter(Boolean),
+    interactions: [library, editionManagement, bookOverview].filter(Boolean),
   });
 
   const initializedLibrary = library ? library.initialize() : Promise.resolve();
+  const initializedEditions = editionManagement
+    ? initializedLibrary.then(() => editionManagement.initialize())
+    : initializedLibrary;
   if (bookOverview) {
-    // The overview waits for the library's saved selection and collection snapshot.
-    void initializedLibrary.then(() => bookOverview.initialize());
+    // Book Overview waits for Library selection and the active-edition contract.
+    void initializedEditions.then(() => bookOverview.initialize());
   }
 
   const runtime = Object.freeze({
@@ -115,10 +124,12 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     migration,
     apiKeyMigration,
     library,
+    editionManagement,
     bookOverview,
     destroy() {
       shell.destroy();
       bookOverview?.destroy();
+      editionManagement?.destroy();
       navigation.stop();
       detachLifecycle();
       void Promise.resolve(migration).finally(() => storage.close?.());

@@ -94,4 +94,15 @@ A follow-up audit checked the merged Module 04 implementation on `main` at `4e29
 
 ### Live deployment status
 
-The audited `main` branch contains a CI workflow, but no production deployment workflow or declared hosting target. The static-host test starts a local Python server in CI; it is not a public deployment. No live application URL could be verified during this audit. Do not present a guessed GitHub Pages URL as a working live link.
+GitHub Pages is enabled for this repository. The deployment workflow published the current `main` commit `f633b52debffaa8d78a0bf03bfc5a85e65813e99` successfully in Pages workflow run #113 on 2027-01-01.
+
+- Live application: https://shaikirfan129.github.io/StoryForge/
+- Deployment workflow: https://github.com/shaikirfan129/StoryForge/actions/runs/53073974632
+- The deployment job reported success and emitted the Pages environment URL.
+
+This is a public static PWA deployment; it is distinct from the local static-host acceptance test.
+
+
+## Module 05 integration
+
+Book Overview is edition-aware: chapter statistics and recent chapter activity follow `runtime.editionManagement.getActiveEditionId()`. The editions preview remains book-wide. Switching editions does not rewrite the records read by this screen.

@@ -47,9 +47,13 @@ function prepareImport(source, existing, duplicateIds, cryptoRef) {
   const mapReference = (storeName, id) => idMaps[storeName].get(id) ?? id;
   for (const record of writes.books) {
     if (record.seriesId) record.seriesId = mapReference('series', record.seriesId);
+    if (record.defaultEditionId) record.defaultEditionId = mapReference('editions', record.defaultEditionId);
   }
   for (const storeName of ['chapters', 'editions', 'storyBible']) {
     for (const record of writes[storeName]) record.bookId = mapReference('books', record.bookId);
+  }
+  for (const record of writes.chapters) {
+    if (record.editionId) record.editionId = mapReference('editions', record.editionId);
   }
 
   const knownSeries = new Set([
@@ -70,6 +74,25 @@ function prepareImport(source, existing, duplicateIds, cryptoRef) {
       if (!knownBooks.has(record.bookId)) {
         throw new TypeError(`Record "${record.id}" in "${storeName}" refers to missing book "${record.bookId}".`);
       }
+    }
+  }
+
+  const knownEditions = new Map([
+    ...existing.editions.map(record => [record.id, record]),
+    ...writes.editions.map(record => [record.id, record]),
+  ]);
+  for (const record of writes.books) {
+    if (!record.defaultEditionId) continue;
+    const edition = knownEditions.get(record.defaultEditionId);
+    if (!edition || edition.bookId !== record.id) {
+      throw new TypeError(`Book "${record.id}" refers to an edition that does not belong to it.`);
+    }
+  }
+  for (const record of writes.chapters) {
+    if (!record.editionId) continue;
+    const edition = knownEditions.get(record.editionId);
+    if (!edition || edition.bookId !== record.bookId) {
+      throw new TypeError(`Chapter "${record.id}" refers to an edition that does not belong to its book.`);
     }
   }
 

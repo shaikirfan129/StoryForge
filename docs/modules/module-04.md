@@ -5,7 +5,7 @@
 
 ## Purpose
 
-Module 04 provides one central overview for the selected book. It joins the book's Library metadata with its saved chapter, edition and Story Bible records, calculates writing progress from actual manuscript data, and provides book-specific navigation into writing and planning destinations.
+Module 04 provides one central overview for the selected book. It joins the book's Library metadata with its edition, chapter and Story Bible records, calculates writing progress from the active edition's actual manuscript data, and provides book-specific navigation into writing and planning destinations.
 
 It is a read-oriented aggregation workspace. It does not duplicate or own book, chapter, edition or Story Bible records.
 
@@ -38,7 +38,7 @@ The selected book ID is saved in Module 02 metadata under `library.activeBookId`
 
 ## Progress and statistics
 
-Chapter statistics are scoped to records whose `bookId` matches the selected book.
+Chapter statistics are scoped to records whose `bookId` matches the selected book and whose `editionId` matches the active edition exposed by Module 05. The edition preview continues to list all editions belonging to the book.
 
 - Chapter count is the number of saved chapter records.
 - A positive saved numeric `wordCount` takes precedence. Missing or zero counts are derived from saved manuscript content from the first available string manuscript field among `content`, `text`, `body`, `manuscript`, `html`, `markdown` or `plainText`.
@@ -67,7 +67,7 @@ Notes and Book Planner links navigate to their reserved Module 11 and Module 12 
 
 - [x] Open a selected book from Library into the Module 04 overview.
 - [x] Show the selected book's identity and Library metadata.
-- [x] Compute chapter count, words and manuscript-text coverage from that book's actual records.
+- [x] Compute chapter count, words and manuscript-text coverage from the active edition's actual records.
 - [x] Isolate overview chapters, editions and Story Bible records by `bookId`.
 - [x] Show recent updates from valid record timestamps without fabricating activity events.
 - [x] Navigate to Chapters, Editions, Story Bible, Notes and Book Planner through the shared router.
@@ -88,3 +88,8 @@ Module 04 does not create or edit chapters, editions, Story Bible records, notes
 - Squash merge commit: `954209aaadf75e881b573990621a1397d3ee7e7c`
 - Latest-head CI run #71 (`52908624302`): both `unit-and-build` and `browser` jobs succeeded.
 - Verification: 31 unit tests passed; 41 mobile Chromium browser tests passed; 5 static-host tests passed; syntax checks and production build passed.
+
+
+## Module 05 integration update
+
+When Edition Management is registered, Book Overview reads chapter statistics and recent chapter activity from the active edition only. It does not combine chapters from translations or alternate editions into one manuscript total; the edition preview remains book-wide.

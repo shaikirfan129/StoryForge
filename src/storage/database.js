@@ -3,7 +3,7 @@ import { DATA_STORES, DATABASE_NAME, DATABASE_VERSION } from './constants.js';
 const INDEXES = Object.freeze({
   books: [['seriesId', 'seriesId', false], ['updatedAt', 'updatedAt', false]],
   series: [['updatedAt', 'updatedAt', false]],
-  chapters: [['bookId', 'bookId', false], ['updatedAt', 'updatedAt', false]],
+  chapters: [['bookId', 'bookId', false], ['editionId', 'editionId', false], ['updatedAt', 'updatedAt', false]],
   editions: [['bookId', 'bookId', false], ['updatedAt', 'updatedAt', false]],
   storyBible: [['bookId', 'bookId', false], ['updatedAt', 'updatedAt', false]],
   recovery: [['createdAt', 'createdAt', false]],

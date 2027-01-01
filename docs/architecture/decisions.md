@@ -59,3 +59,8 @@ Module 03 owns book/series collection metadata and Library navigation, while man
 Module 04 owns the central `book-overview` screen and consumes the active-book contract from Module 03. It aggregates book/chapter/edition/Story Bible repository records for the selected `bookId`; it does not duplicate or edit those records. The last-selected book ID is a Module 02 metadata preference (`library.activeBookId`), not a property on the book entity.
 
 Writing progress is a transparent chapter-coverage measure: chapters with non-zero saved or derived manuscript word counts divided by total saved chapters. It is not overall book completion and does not assume a target word count. Recent activity is derived from valid record timestamps; actual writing-session history remains owned by Module 10. Notes and planner remain navigational links until Modules 11 and 12 are implemented.
+
+
+## ADR-014 — Edition ownership and manuscript isolation
+
+Module 05 owns edition metadata and the active-edition contract. Every chapter is associated with both its book and one edition. Switching editions changes only a per-book active-edition preference; it must not copy, merge or rewrite another edition's manuscript. The book's defaultEditionId is included in backups, while the last active edition is stored in Module 02 metadata under editions.active:<bookId>. Legacy chapters without an editionId are atomically assigned to the default Standard Edition during edition setup; existing edition assignments remain unchanged. Story Bible, Notes and Planner are shared at book level unless a future, explicitly migrated feature introduces edition scope. Backup restore remaps edition references and rejects cross-book edition relationships.
