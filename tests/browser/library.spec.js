@@ -73,7 +73,7 @@ test('creates books and series, links them, and opens book-level module navigati
   await expect(page.locator('.page-heading h1', { hasText: 'Midnight Circuit' })).toBeVisible();
   await expect(page.getByText('A driver finds a second life after midnight.')).toBeVisible();
   await page.getByRole('button', { name: 'Chapters' }).click();
-  await expect(page.getByRole('heading', { name: 'Chapters.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Midnight Circuit · Chapters' })).toBeVisible();
   await expect(page).toHaveURL(/#chapters$/);
 });
 
