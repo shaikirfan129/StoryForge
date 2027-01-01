@@ -66,10 +66,22 @@ After Module 06 was merged, a production startup issue was reported. The entry p
 - PR acceptance [run #112](https://github.com/shaikirfan129/StoryForge/actions/runs/53166060893): 40/40 unit, 53/53 mobile Chromium and 6/6 static-host tests passed; syntax and production build passed.
 - Post-merge [run #113](https://github.com/shaikirfan129/StoryForge/actions/runs/53166269296): 40/40 unit, 53/53 mobile Chromium and 6/6 static-host tests passed; syntax and production build passed.
 
+## Follow-up: module contract cache coherence
+
+The production startup screen was then reported with the dependency message from the Writing Modes constructor: “Writing Modes requires Module 02 storage, Module 03 Library and Module 05 Edition Management.”
+
+Inspection of the current source confirmed the expected public methods exist in the storage service, Library module and Edition Management module. The remaining mismatch was the raw-static module cache strategy: the previous startup recovery release versioned the entry point, bootstrap and storage entry, while the four feature-module imports made by bootstrap remained unversioned. A browser could therefore combine the new Module 06 consumer with an older cached Module 05 provider (which predates the edition-change guard contract).
+
+- Fix branch: `fix/module06-module-cache-coherence`.
+- Use one cache key, `20270101-module06-startup-3`, for the entry point, bootstrap and all four core module imports.
+- Added static-host assertions that verify Library, Book Overview, Edition Management and Writing module URLs use that exact key on a successful startup.
+- This is a cache-coherence fix; it does not change the Module 02/03/05 public APIs or manuscript data.
+- The updated browser acceptance suite must pass before merge. The published page must then be redeployed with this cache key.
+
 ## Production publication
 
 - Project Pages address: [https://shaikirfan129.github.io/StoryForge/](https://shaikirfan129.github.io/StoryForge/).
-- The current `main` entry point references the startup-recovery cache version `20270101-module06-startup-2`.
+- The current `main` entry point references the module-cache-coherence version `20270101-module06-startup-3`.
 - GitHub Pages' automatic build/deploy workflow completed successfully for startup-recovery merge commit `71fb338d4c49f6811cb12dae82b3c0ad3dea5529` in [run #123](https://github.com/shaikirfan129/StoryForge/actions/runs/53166267374), including the deploy job.
 - The published page URL is `https://shaikirfan129.github.io/StoryForge/`. Direct HTTP inspection from this environment is unavailable, but the Pages deploy workflow completed successfully.
 

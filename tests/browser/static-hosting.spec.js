@@ -32,6 +32,10 @@ test('raw static hosting loads every app module and mounts the Home screen', asy
   expect(assetResponses.every(asset => asset.status === 200)).toBe(true);
   expect(assetResponses.some(asset => asset.url.includes('/src/main.js?'))).toBe(true);
   expect(assetResponses.some(asset => asset.url.includes('/src/styles/base.css?'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/modules/library/library-module.js?v=20270101-module06-startup-3'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/modules/book-overview/book-overview-module.js?v=20270101-module06-startup-3'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/modules/edition-management/edition-management-module.js?v=20270101-module06-startup-3'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/modules/writing/writing-module.js?v=20270101-module06-startup-3'))).toBe(true);
 });
 
 test('raw static hosting supports primary tabs and deep-linked detail recovery', async ({ page }) => {
