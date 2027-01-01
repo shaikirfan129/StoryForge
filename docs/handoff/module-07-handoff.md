@@ -1,6 +1,6 @@
 # Module 07 — Story Bible Handoff
 
-**Status:** Implementation in progress  
+**Status:** Acceptance passed — pending merge  
 **Branch:** \`module-07-story-bible\`  
 **Route:** \`story-bible\`  
 **Runtime module ID:** \`module-07-story-bible\`
@@ -37,14 +37,17 @@ All bootstrap-loaded core modules, the entry point and stylesheet use the releas
 
 ## Verification and merge record
 
-Pending latest-head CI. Do not merge until all of these pass on the latest PR head:
-- \`npm run check\`
-- \`npm test\`
-- \`npm run test:browser\`
-- \`npm run test:browser:static\`
-- \`npm run build\`
+Latest PR head: `4cb31f1bd4c135a085ca353d46e107c3d4cda242`.
 
-Record exact test counts, workflow URLs, PR head, squash merge SHA and Pages deployment run after verification.
+- PR #42 acceptance workflow [run #125](https://github.com/shaikirfan129/StoryForge/actions/runs/53182976267): both jobs completed successfully.
+- Unit tests: **48/48 passed**.
+- Mobile Chromium browser tests: **58/58 passed**, including create/edit/search/delete, book isolation, reload persistence, and shared canon across edition changes.
+- Raw-static-host browser tests: **6/6 passed**, including the versioned Story Bible module URL.
+- `npm run check`: passed.
+- `npm run build`: passed.
+- Module 02 backup regression: Story Bible relationship IDs remap during duplicate-ID restore; missing, self and cross-book targets reject the entire restore before partial writes.
+
+PR: [#42 — Module 07: Story Bible](https://github.com/shaikirfan129/StoryForge/pull/42). Merge SHA and Pages deployment run will be recorded after squash merge and post-merge verification.
 
 ## Next milestone
 
