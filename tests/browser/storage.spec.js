@@ -704,6 +704,86 @@ test('rejects chapter edition references owned by another book before writing th
   await deleteDatabase(page, name);
 });
 
+test('backup restore remaps Story Bible relationship IDs when duplicate entries are imported', async ({ page }) => {
+  const sourceName = await createDatabase(page, 'storyforge-bible-backup-source');
+  const targetName = await createDatabase(page, 'storyforge-bible-backup-target');
+  const result = await page.evaluate(async ({ sourceName, targetName }) => {
+    const { createStorageService, createBackupService } = await import('/src/storage/index.js');
+    const source = createStorageService({ databaseName: sourceName });
+    await source.repository('books').put({ id: 'bible-book', title: 'Source Story' });
+    await source.repository('storyBible').put({
+      id: 'bible-hero', bookId: 'bible-book', section: 'characters', title: 'Mira Khan',
+    });
+    await source.repository('storyBible').put({
+      id: 'bible-city', bookId: 'bible-book', section: 'locations', title: 'Aster City',
+      relationships: [{ targetId: 'bible-hero', type: 'home of' }],
+    });
+    const payload = await createBackupService(source).exportBackup();
+
+    const target = createStorageService({ databaseName: targetName });
+    await target.repository('books').put({ id: 'bible-book', title: 'Existing Story' });
+    await target.repository('storyBible').put({
+      id: 'bible-hero', bookId: 'bible-book', section: 'characters', title: 'Existing Hero',
+    });
+    const report = await createBackupService(target).importBackup(payload);
+    const importedBook = (await target.repository('books').getAll()).find(record => record.title === 'Source Story');
+    const importedEntries = (await target.repository('storyBible').getAll()).filter(record => record.bookId === importedBook.id);
+    const importedHero = importedEntries.find(record => record.title === 'Mira Khan');
+    const importedCity = importedEntries.find(record => record.title === 'Aster City');
+    const data = {
+      importedBookId: importedBook.id,
+      importedHeroId: importedHero.id,
+      cityBookId: importedCity.bookId,
+      cityTargetId: importedCity.relationships[0].targetId,
+      remappedStores: report.remapped.map(item => item.store),
+    };
+    await source.close();
+    await target.close();
+    return data;
+  }, { sourceName, targetName });
+
+  expect(result.importedBookId).not.toBe('bible-book');
+  expect(result.importedHeroId).not.toBe('bible-hero');
+  expect(result.cityBookId).toBe(result.importedBookId);
+  expect(result.cityTargetId).toBe(result.importedHeroId);
+  expect(result.remappedStores).toContain('storyBible');
+  await deleteDatabase(page, sourceName);
+  await deleteDatabase(page, targetName);
+});
+
+test('backup restore rejects Story Bible relationships that cross book boundaries without partial writes', async ({ page }) => {
+  const name = await createDatabase(page, 'storyforge-bible-cross-book-reference');
+  const result = await page.evaluate(async name => {
+    const { createStorageService, createBackupService } = await import('/src/storage/index.js');
+    const storage = createStorageService({ databaseName: name });
+    let rejected = false;
+    try {
+      await createBackupService(storage).importBackup({
+        format: 'storyforge-backup',
+        version: 1,
+        data: {
+          books: [{ id: 'bible-left-book', title: 'Left Book' }, { id: 'bible-right-book', title: 'Right Book' }],
+          storyBible: [
+            {
+              id: 'bible-left-entry', bookId: 'bible-left-book', title: 'Left Entry',
+              relationships: [{ targetId: 'bible-right-entry', type: 'crosses into' }],
+            },
+            { id: 'bible-right-entry', bookId: 'bible-right-book', title: 'Right Entry' },
+          ],
+        },
+      });
+    } catch { rejected = true; }
+    const counts = {
+      books: await storage.repository('books').count(),
+      storyBible: await storage.repository('storyBible').count(),
+    };
+    await storage.close();
+    return { rejected, counts };
+  }, name);
+  expect(result).toEqual({ rejected: true, counts: { books: 0, storyBible: 0 } });
+  await deleteDatabase(page, name);
+});
+
 test('assigns legacy chapters without an edition to Standard Edition without changing manuscript fields', async ({ page }) => {
   const name = await createDatabase(page, 'storyforge-standard-edition-migration');
   const result = await page.evaluate(async name => {
