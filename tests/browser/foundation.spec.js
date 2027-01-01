@@ -169,7 +169,7 @@ test('offline lifecycle displays a notice without replacing the current screen',
 test('deep-linked chapters can step back through their declared parents', async ({ page }) => {
   await page.goto('/#chapters');
   await expect(page.locator('#app')).toHaveAttribute('data-current-route', 'chapters');
-  await expect(page.getByRole('heading', { name: 'Chapters.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Choose a book.' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Go back' }).click();
   await expect(page).toHaveURL(/#book-overview$/);
@@ -274,12 +274,15 @@ test('book, chapter and supporting-tool screens share the same navigation contro
   await expect(page.locator('.page-heading h1')).toHaveText('Foundation Book');
 
   await page.getByRole('button', { name: /Chapters/ }).click();
-  await expect(page.getByRole('heading', { name: 'Chapters.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Foundation Book · Chapters' })).toBeVisible();
 
-  await page.getByRole('button', { name: /Writing editor preview/ }).click();
-  await expect(page.getByRole('heading', { name: 'Untitled chapter' })).toBeVisible();
-  await page.getByRole('button', { name: 'Go back' }).click();
-  await expect(page.getByRole('heading', { name: 'Chapters.' })).toBeVisible();
+  await page.getByRole('button', { name: /New chapter/ }).click();
+  const chapterForm = page.locator('form[data-module-form="new-chapter"]');
+  await chapterForm.locator('[name="title"]').fill('Foundation Chapter');
+  await chapterForm.getByRole('button', { name: 'Create chapter' }).click();
+  await expect(page.locator('.writing-editor__identity h1')).toHaveText('Foundation Chapter');
+  await page.getByRole('button', { name: /Chapters/ }).click();
+  await expect(page.getByRole('heading', { name: 'Foundation Book · Chapters' })).toBeVisible();
   await page.getByRole('button', { name: 'Go back' }).click();
   await expect(page.locator('.page-heading h1')).toHaveText('Foundation Book');
 
