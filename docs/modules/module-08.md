@@ -1,6 +1,6 @@
 # Module 08 — Vihaan AI Architecture
 
-**Status:** Implementation submitted for acceptance verification  
+**Status:** Complete — merged and acceptance verified  
 **Owner:** Shared AI orchestration, provider adapters, prompts, model selection and story context  
 **Depends on:** Module 02 — Storage and Data Management; Module 03 — Library Management; Module 05 — Edition Management; Module 06 — Writing Modes; Module 07 — Story Bible  
 **Runtime surface:** `runtime.ai`, `runtime.vihaan`, `runtime.forge`, `runtime.sfie`, `runtime.aiModels`
@@ -79,18 +79,26 @@ Retryable provider statuses include timeouts, conflicts, rate limits and provide
 
 ## Acceptance criteria
 
-- [ ] Bootstrap exposes one shared AI architecture and Vihaan/Forge/SFIE/model services without making a network request during startup.
-- [ ] All provider HTTP requests are made inside provider adapters; no feature module handles provider credentials or provider-specific payloads.
-- [ ] OpenRouter model discovery, chat completion and SSE streaming work through the adapter.
-- [ ] API keys are read only from the encrypted Module 02 vault; missing credentials fail safely.
-- [ ] Model choice and fallback list persist through Module 02 metadata.
-- [ ] Forge validates messages, estimates token budgets, enforces known context limits and bounds concurrent requests.
-- [ ] Forge supports cancellation, normalised errors and retryable model fallback. Streaming never restarts after partial text has been delivered.
-- [ ] Context Manager includes only the selected book's records and rejects cross-book chapter or edition selection.
-- [ ] SFIE ranks relevant Story Bible material; Prompt Manager supports the documented task templates.
-- [ ] Vihaan supports both completion and streaming through Forge.
-- [ ] Module 08 does not persist AI conversation history; Module 16 remains the owner.
-- [ ] Unit, browser and static-host acceptance tests plus syntax and production-build checks pass before merge.
+- [x] Bootstrap exposes one shared AI architecture and Vihaan/Forge/SFIE/model services without making a network request during startup.
+- [x] All provider HTTP requests are made inside provider adapters; no feature module handles provider credentials or provider-specific payloads.
+- [x] OpenRouter model discovery, chat completion and SSE streaming work through the adapter.
+- [x] API keys are read only from the encrypted Module 02 vault; missing credentials fail safely.
+- [x] Model choice and fallback list persist through Module 02 metadata.
+- [x] Forge validates messages, estimates token budgets, enforces known context limits and bounds concurrent requests.
+- [x] Forge supports cancellation, normalised errors and retryable model fallback. Streaming never restarts after partial text has been delivered.
+- [x] Context Manager includes only the selected book's records and rejects cross-book chapter or edition selection.
+- [x] SFIE ranks relevant Story Bible material; Prompt Manager supports the documented task templates.
+- [x] Vihaan supports both completion and streaming through Forge.
+- [x] Module 08 does not persist AI conversation history; Module 16 remains the owner.
+- [x] Unit, browser and static-host acceptance tests plus syntax and production-build checks pass before merge.
+
+## Acceptance evidence
+
+- **Accepted PR:** [#44 — Module 08: Vihaan AI Architecture](https://github.com/shaikirfan129/StoryForge/pull/44), accepted head `0d83930c1dd7dc0b150c5d3d3c04b5d55e4f12fb`, squash merge `2618b84adfc5958b0955649ff8778501d7952bff`.
+- **PR acceptance CI:** [run #148](https://github.com/shaikirfan129/StoryForge/actions/runs/53194543788) passed syntax checks, 59/59 unit tests, production build, 59/59 mobile Chromium tests and 6/6 raw static-host tests.
+- **Post-merge main CI:** [run #149](https://github.com/shaikirfan129/StoryForge/actions/runs/53194701986) passed both jobs on the merge commit with the same test counts.
+- **GitHub Pages:** [deployment #140](https://github.com/shaikirfan129/StoryForge/actions/runs/53194702037) completed successfully for the merge commit.
+- **Published application:** [Open StoryForge](https://shaikirfan129.github.io/StoryForge/?v=20270102-module08-vihaan-ai-3).
 
 ## Explicitly deferred
 

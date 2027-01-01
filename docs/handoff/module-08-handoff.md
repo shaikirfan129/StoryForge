@@ -1,9 +1,11 @@
 # Module 08 — Vihaan AI Architecture handoff
 
-**Status:** Awaiting latest-head acceptance workflows. Do not merge until all required checks pass.  
+**Status:** Complete — PR #44 merged, acceptance verified and Pages deployment successful.  
 **Branch:** `module-08/vihaan-ai-architecture`  
 **Base:** `main` at `51fe6e30e3d22f5e65945c47a38e54d78008b742`  
-**Feature:** Vihaan / Forge / SFIE shared AI foundation
+**Feature:** Vihaan / Forge / SFIE shared AI foundation  
+**Accepted PR head:** `0d83930c1dd7dc0b150c5d3d3c04b5d55e4f12fb`  
+**Merge commit:** `2618b84adfc5958b0955649ff8778501d7952bff`
 
 ## Baseline
 
@@ -33,8 +35,12 @@ Module 08 is a service layer. Module 16 remains the owner of the conversation in
 
 ## Acceptance evidence
 
-Pending latest-head CI and static-host browser workflows. No merge is authorised by this handoff until syntax check, unit tests, mobile Chromium tests, raw-static-host tests and production build all pass. If any workflow fails, inspect the failed job, fix the source and rerun the complete acceptance suite against the new head SHA.
+- **PR:** [#44 — Module 08: Vihaan AI Architecture](https://github.com/shaikirfan129/StoryForge/pull/44), merged by squash. Accepted PR head: `0d83930c1dd7dc0b150c5d3d3c04b5d55e4f12fb`. Merge commit: `2618b84adfc5958b0955649ff8778501d7952bff`.
+- **PR CI:** [workflow run #148](https://github.com/shaikirfan129/StoryForge/actions/runs/53194543788) completed successfully. `npm run check` passed, unit tests 59/59 passed, `npm run build` passed, mobile Chromium tests 59/59 passed, and raw static-host tests 6/6 passed.
+- **Mainline CI:** [workflow run #149](https://github.com/shaikirfan129/StoryForge/actions/runs/53194701986) completed successfully against the merge commit. Both unit/build and browser jobs passed with the same counts.
+- **GitHub Pages:** [deployment #140](https://github.com/shaikirfan129/StoryForge/actions/runs/53194702037) completed successfully for merge commit `2618b84adfc5958b0955649ff8778501d7952bff`. The deployment job reported `https://shaikirfan129.github.io/StoryForge/`.
+- **Published app:** [Open StoryForge](https://shaikirfan129.github.io/StoryForge/?v=20270102-module08-vihaan-ai-3).
 
-## Follow-up after acceptance
+## Handoff to Module 09
 
-Record the exact PR head SHA, workflow run IDs and test counts here. Merge only the accepted Module 08 PR. Then verify post-merge mainline CI and Pages deployment, update this handoff with the merge commit and published URL, and identify Module 09 as the next milestone.
+Module 08 is complete. The shared runtime services are ready for subsequent AI feature modules. Module 16 remains the owner of AI conversation UI and durable conversation history; Module 17 remains the owner of provider settings and credential-management UI. The next planned milestone is Module 09 — Vihaan Story Bible Maintenance.
