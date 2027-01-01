@@ -33,7 +33,7 @@
 
 ## Cache release
 
-All bootstrap-loaded core modules, the entry point and stylesheet use the release cache key \`20270102-module07-story-bible-1\`. The static-host suite asserts the Story Bible module URL carries the same key.
+The corrected Module 07 release uses the cache key `20270102-module07-story-bible-2`. The key is applied consistently to the application entry point and stylesheet in `index.html`, the bootstrap import in `src/main.js`, and the storage plus core feature-module imports in `src/app/bootstrap.js`. The raw-static-host browser suite asserts that the feature-module asset URLs use the same release key. Keep these cache-busted URLs in sync whenever a bootstrap-loaded module changes.
 
 ## Verification and merge record
 
@@ -78,6 +78,14 @@ Audit fix: [PR #43 — Fix Module 07 reference round-tripping](https://github.co
 - Post-merge mainline CI [run #141](https://github.com/shaikirfan129/StoryForge/actions/runs/53190935005): the same **48/48**, **59/59** and **6/6** suites passed; syntax check and production build passed.
 - GitHub Pages build/deploy [run #134](https://github.com/shaikirfan129/StoryForge/actions/runs/53190933654): build, deploy and status-report jobs succeeded.
 - Published URL: `https://shaikirfan129.github.io/StoryForge/?v=20270102-module07-story-bible-2`. The Pages deployment workflow succeeded; the live page could not be independently opened by the web inspection tool in this session.
+
+## Current mainline verification — 2027-01-02
+
+- Current verified `main` head before this handoff update: `effe7c00986fa20996a19f5ca6ad0662cb9736ac`.
+- Latest mainline CI [run #145](https://github.com/shaikirfan129/StoryForge/actions/runs/53191383526), on that exact commit: both `unit-and-build` and `browser` jobs completed successfully. The workflow ran `npm run check`, `npm test`, `npm run build`, `npm run test:browser` and `npm run test:browser:static`.
+- Latest GitHub Pages build/deploy [run #138](https://github.com/shaikirfan129/StoryForge/actions/runs/53191381982), on the same commit: build, deploy and status-report jobs all completed successfully.
+- Published URL: [https://shaikirfan129.github.io/StoryForge/?v=20270102-module07-story-bible-2](https://shaikirfan129.github.io/StoryForge/?v=20270102-module07-story-bible-2).
+- Deployment status is confirmed by the successful Pages workflow. Direct HTTP page inspection was unavailable from the verification environment, so this handoff does not claim an independent live-browser smoke test.
 
 ## Next milestone
 
