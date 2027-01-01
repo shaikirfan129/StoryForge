@@ -53,12 +53,25 @@ The final PR head `a082c9745efb13eeb4cb9e8e6bf4c2042e2a174a` passed the full acc
 
 The editor is plain text, not a rich-text composer. Chapter deletion/archive, revision history, import/export, formatting tools, collaboration, scene-level structure and audio are deferred.
 
+## Post-acceptance startup recovery
+
+After Module 06 was merged, a production startup issue was reported. The entry point cleared the HTML startup watchdog immediately after synchronous shell mounting, even though storage, edition, writing and Book Overview initialization continued asynchronously. A rejected initializer on a deep link could therefore leave the app on its loading screen without a visible error.
+
+- Fix PR: [#40 — Fix async StoryForge startup failures](https://github.com/shaikirfan129/StoryForge/pull/40), merged into `main`.
+- Merge commit: `71fb338d4c49f6811cb12dae82b3c0ad3dea5529`.
+- Bootstrap exposes `runtime.initialized`, which awaits the required feature-module initialization chain and publishes rejected initialization errors through the shared app state.
+- `src/main.js` awaits `runtime.initialized` before clearing the HTML startup watchdog. The watchdog now allows 20 seconds for startup and remains active until initialization succeeds or fails.
+- Cache keys refreshed to `20270101-module06-startup-2`.
+- Added raw-static-host browser coverage that disables IndexedDB and verifies the app shows the actual recoverable startup error instead of remaining stuck on a deep-linked loading screen.
+- PR acceptance [run #112](https://github.com/shaikirfan129/StoryForge/actions/runs/53166060893): 40/40 unit, 53/53 mobile Chromium and 6/6 static-host tests passed; syntax and production build passed.
+- Post-merge [run #113](https://github.com/shaikirfan129/StoryForge/actions/runs/53166269296): 40/40 unit, 53/53 mobile Chromium and 6/6 static-host tests passed; syntax and production build passed.
+
 ## Production publication
 
 - Project Pages address: [https://shaikirfan129.github.io/StoryForge/](https://shaikirfan129.github.io/StoryForge/).
-- The merged `main` entry point references the Module 06 cache version `20270101-module06-1`.
-- The repository contains a CI workflow that tests and builds the app, but no dedicated Pages deployment workflow. Publishing therefore depends on the repository's GitHub Pages source setting (expected: `main` / root).
-- The Pages settings endpoint and hosted page could not be independently reached from this execution environment, so the current HTTP availability of the URL is not asserted here. Confirm the “Your site is live at” status under repository Settings → Pages if the address does not open.
+- The current `main` entry point references the startup-recovery cache version `20270101-module06-startup-2`.
+- GitHub Pages' automatic build/deploy workflow completed successfully for startup-recovery merge commit `71fb338d4c49f6811cb12dae82b3c0ad3dea5529` in [run #123](https://github.com/shaikirfan129/StoryForge/actions/runs/53166267374), including the deploy job.
+- The published page URL is `https://shaikirfan129.github.io/StoryForge/`. Direct HTTP inspection from this environment is unavailable, but the Pages deploy workflow completed successfully.
 
 ## Merge record
 
@@ -68,4 +81,5 @@ The editor is plain text, not a rich-text composer. Chapter deletion/archive, re
 - PR acceptance CI: [run #105](https://github.com/shaikirfan129/StoryForge/actions/runs/53160296759) — all tests and both jobs passed.
 - Post-merge CI: [run #106](https://github.com/shaikirfan129/StoryForge/actions/runs/53160464317) passed on the squash merge commit (40/40 unit, 53/53 mobile Chromium, 5/5 static-host, syntax check and build).
 - Documentation reconciliation CI: [run #109](https://github.com/shaikirfan129/StoryForge/actions/runs/53160565962) passed after the handoff, specification and README updates.
+- Startup recovery PR: [#40](https://github.com/shaikirfan129/StoryForge/pull/40) merged as `71fb338d4c49f6811cb12dae82b3c0ad3dea5529`.
 - Next module: **Module 07 — Story Bible**.
