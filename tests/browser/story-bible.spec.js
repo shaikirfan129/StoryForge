@@ -57,6 +57,14 @@ test('creates, links, searches, edits and persists structured canon records', as
   });
   await expect(page.getByRole('heading', { name: 'Aster City' })).toBeVisible();
 
+  await page.locator('[data-story-bible-entry]').filter({ has: page.getByRole('heading', { name: 'Aster City' }) })
+    .getByRole('button', { name: 'Edit' }).click();
+  const cityEdit = page.locator('form[data-module-form="story-bible-entry"]');
+  await expect(cityEdit.locator('[name="references"]')).toHaveValue(
+    'Atlas of the North | https://example.com/atlas | Map source\\nOriginal draft |  | From the original outline',
+  );
+  await cityEdit.locator('[data-story-bible-action="cancel"]').click();
+
   await sections.getByRole('button', { name: /Characters/ }).click();
   await createEntry(page, {
     section: 'characters',
