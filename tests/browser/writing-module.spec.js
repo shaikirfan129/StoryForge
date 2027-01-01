@@ -1,0 +1,122 @@
+import { test, expect } from '@playwright/test';
+
+async function openBookInChapters(page, title) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#library');
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
+  await page.getByRole('button', { name: /New book/ }).click();
+  const form = page.locator('form[data-module-form="library-book"]');
+  await form.locator('[name="title"]').fill(title);
+  await form.locator('[name="author"]').fill('Module 06 Author');
+  await form.getByRole('button', { name: 'Create book' }).click();
+  await page.getByRole('button', { name: 'Open ' + title }).click();
+  await expect(page.locator('.page-heading h1')).toHaveText(title);
+  await page.getByRole('button', { name: 'Chapters' }).click();
+  await expect(page.getByRole('heading', { name: title + ' · Chapters' })).toBeVisible();
+}
+
+async function createChapter(page, title) {
+  await page.getByRole('button', { name: /New chapter/ }).click();
+  const form = page.locator('form[data-module-form="new-chapter"]');
+  await form.locator('[name="title"]').fill(title);
+  await form.getByRole('button', { name: 'Create chapter' }).click();
+  await expect(page.locator('.writing-editor__identity h1')).toHaveText(title);
+}
+
+test('creates a chapter, opens in Reading Mode and flushes unsaved writing before navigation', async ({ page }) => {
+  await openBookInChapters(page, 'Reading Mode Book');
+  await expect(page.getByText('This edition has no chapters yet.')).toBeVisible();
+
+  await createChapter(page, 'The First Chapter');
+  await expect(page.getByText('READING MODE')).toBeVisible();
+  await expect(page.getByText('This chapter is empty. Switch to Writing Mode to begin.')).toBeVisible();
+
+  await page.getByRole('button', { name: /Write/ }).click();
+  const editor = page.locator('[data-writing-editor]');
+  await editor.fill('A quiet morning opened the story.\n\nBy noon, everything had changed.');
+
+  // Navigate away before the autosave delay. The shell must wait for Module 06 to flush.
+  await page.getByRole('button', { name: /Chapters/ }).click();
+  await expect(page.getByRole('heading', { name: 'Reading Mode Book · Chapters' })).toBeVisible();
+  await expect(page.getByText('The First Chapter')).toBeVisible();
+
+  const saved = await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const chapters = await storage.repository('chapters').getAll();
+    const chapter = chapters.find(item => item.title === 'The First Chapter');
+    const result = chapter && {
+      bookId: chapter.bookId,
+      editionId: chapter.editionId,
+      content: chapter.content,
+      wordCount: chapter.wordCount,
+      order: chapter.order,
+    };
+    await storage.close();
+    return result;
+  });
+  expect(saved.bookId).toBeTruthy();
+  expect(saved.editionId).toBeTruthy();
+  expect(saved.content).toBe('A quiet morning opened the story.\n\nBy noon, everything had changed.');
+  expect(saved.wordCount).toBe(12);
+  expect(saved.order).toBe(1);
+
+  await page.getByRole('button', { name: /The First Chapter/ }).click();
+  await expect(page.locator('.writing-editor__identity h1')).toHaveText('The First Chapter');
+  await expect(page.locator('.writing-reader')).toContainText('A quiet morning opened the story.');
+  await expect(page.locator('.writing-reader')).toContainText('By noon, everything had changed.');
+
+  await page.reload();
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
+  await expect(page.locator('#app')).toHaveAttribute('data-current-route', 'editor');
+  await expect(page.locator('.writing-reader')).toContainText('A quiet morning opened the story.');
+});
+
+test('keeps chapter collections isolated when the active edition changes', async ({ page }) => {
+  await openBookInChapters(page, 'Edition Isolation Book');
+  await createChapter(page, 'Original English Chapter');
+  await page.getByRole('button', { name: /Write/ }).click();
+  await page.locator('[data-writing-editor]').fill('This belongs to the original edition.');
+  await page.getByRole('button', { name: /Chapters/ }).click();
+  await expect(page.getByText('Original English Chapter')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Change edition' }).click();
+  await expect(page.getByRole('heading', { name: 'Edition Isolation Book · Editions' })).toBeVisible();
+  await page.getByRole('button', { name: /New edition/ }).click();
+  const editionForm = page.locator('form[data-module-form="edition-editor"]');
+  await editionForm.locator('[name="title"]').fill('Telugu Edition');
+  await editionForm.locator('[name="language"]').fill('Telugu');
+  await editionForm.locator('[name="locale"]').fill('te-IN');
+  await editionForm.getByRole('button', { name: 'Create edition' }).click();
+  await expect(page.locator('.edition-current-panel').getByRole('heading', { name: 'Telugu Edition' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Back to Book Overview' }).click();
+  await page.getByRole('button', { name: 'Chapters' }).click();
+  await expect(page.getByRole('heading', { name: 'Edition Isolation Book · Chapters' })).toBeVisible();
+  await createChapter(page, 'Telugu Chapter');
+  await page.getByRole('button', { name: /Write/ }).click();
+  await page.locator('[data-writing-editor]').fill('This chapter belongs only to Telugu Edition.');
+  await page.getByRole('button', { name: /Chapters/ }).click();
+  await expect(page.getByText('Telugu Chapter')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Change edition' }).click();
+  await page.getByRole('button', { name: 'Switch to Standard Edition' }).click();
+  await page.getByRole('button', { name: 'Back to Book Overview' }).click();
+  await page.getByRole('button', { name: 'Chapters' }).click();
+  await expect(page.getByText('Original English Chapter')).toBeVisible();
+  await expect(page.getByText('Telugu Chapter')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Change edition' }).click();
+  await page.getByRole('button', { name: 'Switch to Telugu Edition' }).click();
+  await page.getByRole('button', { name: 'Back to Book Overview' }).click();
+  await page.getByRole('button', { name: 'Chapters' }).click();
+  await expect(page.getByText('Telugu Chapter')).toBeVisible();
+  await expect(page.getByText('Original English Chapter')).toHaveCount(0);
+});
+
+test('restores a useful book picker when Chapters is opened without an active book', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#chapters');
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
+  await expect(page.getByRole('heading', { name: 'Choose a book.' })).toBeVisible();
+});
