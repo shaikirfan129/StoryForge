@@ -1,8 +1,8 @@
 # Module 05 — Edition Management Handoff
 
-**Status:** Acceptance passed on PR #38; merge pending  
-**Branch:** module-05-edition-management-mainline  
-**Base:** Module 04 accepted mainline
+**Status:** Accepted and merged — [PR #38](https://github.com/shaikirfan129/StoryForge/pull/38)  
+**Branch:** `module-05-edition-management-mainline` (squash merged)  
+**Base:** `main` after Module 04 merge and handoff reconciliation
 
 ## Delivered
 
@@ -41,10 +41,24 @@ Run npm install, npm run check, npm test, npm run test:browser, npm run test:bro
 
 Module 06 — Reading and Writing Modes. It must consume runtime.editionManagement, persist each chapter with both bookId and editionId, and save pending editor buffers before an edition switch.
 
-## Acceptance record
+## Audit findings
+
+The final review found no remaining blocking defects in the Module 05 scope. It verified edition ownership and isolation, the single runtime active-edition contract, per-book active/default selection, legacy Standard Edition setup, archive/restore protections, IndexedDB v3 indexing, backup reference remapping and cross-book validation, and the active-edition filtering added to Book Overview.
+
+The review also caught and fixed stale cache-busting query strings in `index.html`: the entry module and stylesheet now use the Module 05 asset version so deployed browsers are prompted to fetch the updated application shell and styles.
+
+The current module boundaries remain intentional: Module 05 manages edition metadata and edition-to-chapter relationships; Module 06 owns chapter writing and must save pending editor buffers before switching editions. Story Bible, Notes and Planner remain book-scoped and shared.
+
+## Final acceptance and merge record
 
 - Pull request: [#38 — Module 05: Edition Management](https://github.com/shaikirfan129/StoryForge/pull/38)
-- Verified implementation head: 9642bc3680faa7a37fd811a0384767411707d187
-- GitHub Actions run #80: [successful](https://github.com/shaikirfan129/StoryForge/actions/runs/53053683181)
-- Results: 34/34 unit tests, 47/47 mobile Chromium tests, 5/5 static-host tests, syntax checks and production build passed.
-- Merge remains pending; do not treat the module as merged into main until PR #38 is merged.
+- Tested PR head: `173e1110c03db35c5f9100f438f60f835ac617bb`
+- Latest-head acceptance workflow: [run #84 — successful](https://github.com/shaikirfan129/StoryForge/actions/runs/53110681484)
+- Results: **34/34** unit tests, **47/47** mobile Chromium browser tests and **5/5** static-host browser tests passed; `npm run check` and `npm run build` passed.
+- Squash merge commit: `346c15d05ec4bc9f0aaf0c32d5af2157f60368dc`
+- Merged to `main` on 2027-01-01, only after all acceptance checks passed.
+- Next milestone: Module 06 — Reading and Writing Modes.
+
+## Post-merge verification
+
+GitHub Actions run #85 and GitHub Pages deployment run #114 were triggered by the merge. Their completion status and the published deployment revision are recorded in the repository workflow history.
