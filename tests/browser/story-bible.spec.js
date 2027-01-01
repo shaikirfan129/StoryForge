@@ -52,7 +52,7 @@ test('creates, links, searches, edits and persists structured canon records', as
     structuredFields: 'Region: Northern Reach\nClimate: Temperate coast',
     tags: 'capital\ncoastal',
     canonStatus: 'canon',
-    references: 'Atlas of the North | https://example.com/atlas | Map source',
+    references: 'Atlas of the North | https://example.com/atlas | Map source\nOriginal draft |  | From the original outline',
     evidence: 'The city is the capital | Confirmed by the royal charter, page 12.',
   });
   await expect(page.getByRole('heading', { name: 'Aster City' })).toBeVisible();
@@ -206,14 +206,21 @@ test('keeps Story Bible canon shared when the active edition changes', async ({ 
 
 test('keeps Story Bible records isolated by book', async ({ page }) => {
   await createBook(page, 'Universe One');
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
+  await createBook(page, 'Universe Two');
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Open Universe One' }).click();
   await openStoryBible(page, 'Universe One');
   await createEntry(page, { section: 'themes', title: 'Memory is a currency', canonStatus: 'canon' });
   await expect(page.getByRole('heading', { name: 'Memory is a currency' })).toBeVisible();
 
-  await page.goto('/#library');
-  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await expect(page.locator('.page-heading h1')).toHaveText('Universe One');
+  await page.getByRole('button', { name: 'Go back' }).click();
   await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
-  await createBook(page, 'Universe Two');
+  await page.getByRole('button', { name: 'Open Universe Two' }).click();
   await openStoryBible(page, 'Universe Two');
   await expect(page.getByRole('heading', { name: 'Memory is a currency' })).toHaveCount(0);
   await expect(page.getByText('Nothing has been added here yet.')).toBeVisible();
