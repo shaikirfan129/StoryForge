@@ -34,7 +34,7 @@ async function createEntry(page, values) {
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/#library');
+  await page.reload();
   await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
   await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
 });
