@@ -242,7 +242,7 @@ function renderSectionNavigation(state) {
 function renderEntryForm(state) {
   if (!state.editor) return '';
   const record = state.editor.record ?? {};
-  const section = SECTION_IDS.has(record.section) ? record.section : (state.selectedSection === 'all' ? 'characters' : state.selectedSection);
+  const section = record.id ? getStoryBibleSection(record) : (state.selectedSection === 'all' ? 'characters' : state.selectedSection);
   const fields = formatStructuredFields(record.structuredFields);
   const references = formatReferences(Array.isArray(record.references) ? record.references : []);
   const evidence = formatEvidence(Array.isArray(record.evidence) ? record.evidence : []);
@@ -306,7 +306,7 @@ function renderEntryCard(record, state) {
     fields.length ? '<dl class="story-bible-fields">' + fields.map(([key, value]) =>
       '<div><dt>' + esc(key) + '</dt><dd>' + esc(value) + '</dd></div>',
     ).join('') + '</dl>' : '',
-    legacy && !fields.length ? '<details class="story-bible-legacy"><summary>Imported legacy section data</summary><pre>' + esc(JSON.stringify(legacy, null, 2)) + '</pre></details>' : '',
+    legacy ? '<details class="story-bible-legacy"><summary>Imported legacy section data</summary><pre>' + esc(JSON.stringify(legacy, null, 2)) + '</pre></details>' : '',
     related ? '<div class="story-bible-entry__subsection"><strong>Relationships</strong><ul>' + related + '</ul></div>' : '',
     references.length ? '<div class="story-bible-entry__subsection"><strong>References</strong><ul>' + references.map(reference =>
       '<li><span>' + esc(reference.label) + '</span>' +
