@@ -116,7 +116,7 @@ Import validates the envelope and every record before writing. Writes for all fi
 - `skip`: retain the existing record and skip the incoming record with the colliding ID.
 - `overwrite`: replace the existing record with the imported record.
 
-Duplicate IDs inside a single backup are rejected because their references are ambiguous. Missing referenced books or series abort the restore transaction; no partial writes are committed.
+Duplicate IDs inside a single backup are rejected because their references are ambiguous. Missing referenced books or series abort the restore transaction; no partial writes are committed. Story Bible relationships are typed references between entries in the same book; restore remaps their target IDs when duplicate Story Bible records are remapped and rejects missing, self or cross-book targets before committing.
 
 ## API-key vault and security boundary
 
