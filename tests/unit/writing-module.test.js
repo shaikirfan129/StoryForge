@@ -26,6 +26,12 @@ test('uses the canonical content field when editing legacy chapters', () => {
   assert.equal(chapterContentField({ title: 'Outline only' }), 'content');
 });
 
+test('an explicitly empty canonical field remains empty instead of reviving legacy text', () => {
+  assert.equal(getChapterPlainText({ content: '', text: 'Old legacy manuscript' }), '');
+  assert.equal(getChapterPlainText({ content: 'New canonical text', text: 'Old legacy manuscript' }), 'New canonical text');
+  assert.equal(getChapterPlainText({ text: 'Legacy manuscript without a canonical field' }), 'Legacy manuscript without a canonical field');
+});
+
 test('sorts chapters by saved order and applies stable fallbacks to legacy records', () => {
   const sorted = sortChapterRecords([
     { id: 'third', order: 3 },
