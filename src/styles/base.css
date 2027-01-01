@@ -994,5 +994,5 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .writing-chapter-toolbar { align-items: flex-start; }
   .writing-chapter-card__order { flex-direction: row; align-items: center; }
   .writing-editor__top { gap: 8px; }
-  .writing-editor__mode { display: none; }
+  .writing-editor__mode { font-size: .58rem; letter-spacing: .08em; }
 }
