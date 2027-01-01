@@ -347,13 +347,14 @@ export function createWritingModule({
 
   async function refresh({ refreshEdition = false } = {}) {
     if (destroyed) return;
-    if (state.dirty) await flushPendingSave();
     const currentGeneration = ++generation;
     state.loading = true;
     state.error = null;
     emit();
 
     try {
+      if (state.dirty) await flushPendingSave();
+      if (currentGeneration !== generation || destroyed) return;
       if (refreshEdition) await editionManagement.refresh?.();
       const bookId = library.getActiveBookId();
       const activeEditionId = bookId ? editionManagement.getActiveEditionId() : null;
