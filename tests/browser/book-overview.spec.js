@@ -146,7 +146,7 @@ test('book-specific links open the correct writing and planning destinations', a
   await page.getByRole('button', { name: 'Go back' }).click();
 
   await page.getByRole('button', { name: 'Story Bible' }).click();
-  await expect(page.getByRole('heading', { name: 'Story Bible.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Route Test Book · Story Bible' })).toBeVisible();
   await page.getByRole('button', { name: 'Go back' }).click();
 
   await page.getByRole('button', { name: 'Notes' }).click();
