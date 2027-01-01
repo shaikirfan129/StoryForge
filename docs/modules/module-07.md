@@ -1,6 +1,6 @@
 # Module 07 — Story Bible
 
-**Status:** Implementation in progress  
+**Status:** Acceptance passed — pending merge  
 **Owner:** Book-scoped canon, story-universe reference and relationship records  
 **Depends on:** Module 02 — Storage and Data Management; Module 03 — Library Management  
 **Route:** \`story-bible\`  
@@ -95,16 +95,16 @@ Search and category filters are in-memory over the selected book's records. Pers
 
 ## Acceptance criteria
 
-- [ ] All 12 named sections are available and filterable.
-- [ ] Entries can be created, edited, deleted and reloaded without losing data.
-- [ ] Every entry supports title, description, structured fields, tags, canon status, relationships, references, evidence and timestamps.
-- [ ] Search finds matches in titles, descriptions, fields, tags, references, evidence and relationship targets.
-- [ ] Relationships are restricted to the active book and remain intact after backup restore with duplicate-ID remapping.
-- [ ] Records from one book never appear in another book's Story Bible.
-- [ ] Story Bible remains shared when editions change.
-- [ ] Existing Book Overview behaviour, legacy Story Bible records and all earlier module acceptance tests remain green.
-- [ ] Raw-static hosting loads the module with the current shared release cache key.
-- [ ] Latest-head unit, mobile browser, raw-static browser, syntax and production-build checks pass before merge.
+- [x] All 12 named sections are available and filterable.
+- [x] Entries can be created, edited, deleted and reloaded without losing data.
+- [x] Every entry supports title, description, structured fields, tags, canon status, relationships, references, evidence and timestamps.
+- [x] Search finds matches in titles, descriptions, fields, tags, references, evidence and relationship targets.
+- [x] Relationships are restricted to the active book and remain intact after backup restore with duplicate-ID remapping.
+- [x] Records from one book never appear in another book's Story Bible.
+- [x] Story Bible remains shared when editions change.
+- [x] Existing Book Overview behaviour, legacy Story Bible records and all earlier module acceptance tests remain green.
+- [x] Raw-static hosting loads the module with the current shared release cache key.
+- [x] Latest-head unit, mobile browser, raw-static browser, syntax and production-build checks pass before merge.
 
 ## Boundaries
 
