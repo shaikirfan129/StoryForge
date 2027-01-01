@@ -2,6 +2,7 @@ import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, mig
 import { createLibraryModule } from '../modules/library/library-module.js';
 import { createBookOverviewModule } from '../modules/book-overview/book-overview-module.js';
 import { createEditionManagementModule } from '../modules/edition-management/edition-management-module.js';
+import { createWritingModule } from '../modules/writing/writing-module.js';
 import { createAppState } from './app-state.js';
 import { attachAppLifecycle } from './lifecycle.js';
 import { createModuleRegistry } from './module-registry.js';
@@ -74,6 +75,11 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     : null;
   if (editionManagement) registry.registerModule(editionManagement.descriptor);
 
+  const writing = library && editionManagement && options.writingModule !== false
+    ? createWritingModule({ storage, library, editionManagement, migration })
+    : null;
+  if (writing) registry.registerModule(writing.descriptor);
+
   const bookOverview = library && options.bookOverviewModule !== false
     ? createBookOverviewModule({ storage, library, editionManagement, appState: state, migration })
     : null;
@@ -102,13 +108,16 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     registry,
     state,
     navigation,
-    interactions: [library, editionManagement, bookOverview].filter(Boolean),
+    interactions: [library, editionManagement, bookOverview, writing].filter(Boolean),
   });
 
   const initializedLibrary = library ? library.initialize() : Promise.resolve();
   const initializedEditions = editionManagement
     ? initializedLibrary.then(() => editionManagement.initialize())
     : initializedLibrary;
+  const initializedWriting = writing
+    ? initializedEditions.then(() => writing.initialize())
+    : initializedEditions;
   if (bookOverview) {
     // Book Overview waits for Library selection and the active-edition contract.
     void initializedEditions.then(() => bookOverview.initialize());
@@ -126,9 +135,12 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     library,
     editionManagement,
     bookOverview,
+    writing,
+    initializedWriting,
     destroy() {
       shell.destroy();
       bookOverview?.destroy();
+      writing?.destroy();
       editionManagement?.destroy();
       navigation.stop();
       detachLifecycle();
