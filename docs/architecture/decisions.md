@@ -76,3 +76,9 @@ The HTML entry point must not declare startup complete when only the synchronous
 ## ADR-017 — Cache-coherent cross-module contracts
 
 In the raw-static PWA, JavaScript modules are imported by URL and the browser may retain each module independently. When a module contract changes, versioning only the HTML entry point and bootstrap is insufficient: a new consumer can otherwise execute against an older cached provider. Every core module imported by bootstrap must receive the same release cache key when a cross-module contract or startup dependency changes. The static-host acceptance test must assert that Library, Book Overview, Edition Management and Writing module URLs carry the current key and that the application reaches its ready state.
+
+## ADR-018 — Book-scoped Story Bible canon and links
+
+Module 07 owns the Story Bible entry contract on the existing Module 02 `storyBible` store. Each entry belongs to one book, not one edition, and is classified in the fixed 12-section taxonomy. Entries carry structured fields, tags, a canon state, typed links to other Story Bible entries, source references, evidence notes, and creation/update timestamps. Module 07 validates these fields before using the Module 02 repository. Relationships must resolve to another entry in the same book and may not target the entry itself.
+
+Story Bible is part of the existing versioned JSON backup envelope. When restore remaps duplicate Story Bible IDs, it must remap relationship target IDs using the same ID map and validate that all targets exist within the same restored book. Invalid relationships abort the existing atomic restore rather than creating broken or cross-book canon links. This requires no database schema bump.
