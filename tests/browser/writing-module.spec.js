@@ -128,3 +128,42 @@ test('restores a useful book picker when Chapters is opened without an active bo
   await expect(page.getByRole('heading', { name: 'Choose a book.' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Book Picker Test/ })).toBeVisible();
 });
+
+test('autosaves manuscript changes after an idle pause', async ({ page }) => {
+  await openBookInChapters(page, 'Autosave Book');
+  await createChapter(page, 'Autosave Chapter');
+  await page.getByRole('button', { name: /Write/ }).click();
+  await page.locator('[data-writing-editor]').fill('Autosave should persist this paragraph after a short pause.');
+  await expect(page.locator('[data-save-status]')).toHaveText('Saved', { timeout: 5000 });
+
+  const saved = await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const chapter = (await storage.repository('chapters').getAll()).find(item => item.title === 'Autosave Chapter');
+    const result = chapter && { content: chapter.content, wordCount: chapter.wordCount };
+    await storage.close();
+    return result;
+  });
+  expect(saved.content).toBe('Autosave should persist this paragraph after a short pause.');
+  expect(saved.wordCount).toBe(9);
+});
+
+test('persists chapter ordering within the active edition', async ({ page }) => {
+  await openBookInChapters(page, 'Chapter Ordering Book');
+  await createChapter(page, 'First Chapter');
+  await page.getByRole('button', { name: /Chapters/ }).click();
+  await createChapter(page, 'Second Chapter');
+  await page.getByRole('button', { name: /Chapters/ }).click();
+
+  await page.getByRole('button', { name: 'Move Second Chapter up' }).click();
+  const cards = page.locator('.writing-chapter-card');
+  await expect(cards.nth(0).locator('.writing-chapter-card__copy strong')).toHaveText('Second Chapter');
+  await expect(cards.nth(1).locator('.writing-chapter-card__copy strong')).toHaveText('First Chapter');
+
+  await page.reload();
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
+  const reloadedCards = page.locator('.writing-chapter-card');
+  await expect(reloadedCards.nth(0).locator('.writing-chapter-card__copy strong')).toHaveText('Second Chapter');
+  await expect(reloadedCards.nth(1).locator('.writing-chapter-card__copy strong')).toHaveText('First Chapter');
+});
+
