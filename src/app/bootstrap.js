@@ -1,4 +1,4 @@
-import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, migrateLegacyApiKey } from '../storage/index.js?v=20270101-module05-1';
+import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, migrateLegacyApiKey } from '../storage/index.js?v=20270101-module06-startup-2';
 import { createLibraryModule } from '../modules/library/library-module.js';
 import { createBookOverviewModule } from '../modules/book-overview/book-overview-module.js';
 import { createEditionManagementModule } from '../modules/edition-management/edition-management-module.js';
@@ -118,10 +118,20 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
   const initializedWriting = writing
     ? initializedEditions.then(() => writing.initialize())
     : initializedEditions;
-  if (bookOverview) {
-    // Book Overview waits for Library selection and the active-edition contract.
-    void initializedEditions.then(() => bookOverview.initialize());
-  }
+  const initializedBookOverview = bookOverview
+    ? initializedEditions.then(() => bookOverview.initialize())
+    : initializedEditions;
+
+  // Treat the full module initialization chain as startup, not just synchronous
+  // shell mounting. A rejected database/edition/writing initializer must reach
+  // the entry point so it can display a recoverable diagnostic instead of
+  // leaving a deep-linked screen on its loading placeholder.
+  const initialized = Promise.all([initializedWriting, initializedBookOverview])
+    .then(() => true)
+    .catch(error => {
+      state.setError(error);
+      throw error;
+    });
 
   const runtime = Object.freeze({
     get status() { return state.getSnapshot().status; },
@@ -137,6 +147,7 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     bookOverview,
     writing,
     initializedWriting,
+    initialized,
     destroy() {
       shell.destroy();
       bookOverview?.destroy();

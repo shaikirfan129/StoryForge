@@ -77,8 +77,22 @@ test('startup watchdog replaces a stalled entry module with a recoverable messag
   }));
   await page.goto('/StoryForge/');
   await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'starting');
-  await page.clock.runFor(12_100);
+  await page.clock.runFor(20_100);
   await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'error');
   await expect(page.getByRole('heading', { name: 'StoryForge could not load.' })).toBeVisible();
-  await expect(page.getByText(/did not finish loading/i)).toBeVisible();
+  await expect(page.getByText(/did not finish loading after 20 seconds/i)).toBeVisible();
+});
+
+test('asynchronous storage initialization failures replace a deep-link spinner with a recovery screen', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'indexedDB', {
+      configurable: true,
+      get() { return null; },
+    });
+  });
+
+  await page.goto('/StoryForge/#chapters');
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'error', { timeout: 15000 });
+  await expect(page.getByRole('heading', { name: 'StoryForge could not start.' })).toBeVisible();
+  await expect(page.getByText(/IndexedDB is not available in this browser/i)).toBeVisible();
 });

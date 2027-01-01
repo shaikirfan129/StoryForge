@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#03070d" />
     <meta name="description" content="StoryForge — writing, organising, worldbuilding and story intelligence." />
     <meta name="color-scheme" content="dark" />
-    <link rel="stylesheet" href="./src/styles/base.css?v=20270101-module06-1" />
+    <link rel="stylesheet" href="./src/styles/base.css?v=20270101-module06-startup-2" />
     <link rel="manifest" href="./manifest.webmanifest?v=20261231-startup-1" />
     <title>StoryForge</title>
   </head>
@@ -18,7 +18,7 @@
         <p id="startup-message">Starting the application foundation…</p>
       </section>
     </main>
-    <script id="storyforge-entry" type="module" src="./src/main.js?v=20270101-module06-1"></script>
+    <script id="storyforge-entry" type="module" src="./src/main.js?v=20270101-module06-startup-2"></script>
     <script>
       (() => {
         const root = document.querySelector('#app');
@@ -54,8 +54,8 @@
         });
 
         const watchdog = window.setTimeout(() => {
-          showEntryFailure('The startup module did not finish loading. This can happen when the browser has an old cached file or blocks a JavaScript module. Reload the page; if it repeats, open the link directly in Chrome.');
-        }, 12000);
+          showEntryFailure('The startup module did not finish loading after 20 seconds. This can happen when the browser has an old cached file or blocks a JavaScript module. Reload the page; if it repeats, open the link directly in Chrome.');
+        }, 20000);
 
         window.__storyForgeStartupComplete = () => window.clearTimeout(watchdog);
         window.__storyForgeStartupFailure = showEntryFailure;
