@@ -116,6 +116,14 @@ test('keeps chapter collections isolated when the active edition changes', async
 
 test('restores a useful book picker when Chapters is opened without an active book', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#home');
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
+  await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    await storage.setMetadata('library.activeBookId', null);
+    await storage.close();
+  });
   await page.goto('/#chapters');
   await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
   await expect(page.getByRole('heading', { name: 'Choose a book.' })).toBeVisible();
