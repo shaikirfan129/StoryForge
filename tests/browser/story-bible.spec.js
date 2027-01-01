@@ -105,6 +105,52 @@ test('creates, links, searches, edits and persists structured canon records', as
   await expect(page.getByText('Aster City', { exact: true })).toHaveCount(0);
 });
 
+test('keeps Story Bible canon shared when the active edition changes', async ({ page }) => {
+  await createBook(page, 'Edition Shared Story');
+  await openStoryBible(page, 'Edition Shared Story');
+  await createEntry(page, {
+    section: 'systems',
+    title: 'Echo Binding',
+    description: 'A rule that applies to every edition of this story.',
+    canonStatus: 'canon',
+  });
+
+  const editionChange = await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const bookId = await storage.getMetadata('library.activeBookId');
+    const nextEditionId = 'story-bible-alternate-edition';
+    await storage.repository('editions').put({
+      id: nextEditionId,
+      bookId,
+      title: 'Alternate Edition',
+    });
+    await storage.setMetadata('editions.active:' + bookId, nextEditionId);
+    await storage.close();
+    return { bookId, nextEditionId };
+  });
+
+  await page.reload();
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
+  await expect(page.getByRole('heading', { name: 'Edition Shared Story · Story Bible' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Echo Binding' })).toBeVisible();
+
+  const persisted = await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const bookId = await storage.getMetadata('library.activeBookId');
+    const editionId = await storage.getMetadata('editions.active:' + bookId);
+    const entry = (await storage.repository('storyBible').getAll()).find(record => record.title === 'Echo Binding');
+    await storage.close();
+    return { bookId, editionId, entryBookId: entry?.bookId };
+  });
+  expect(persisted).toEqual({
+    bookId: editionChange.bookId,
+    editionId: editionChange.nextEditionId,
+    entryBookId: editionChange.bookId,
+  });
+});
+
 test('keeps Story Bible records isolated by book', async ({ page }) => {
   await createBook(page, 'Universe One');
   await openStoryBible(page, 'Universe One');
