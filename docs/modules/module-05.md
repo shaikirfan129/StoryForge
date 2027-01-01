@@ -1,6 +1,6 @@
 # Module 05 — Edition Management
 
-**Status:** Acceptance passed on PR #38; merge pending  
+**Status:** Accepted and merged — [PR #38](https://github.com/shaikirfan129/StoryForge/pull/38)  
 **Depends on:** Modules 01–04 (shared runtime, storage, Library and Book Overview)
 
 ## Purpose
@@ -82,7 +82,8 @@ Module 05 does not author chapter text, merge editions, compare manuscript diffs
 ## Acceptance record
 
 - Pull request: [#38 — Module 05: Edition Management](https://github.com/shaikirfan129/StoryForge/pull/38)
-- Verified implementation head: 9642bc3680faa7a37fd811a0384767411707d187
-- GitHub Actions run #80: [all jobs succeeded](https://github.com/shaikirfan129/StoryForge/actions/runs/53053683181)
+- Tested PR head: `173e1110c03db35c5f9100f438f60f835ac617bb`
+- Latest-head GitHub Actions run #84: [all jobs successful](https://github.com/shaikirfan129/StoryForge/actions/runs/53110681484)
 - Results: 34 unit tests, 47 mobile Chromium browser tests and 5 static-host browser tests passed; syntax checks and production build passed.
-- The implementation has not been merged yet. The verified head above contains the code and test changes; later handoff documentation updates do not alter implementation behavior.
+- Squash merge commit: `346c15d05ec4bc9f0aaf0c32d5af2157f60368dc`
+- Module 05 is merged into `main`. The merge occurred only after all latest-head acceptance checks passed.
