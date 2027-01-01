@@ -123,7 +123,7 @@ test('restores a useful book picker when Chapters is opened without an active bo
     await storage.setMetadata('library.activeBookId', null);
     await storage.close();
   });
-  await page.goto('/#chapters');
+  await page.reload();
   await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
   await expect(page.getByRole('heading', { name: 'Choose a book.' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Book Picker Test/ })).toBeVisible();
