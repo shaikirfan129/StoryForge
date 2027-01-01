@@ -71,7 +71,7 @@ test('creates, links, searches, edits and persists structured canon records', as
   });
 
   const mira = page.locator('[data-story-bible-entry]').filter({ has: page.getByRole('heading', { name: 'Mira Khan' }) });
-  await expect(mira.getByText('Cartographer')).toBeVisible();
+  await expect(mira.getByText('Cartographer', { exact: true })).toBeVisible();
   await expect(mira.getByText('protagonist')).toBeVisible();
   await expect(mira.getByText('lives in')).toBeVisible();
   await expect(mira.getByText('Aster City')).toBeVisible();
@@ -112,7 +112,7 @@ test('keeps Story Bible records isolated by book', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Memory is a currency' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Go back' }).click();
-  await expect(page.getByRole('heading', { name: 'Universe One' })).toBeVisible();
+  await expect(page.locator('.page-heading h1')).toHaveText('Universe One');
   await page.getByRole('button', { name: 'Go back' }).click();
   await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
   await createBook(page, 'Universe Two');
