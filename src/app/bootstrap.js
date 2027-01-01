@@ -1,9 +1,10 @@
-import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, migrateLegacyApiKey } from '../storage/index.js?v=20270102-module07-story-bible-2';
-import { createLibraryModule } from '../modules/library/library-module.js?v=20270102-module07-story-bible-2';
-import { createBookOverviewModule } from '../modules/book-overview/book-overview-module.js?v=20270102-module07-story-bible-2';
-import { createEditionManagementModule } from '../modules/edition-management/edition-management-module.js?v=20270102-module07-story-bible-2';
-import { createWritingModule } from '../modules/writing/writing-module.js?v=20270102-module07-story-bible-2';
-import { createStoryBibleModule } from '../modules/story-bible/story-bible-module.js?v=20270102-module07-story-bible-2';
+import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, migrateLegacyApiKey } from '../storage/index.js?v=20270102-module08-vihaan-ai-1';
+import { createLibraryModule } from '../modules/library/library-module.js?v=20270102-module08-vihaan-ai-1';
+import { createBookOverviewModule } from '../modules/book-overview/book-overview-module.js?v=20270102-module08-vihaan-ai-1';
+import { createEditionManagementModule } from '../modules/edition-management/edition-management-module.js?v=20270102-module08-vihaan-ai-1';
+import { createWritingModule } from '../modules/writing/writing-module.js?v=20270102-module08-vihaan-ai-1';
+import { createStoryBibleModule } from '../modules/story-bible/story-bible-module.js?v=20270102-module08-vihaan-ai-1';
+import { createAIArchitecture } from '../ai/index.js?v=20270102-module08-vihaan-ai-1';
 import { createAppState } from './app-state.js';
 import { attachAppLifecycle } from './lifecycle.js';
 import { createModuleRegistry } from './module-registry.js';
@@ -92,6 +93,15 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     : null;
   if (storyBible) registry.registerModule(storyBible.descriptor);
 
+  // Module 08 creates the shared AI service boundary. It performs no network
+  // request or model discovery during startup; providers are called on demand.
+  const ai = options.aiArchitecture === false ? null : createAIArchitecture({
+    storage, apiKeys, library, editionManagement, writing,
+    fetchRef: options.fetchRef ?? globalThis.fetch,
+    maxConcurrent: options.maxAIConcurrent ?? 2,
+    ...(options.aiArchitectureOptions ?? {}),
+  });
+
   const modules = options.modules ?? [];
   if (!Array.isArray(modules)) throw new TypeError('Bootstrap modules must be an array of module descriptors.');
   for (const moduleDescriptor of modules) registry.registerModule(moduleDescriptor);
@@ -156,10 +166,16 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     bookOverview,
     writing,
     storyBible,
+    ai,
+    vihaan: ai?.vihaan ?? null,
+    forge: ai?.forge ?? null,
+    sfie: ai?.sfie ?? null,
+    aiModels: ai?.models ?? null,
     initializedWriting,
     initialized,
     destroy() {
       shell.destroy();
+      ai?.destroy();
       bookOverview?.destroy();
       writing?.destroy();
       storyBible?.destroy();
