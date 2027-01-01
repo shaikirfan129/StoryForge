@@ -127,10 +127,7 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
   // the entry point so it can display a recoverable diagnostic instead of
   // leaving a deep-linked screen on its loading placeholder.
   const initialized = Promise.all([initializedWriting, initializedBookOverview])
-    .then(() => {
-      if (state.getSnapshot().status === 'loading') state.setStatus('ready');
-      return true;
-    })
+    .then(() => true)
     .catch(error => {
       state.setError(error);
       throw error;
