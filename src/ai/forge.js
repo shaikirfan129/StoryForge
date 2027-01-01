@@ -1,5 +1,5 @@
-import { AIArchitectureError, normaliseAIError } from './errors.js?v=20270102-module08-vihaan-ai-3';
-import { createTokenBudget, estimateTokens } from './token-manager.js?v=20270102-module08-vihaan-ai-3';
+import { AIArchitectureError, normaliseAIError } from './errors.js?v=20270102-module08-vihaan-ai-4';
+import { createTokenBudget, estimateTokens } from './token-manager.js?v=20270102-module08-vihaan-ai-4';
 
 function requestId() {
   return globalThis.crypto?.randomUUID?.() ?? ('sf-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10));
@@ -25,6 +25,9 @@ function notify(callback, event) {
 }
 
 function createRequestManager(maxConcurrent = 2) {
+  if (!Number.isInteger(maxConcurrent) || maxConcurrent < 1) {
+    throw new RangeError('The maximum number of concurrent AI requests must be a positive integer.');
+  }
   const active = new Map();
 
   function begin(externalSignal) {

@@ -21,7 +21,7 @@ Module 08 is a service layer. Module 16 remains the owner of the conversation in
 - `tests/unit/ai-architecture.test.js`: coverage for scoped context, SFIE/prompt construction, OpenRouter requests/streaming, model persistence, fallback, token budgets and missing credentials.
 - `tests/browser/static-hosting.spec.js`: asserts that the AI module loads on the raw static deployment.
 - `docs/modules/module-08.md`: module contract and acceptance criteria.
-- Cache release key: `20270102-module08-vihaan-ai-3`.
+- Cache release key: `20270102-module08-vihaan-ai-4`.
 
 ## Architectural decisions
 
@@ -39,7 +39,7 @@ Module 08 is a service layer. Module 16 remains the owner of the conversation in
 - **PR CI:** [workflow run #148](https://github.com/shaikirfan129/StoryForge/actions/runs/53194543788) completed successfully. `npm run check` passed, unit tests 59/59 passed, `npm run build` passed, mobile Chromium tests 59/59 passed, and raw static-host tests 6/6 passed.
 - **Mainline CI:** [workflow run #149](https://github.com/shaikirfan129/StoryForge/actions/runs/53194701986) completed successfully against the merge commit. Both unit/build and browser jobs passed with the same counts.
 - **GitHub Pages:** [deployment #140](https://github.com/shaikirfan129/StoryForge/actions/runs/53194702037) completed successfully for merge commit `2618b84adfc5958b0955649ff8778501d7952bff`. The deployment job reported `https://shaikirfan129.github.io/StoryForge/`.
-- **Published app:** [Open StoryForge](https://shaikirfan129.github.io/StoryForge/?v=20270102-module08-vihaan-ai-3).
+- **Published app:** [Open StoryForge](https://shaikirfan129.github.io/StoryForge/?v=20270102-module08-vihaan-ai-4).
 
 ## Handoff to Module 09
 

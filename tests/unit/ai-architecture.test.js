@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createAIArchitecture, AIArchitectureError } from '../../src/ai/index.js';
+import { createAIArchitecture, AIArchitectureError, estimateTokens } from '../../src/ai/index.js';
 
 function fixtureStorage() {
   const records = {
@@ -56,10 +56,10 @@ function fixtureStorage() {
   };
 }
 
-function createArchitecture({ fetchRef, key = 'test-openrouter-key' } = {}) {
+function createArchitecture({ fetchRef, key = 'test-openrouter-key', maxConcurrent = 2 } = {}) {
   const storage = fixtureStorage();
   const apiKeys = { get: async provider => provider === 'openrouter' ? key : null };
-  const architecture = createAIArchitecture({ storage, apiKeys, fetchRef });
+  const architecture = createAIArchitecture({ storage, apiKeys, fetchRef, maxConcurrent });
   return { storage, architecture };
 }
 
@@ -293,5 +293,88 @@ test('known model context length is enforced before provider traffic', async () 
     error => error.code === 'INPUT_TOKEN_BUDGET_EXCEEDED' || error.code === 'CONTEXT_WINDOW_EXCEEDED',
   );
   assert.equal(calls, 0);
+  architecture.destroy();
+});
+
+
+test('token estimates handle non-Latin writing scripts without the ASCII-only undercount', () => {
+  const english = estimateTokens('The cat');
+  const telugu = estimateTokens('తెలుగు కథ');
+  assert.equal(english, 2);
+  assert.ok(telugu >= Array.from('తెలుగు కథ').filter(character => character !== ' ').length);
+});
+
+test('Forge enforces its configured concurrent-request limit and releases completed slots', async () => {
+  const { architecture } = createArchitecture({ maxConcurrent: 1 });
+  let releaseFirst;
+  let markStarted;
+  const gate = new Promise(resolve => { releaseFirst = resolve; });
+  const started = new Promise(resolve => { markStarted = resolve; });
+  architecture.registerProvider({
+    id: 'queue-fixture', name: 'Queue fixture',
+    listModels: async () => [],
+    complete: async () => {
+      markStarted();
+      await gate;
+      return { content: 'Completed.' };
+    },
+    async *stream() {},
+  });
+  await architecture.models.setSelection({ provider: 'queue-fixture', modelId: 'queue-fixture/model' });
+
+  const first = architecture.forge.request({
+    provider: 'queue-fixture', messages: [{ role: 'user', content: 'First request.' }],
+  });
+  await started;
+  assert.equal(architecture.forge.activeRequestCount, 1);
+  await assert.rejects(
+    architecture.forge.request({
+      provider: 'queue-fixture', messages: [{ role: 'user', content: 'Second request.' }],
+    }),
+    error => error.code === 'REQUEST_LIMIT_REACHED',
+  );
+  releaseFirst();
+  await first;
+  assert.equal(architecture.forge.activeRequestCount, 0);
+  architecture.destroy();
+});
+
+test('Forge cancellation reaches the provider and releases the active request slot', async () => {
+  let markStarted;
+  const started = new Promise(resolve => { markStarted = resolve; });
+  const fetchRef = async (_url, { signal }) => new Promise((_resolve, reject) => {
+    const abort = () => {
+      const error = new Error('Request aborted.');
+      error.name = 'AbortError';
+      reject(error);
+    };
+    if (signal.aborted) abort();
+    else signal.addEventListener('abort', abort, { once: true });
+    markStarted();
+  });
+  const { architecture } = createArchitecture({ fetchRef });
+  await architecture.models.setSelection({ provider: 'openrouter', modelId: 'openai/test-model' });
+  const controller = new AbortController();
+  const pending = architecture.forge.request({
+    messages: [{ role: 'user', content: 'Cancel this request.' }],
+    signal: controller.signal,
+  });
+  await started;
+  controller.abort();
+  await assert.rejects(pending, error => error.code === 'REQUEST_CANCELLED');
+  assert.equal(architecture.forge.activeRequestCount, 0);
+  architecture.destroy();
+});
+
+test('OpenRouter classifies rate-limit responses as retryable provider errors', async () => {
+  const fetchRef = async () => new Response(JSON.stringify({
+    error: { message: 'Too many requests.' },
+  }), { status: 429, headers: { 'content-type': 'application/json' } });
+  const { architecture } = createArchitecture({ fetchRef });
+  await architecture.models.setSelection({ provider: 'openrouter', modelId: 'openai/test-model' });
+  await assert.rejects(
+    architecture.forge.request({ messages: [{ role: 'user', content: 'Test rate limit.' }] }),
+    error => error.code === 'PROVIDER_RATE_LIMITED' && error.status === 429 && error.retryable === true,
+  );
   architecture.destroy();
 });
