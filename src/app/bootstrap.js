@@ -1,4 +1,4 @@
-import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, migrateLegacyApiKey } from '../storage/index.js?v=20270101-module05-1';
+import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, migrateLegacyApiKey } from '../storage/index.js?v=20270101-module06-startup-2';
 import { createLibraryModule } from '../modules/library/library-module.js';
 import { createBookOverviewModule } from '../modules/book-overview/book-overview-module.js';
 import { createEditionManagementModule } from '../modules/edition-management/edition-management-module.js';
