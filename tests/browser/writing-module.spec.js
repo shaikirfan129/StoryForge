@@ -58,10 +58,10 @@ test('creates a chapter, opens in Reading Mode and flushes unsaved writing befor
   expect(saved.bookId).toBeTruthy();
   expect(saved.editionId).toBeTruthy();
   expect(saved.content).toBe('A quiet morning opened the story.\n\nBy noon, everything had changed.');
-  expect(saved.wordCount).toBe(12);
+  expect(saved.wordCount).toBe(11);
   expect(saved.order).toBe(1);
 
-  await page.getByRole('button', { name: /The First Chapter/ }).click();
+  await page.locator('[data-writing-action="open-chapter"]').filter({ hasText: 'The First Chapter' }).click();
   await expect(page.locator('.writing-editor__identity h1')).toHaveText('The First Chapter');
   await expect(page.locator('.writing-reader')).toContainText('A quiet morning opened the story.');
   await expect(page.locator('.writing-reader')).toContainText('By noon, everything had changed.');
