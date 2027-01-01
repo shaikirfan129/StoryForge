@@ -1,6 +1,6 @@
 # Module 08 — Vihaan AI Architecture handoff
 
-**Status:** Complete — PR #44 merged, acceptance verified and Pages deployment successful.  
+**Status:** Complete — PR #44 implementation and PR #45 audit hardening merged; acceptance and Pages deployment verified.  
 **Branch:** `module-08/vihaan-ai-architecture`  
 **Base:** `main` at `51fe6e30e3d22f5e65945c47a38e54d78008b742`  
 **Feature:** Vihaan / Forge / SFIE shared AI foundation  
@@ -38,7 +38,11 @@ Module 08 is a service layer. Module 16 remains the owner of the conversation in
 - **PR:** [#44 — Module 08: Vihaan AI Architecture](https://github.com/shaikirfan129/StoryForge/pull/44), merged by squash. Accepted PR head: `0d83930c1dd7dc0b150c5d3d3c04b5d55e4f12fb`. Merge commit: `2618b84adfc5958b0955649ff8778501d7952bff`.
 - **PR CI:** [workflow run #148](https://github.com/shaikirfan129/StoryForge/actions/runs/53194543788) completed successfully. `npm run check` passed, unit tests 59/59 passed, `npm run build` passed, mobile Chromium tests 59/59 passed, and raw static-host tests 6/6 passed.
 - **Mainline CI:** [workflow run #149](https://github.com/shaikirfan129/StoryForge/actions/runs/53194701986) completed successfully against the merge commit. Both unit/build and browser jobs passed with the same counts.
-- **GitHub Pages:** [deployment #140](https://github.com/shaikirfan129/StoryForge/actions/runs/53194702037) completed successfully for merge commit `2618b84adfc5958b0955649ff8778501d7952bff`. The deployment job reported `https://shaikirfan129.github.io/StoryForge/`.
+- **GitHub Pages for the original implementation:** [deployment #140](https://github.com/shaikirfan129/StoryForge/actions/runs/53194702037) completed successfully for merge commit `2618b84`.
+- **Audit hardening PR:** [#45](https://github.com/shaikirfan129/StoryForge/pull/45), accepted head `98064e238784621fc2c7f098e74d4c6e9908713d`, squash merge `db71156c2a996e877a1378ccc3f3ea32354791e3`.
+- **Audit CI:** [workflow run #151](https://github.com/shaikirfan129/StoryForge/actions/runs/53195775683) passed syntax checks, 63/63 unit tests, production build, 59/59 mobile Chromium tests and 6/6 raw static-host tests. It includes direct cancellation, concurrency, rate-limit classification and non-ASCII token estimation coverage.
+- **Post-audit main CI:** [workflow run #152](https://github.com/shaikirfan129/StoryForge/actions/runs/53195945386) passed both jobs against merge commit `db71156` with the same counts.
+- **Latest Pages deployment:** [deployment #142](https://github.com/shaikirfan129/StoryForge/actions/runs/53195943652) completed successfully for merge commit `db71156`.
 - **Published app:** [Open StoryForge](https://shaikirfan129.github.io/StoryForge/?v=20270102-module08-vihaan-ai-4).
 
 ## Handoff to Module 09

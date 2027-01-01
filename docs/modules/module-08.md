@@ -100,6 +100,17 @@ Retryable provider statuses include timeouts, conflicts, rate limits and provide
 - **GitHub Pages:** [deployment #140](https://github.com/shaikirfan129/StoryForge/actions/runs/53194702037) completed successfully for the merge commit.
 - **Published application:** [Open StoryForge](https://shaikirfan129.github.io/StoryForge/?v=20270102-module08-vihaan-ai-4).
 
+## Final audit and acceptance addendum
+
+A post-merge review was completed in PR [#45 — Module 08 audit hardening](https://github.com/shaikirfan129/StoryForge/pull/45). It removed duplicate acceptance checks, made the cache release key consistent, validates the configured concurrency limit, adds cancellation/concurrency/provider-rate-limit coverage, and uses a mixed-script token estimate to avoid the ASCII-only undercount for Telugu and other non-ASCII writing systems.
+
+- **Audit PR head:** `98064e238784621fc2c7f098e74d4c6e9908713d`.
+- **Audit merge:** `db71156c2a996e877a1378ccc3f3ea32354791e3`.
+- **PR acceptance CI:** [run #151](https://github.com/shaikirfan129/StoryForge/actions/runs/53195775683) passed syntax checks, 63/63 unit tests, production build, 59/59 mobile Chromium tests and 6/6 raw static-host tests.
+- **Post-merge main CI:** [run #152](https://github.com/shaikirfan129/StoryForge/actions/runs/53195945386) passed both jobs on merge commit `db71156` with the same counts.
+- **GitHub Pages:** [deployment #142](https://github.com/shaikirfan129/StoryForge/actions/runs/53195943652) completed successfully for merge commit `db71156`.
+- **Published application:** [Open StoryForge](https://shaikirfan129.github.io/StoryForge/?v=20270102-module08-vihaan-ai-4).
+
 ## Explicitly deferred
 
 The Module 16 conversation interface, conversation/message persistence, chat search, message editing/regeneration and per-thread model UI are not part of this service foundation. Settings screens, local credential entry and model-picker UI remain Module 17 responsibilities. Automatic manuscript rewriting, background canon extraction, embeddings/vector databases, retrieval from external research sources, usage billing dashboards and cloud AI history are also outside this slice.
