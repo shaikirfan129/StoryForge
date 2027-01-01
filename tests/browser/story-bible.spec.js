@@ -208,9 +208,21 @@ test('keeps Story Bible records isolated by book', async ({ page }) => {
   await createBook(page, 'Universe One');
   await page.getByRole('button', { name: 'Go back' }).click();
   await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
-  await createBook(page, 'Universe Two');
-  await page.getByRole('button', { name: 'Go back' }).click();
+  await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    await storage.repository('books').put({
+      id: 'story-bible-universe-two',
+      title: 'Universe Two',
+      author: 'I. Khan',
+    });
+    await storage.close();
+  });
+  await page.goto('/#library');
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
   await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open Universe One' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open Universe Two' })).toBeVisible();
   await page.getByRole('button', { name: 'Open Universe One' }).click();
   await openStoryBible(page, 'Universe One');
   await createEntry(page, { section: 'themes', title: 'Memory is a currency', canonStatus: 'canon' });
