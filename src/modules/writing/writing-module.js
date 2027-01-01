@@ -20,8 +20,9 @@ export function countManuscriptWords(value) {
   return (String(value ?? '').trim().match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu) ?? []).length;
 }
 
-export function chapterContentField(chapter) {
-  return CONTENT_FIELDS.find(field => typeof chapter?.[field] === 'string') ?? 'content';
+export function chapterContentField() {
+  // New edits use the canonical field so legacy text/html fields remain available for recovery.
+  return 'content';
 }
 
 function htmlToText(value) {
@@ -38,7 +39,9 @@ function htmlToText(value) {
 }
 
 export function getChapterPlainText(chapter) {
-  const value = String(chapter?.[chapterContentField(chapter)] ?? '');
+  const field = CONTENT_FIELDS.find(key => typeof chapter?.[key] === 'string' && chapter[key].trim()) ??
+    CONTENT_FIELDS.find(key => typeof chapter?.[key] === 'string') ?? 'content';
+  const value = String(chapter?.[field] ?? '');
   return /<\/?[a-z][^>]*>/i.test(value) ? htmlToText(value) : value;
 }
 
