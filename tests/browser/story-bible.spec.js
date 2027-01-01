@@ -52,10 +52,18 @@ test('creates, links, searches, edits and persists structured canon records', as
     structuredFields: 'Region: Northern Reach\nClimate: Temperate coast',
     tags: 'capital\ncoastal',
     canonStatus: 'canon',
-    references: 'Atlas of the North | https://example.com/atlas | Map source',
+    references: 'Atlas of the North | https://example.com/atlas | Map source\nOriginal draft |  | From the original outline',
     evidence: 'The city is the capital | Confirmed by the royal charter, page 12.',
   });
   await expect(page.getByRole('heading', { name: 'Aster City' })).toBeVisible();
+
+  await page.locator('[data-story-bible-entry]').filter({ has: page.getByRole('heading', { name: 'Aster City' }) })
+    .getByRole('button', { name: 'Edit' }).click();
+  const cityEdit = page.locator('form[data-module-form="story-bible-entry"]');
+  await expect(cityEdit.locator('[name="references"]')).toHaveValue(
+    'Atlas of the North | https://example.com/atlas | Map source\nOriginal draft |  | From the original outline',
+  );
+  await cityEdit.locator('[data-story-bible-action="cancel"]').click();
 
   await sections.getByRole('button', { name: /Characters/ }).click();
   await createEntry(page, {
@@ -103,6 +111,51 @@ test('creates, links, searches, edits and persists structured canon records', as
     .getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByRole('heading', { name: 'Aster City' })).toHaveCount(0);
   await expect(page.getByText('Aster City', { exact: true })).toHaveCount(0);
+  const miraAfterDelete = page.locator('[data-story-bible-entry]').filter({
+    has: page.getByRole('heading', { name: 'Mira Khan' }),
+  });
+  await expect(miraAfterDelete.getByText('lives in', { exact: true })).toHaveCount(0);
+});
+
+test('creates records in and filters each of the 12 Story Bible sections', async ({ page }) => {
+  await createBook(page, 'Twelve Section Test');
+  await openStoryBible(page, 'Twelve Section Test');
+
+  const sections = [
+    ['characters', 'Characters', 'Section Character'],
+    ['locations', 'Locations & Geography', 'Section Location'],
+    ['organisations', 'Organisations & Factions', 'Section Organisation'],
+    ['worldbuilding', 'Worldbuilding & Cultures', 'Section Culture'],
+    ['systems', 'Rules, Powers & Systems', 'Section System'],
+    ['timeline', 'Timeline & History', 'Section Timeline'],
+    ['relationships', 'Relationships', 'Section Relationship'],
+    ['items', 'Objects & Items', 'Section Item'],
+    ['events', 'Story Events & Plot', 'Section Event'],
+    ['terminology', 'Terminology & Naming', 'Section Terminology'],
+    ['themes', 'Themes & Narrative', 'Section Theme'],
+    ['canon-reference', 'Additional Canon & References', 'Section Reference'],
+  ];
+
+  for (const [sectionId, , title] of sections) {
+    await page.getByRole('button', { name: /New entry/ }).click();
+    const form = page.locator('form[data-module-form="story-bible-entry"]');
+    await form.locator('[name="section"]').selectOption(sectionId);
+    await form.locator('[name="title"]').fill(title);
+    await form.locator('[name="canonStatus"]').selectOption('canon');
+    await form.getByRole('button', { name: 'Save entry' }).click();
+    await expect(form).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  }
+
+  const navigation = page.getByRole('navigation', { name: 'Story Bible sections' });
+  await expect(navigation.getByRole('button')).toHaveCount(13);
+
+  for (const [sectionId, sectionTitle, entryTitle] of sections) {
+    await navigation.locator('button[data-story-bible-action="section"][data-section="' + sectionId + '"]').click();
+    await expect(page.locator('.story-bible-workspace__heading h2')).toHaveText(sectionTitle);
+    await expect(page.locator('[data-story-bible-entry]')).toHaveCount(1);
+    await expect(page.getByRole('heading', { name: entryTitle })).toBeVisible();
+  }
 });
 
 test('keeps Story Bible canon shared when the active edition changes', async ({ page }) => {
@@ -153,14 +206,33 @@ test('keeps Story Bible canon shared when the active edition changes', async ({ 
 
 test('keeps Story Bible records isolated by book', async ({ page }) => {
   await createBook(page, 'Universe One');
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
+  await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    await storage.repository('books').put({
+      id: 'story-bible-universe-two',
+      title: 'Universe Two',
+      author: 'I. Khan',
+    });
+    await storage.close();
+  });
+  await page.reload();
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
+  await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open Universe One' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open Universe Two' })).toBeVisible();
+  await page.getByRole('button', { name: 'Open Universe One' }).click();
   await openStoryBible(page, 'Universe One');
   await createEntry(page, { section: 'themes', title: 'Memory is a currency', canonStatus: 'canon' });
   await expect(page.getByRole('heading', { name: 'Memory is a currency' })).toBeVisible();
 
-  await page.goto('/#library');
-  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await expect(page.locator('.page-heading h1')).toHaveText('Universe One');
+  await page.getByRole('button', { name: 'Go back' }).click();
   await expect(page.getByRole('heading', { name: 'Your library.' })).toBeVisible();
-  await createBook(page, 'Universe Two');
+  await page.getByRole('button', { name: 'Open Universe Two' }).click();
   await openStoryBible(page, 'Universe Two');
   await expect(page.getByRole('heading', { name: 'Memory is a currency' })).toHaveCount(0);
   await expect(page.getByText('Nothing has been added here yet.')).toBeVisible();
