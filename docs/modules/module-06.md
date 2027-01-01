@@ -82,7 +82,8 @@ Rich-text editing, formatting toolbar, drag-and-drop chapter ordering, chapter d
 ## Acceptance record
 
 - PR: [#39 — Module 06: Reading and Writing Modes](https://github.com/shaikirfan129/StoryForge/pull/39)
-- Tested head: `ac0c589735e8dc78a58c5a4d98988d9e0decce98`
-- Latest-head GitHub Actions [run #101](https://github.com/shaikirfan129/StoryForge/actions/runs/53114350196): all jobs successful.
+- Tested implementation head: `ac0c589735e8dc78a58c5a4d98988d9e0decce98`
+- Current PR head after documentation updates: `57f1033452678c901ac1c7d9cf5ff3253bade8a1`
+- Current-head GitHub Actions [run #102](https://github.com/shaikirfan129/StoryForge/actions/runs/53114583080): all jobs successful.
 - Results: 39 unit tests, 52 mobile Chromium tests and 5 static-host tests passed; syntax checks and production build passed.
 - PR is ready for review and has not been merged.
