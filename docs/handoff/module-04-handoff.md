@@ -71,3 +71,27 @@ Module 05 — Edition Management is next. It can build the full edition workflow
 - Tested PR head: `867ca8724f42d80c7856deeadfb72204b9888a20`
 - Squash merge: `954209aaadf75e881b573990621a1397d3ee7e7c`
 - Latest-head CI run #71 (`52908624302`): 31 unit, 41 mobile Chromium and 5 static-host tests passed; syntax checks and production build passed.
+
+
+## Post-merge audit — 2027-01-01
+
+A follow-up audit checked the merged Module 04 implementation on `main` at `4e292e3c59f4ded17f1688d486e11401b7830823`, including route ownership, bootstrap registration, the Module 03 selected-book contract, Module 02 repository reads, progress/word-count derivation, refresh lifecycle, and the unit/browser acceptance coverage.
+
+### Audit findings
+
+- No blocking defect was found in the Module 04 scope audited.
+- Module 04 remains a read-oriented overview. It reads the selected book, chapters, editions and Story Bible records; book, chapter and Story Bible ownership stays with their existing modules.
+- Word-count/progress behavior, record isolation, book picker, navigation, return refresh, saved selection after reload, and empty states are covered by unit and mobile browser tests.
+- Story Bible, Notes and Planner destinations remain reserved/Coming Soon screens pending their own feature modules. Edition management is also a separate Module 05 responsibility; Module 04 only provides its overview and navigation.
+- No source-code changes were required by this audit.
+
+### Re-verified acceptance
+
+- PR #37 latest-head run #71: [successful](https://github.com/shaikirfan129/StoryForge/actions/runs/52908624302).
+- Post-merge `main` run #75: [successful](https://github.com/shaikirfan129/StoryForge/actions/runs/52908798054).
+- Both runs passed 31/31 unit tests, 41/41 mobile Chromium browser tests and 5/5 static-host browser tests. Both also passed `npm run check` and `npm run build`.
+- PR #37 was merged as squash commit `954209aaadf75e881b573990621a1397d3ee7e7c` after its PR acceptance run passed; the mainline workflow subsequently passed too.
+
+### Live deployment status
+
+The audited `main` branch contains a CI workflow, but no production deployment workflow or declared hosting target. The static-host test starts a local Python server in CI; it is not a public deployment. No live application URL could be verified during this audit. Do not present a guessed GitHub Pages URL as a working live link.
