@@ -17,7 +17,17 @@ function cleanTitle(value) {
 }
 
 export function countManuscriptWords(value) {
-  return (String(value ?? '').trim().match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu) ?? []).length;
+  const text = String(value ?? '').trim();
+  if (!text) return 0;
+  if (typeof Intl.Segmenter === 'function') {
+    const segmenter = new Intl.Segmenter(undefined, { granularity: 'word' });
+    let count = 0;
+    for (const segment of segmenter.segment(text)) {
+      if (segment.isWordLike) count += 1;
+    }
+    return count;
+  }
+  return (text.match(/[\\p{L}\\p{N}]+(?:['’\\-][\\p{L}\\p{N}]+)*/gu) ?? []).length;
 }
 
 export function chapterContentField() {
