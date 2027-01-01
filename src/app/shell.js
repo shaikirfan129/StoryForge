@@ -325,11 +325,32 @@ export function mountApplicationShell(root = document.querySelector('#app'), { r
     }
   }
 
+  let navigationPending = false;
+
+  async function runNavigation(nextRoute, navigateAction) {
+    if (navigationPending) return;
+    navigationPending = true;
+    try {
+      for (const interaction of interactions) {
+        if (typeof interaction?.beforeNavigate === 'function') {
+          await interaction.beforeNavigate(nextRoute, { root, state, registry, navigation });
+        }
+      }
+      navigateAction();
+      root.querySelector('#screen-content')?.focus();
+    } catch (error) {
+      console.error('StoryForge could not save pending changes before navigation.', error);
+    } finally {
+      navigationPending = false;
+    }
+  }
+
   function handleClick(event) {
     const target = event.target;
     const backButton = target.closest?.('[data-back]');
     if (backButton) {
-      navigation.back();
+      event.preventDefault();
+      void runNavigation(null, () => navigation.back());
       return;
     }
 
@@ -342,15 +363,18 @@ export function mountApplicationShell(root = document.querySelector('#app'), { r
     const routeButton = target.closest?.('[data-route]');
     if (routeButton) {
       if (routeButton.disabled) return;
-      if (routeButton.tagName === 'A') event.preventDefault();
+      event.preventDefault();
       const nextRoute = routeButton.dataset.route;
       if (!registry.hasRoute(nextRoute)) return;
-      navigation.navigate(nextRoute);
-      root.querySelector('#screen-content')?.focus();
+      void runNavigation(nextRoute, () => navigation.navigate(nextRoute));
       return;
     }
 
     dispatchInteraction('handleClick', event);
+  }
+
+  function handleInput(event) {
+    dispatchInteraction('handleInput', event);
   }
 
   function handleSubmit(event) {
@@ -365,6 +389,7 @@ export function mountApplicationShell(root = document.querySelector('#app'), { r
     .filter(interaction => typeof interaction?.subscribe === 'function')
     .map(interaction => interaction.subscribe(render));
   root.addEventListener('click', handleClick);
+  root.addEventListener('input', handleInput);
   root.addEventListener('submit', handleSubmit);
   root.dataset.shellMounted = 'true';
   render();
@@ -375,6 +400,7 @@ export function mountApplicationShell(root = document.querySelector('#app'), { r
       unsubscribe();
       interactionUnsubscribers.forEach(unsubscribeInteraction => unsubscribeInteraction?.());
       root.removeEventListener('click', handleClick);
+      root.removeEventListener('input', handleInput);
       root.removeEventListener('submit', handleSubmit);
       delete root.dataset.shellMounted;
       delete root.dataset.currentRoute;
