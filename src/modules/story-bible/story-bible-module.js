@@ -97,7 +97,7 @@ export function parseEvidence(value) {
   });
 }
 
-export function parseRelationshipLines(value, records = [], currentId = null) {
+export function parseRelationshipLines(value, records = [], currentId = null, bookId = null) {
   const relationships = [];
   const seen = new Set();
   for (const [index, line] of parseLines(value, 'Relationships', 50).entries()) {
@@ -108,6 +108,7 @@ export function parseRelationshipLines(value, records = [], currentId = null) {
     if (type.length > 80) throw new TypeError('Relationship types must be 80 characters or fewer.');
     const matches = records.filter(record =>
       record.id !== currentId &&
+      (!bookId || record.bookId === bookId) &&
       String(record.title ?? '').trim().toLocaleLowerCase() === targetTitle.toLocaleLowerCase(),
     );
     if (!matches.length) throw new TypeError('Relationship target "' + targetTitle + '" was not found in this book.');
@@ -506,7 +507,7 @@ export function createStoryBibleModule({
     const data = new FormData(form);
     const current = state.editor?.record ?? null;
     const id = current?.id ?? createId(cryptoRef);
-    const relationships = parseRelationshipLines(data.get('relationships'), state.entries, id);
+    const relationships = parseRelationshipLines(data.get('relationships'), state.entries, id, state.book.id);
     const draft = validateStoryBibleDraft({
       section: data.get('section'),
       title: data.get('title'),
