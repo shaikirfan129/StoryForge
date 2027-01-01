@@ -1,10 +1,10 @@
-import { createContextManager } from './context-manager.js?v=20270102-module08-vihaan-ai-3';
-import { createForge } from './forge.js?v=20270102-module08-vihaan-ai-3';
-import { createModelManager } from './model-manager.js?v=20270102-module08-vihaan-ai-3';
-import { createOpenRouterAdapter } from './providers/openrouter.js?v=20270102-module08-vihaan-ai-3';
-import { createPromptManager } from './prompt-manager.js?v=20270102-module08-vihaan-ai-3';
-import { createSFIE } from './sfie.js?v=20270102-module08-vihaan-ai-3';
-import { createVihaan } from './vihaan.js?v=20270102-module08-vihaan-ai-3';
+import { createContextManager } from './context-manager.js?v=20270102-module08-vihaan-ai-4';
+import { createForge } from './forge.js?v=20270102-module08-vihaan-ai-4';
+import { createModelManager } from './model-manager.js?v=20270102-module08-vihaan-ai-4';
+import { createOpenRouterAdapter } from './providers/openrouter.js?v=20270102-module08-vihaan-ai-4';
+import { createPromptManager } from './prompt-manager.js?v=20270102-module08-vihaan-ai-4';
+import { createSFIE } from './sfie.js?v=20270102-module08-vihaan-ai-4';
+import { createVihaan } from './vihaan.js?v=20270102-module08-vihaan-ai-4';
 
 function createProviderRegistry() {
   const adapters = new Map();
@@ -85,12 +85,12 @@ export function createAIArchitecture({
   });
 }
 
-export { AIArchitectureError } from './errors.js?v=20270102-module08-vihaan-ai-3';
-export { estimateTokens, createTokenBudget } from './token-manager.js?v=20270102-module08-vihaan-ai-3';
-export { createContextManager } from './context-manager.js?v=20270102-module08-vihaan-ai-3';
-export { createForge } from './forge.js?v=20270102-module08-vihaan-ai-3';
-export { createModelManager } from './model-manager.js?v=20270102-module08-vihaan-ai-3';
-export { createOpenRouterAdapter } from './providers/openrouter.js?v=20270102-module08-vihaan-ai-3';
-export { createPromptManager } from './prompt-manager.js?v=20270102-module08-vihaan-ai-3';
-export { createSFIE } from './sfie.js?v=20270102-module08-vihaan-ai-3';
-export { createVihaan } from './vihaan.js?v=20270102-module08-vihaan-ai-3';
+export { AIArchitectureError } from './errors.js?v=20270102-module08-vihaan-ai-4';
+export { estimateTokens, createTokenBudget } from './token-manager.js?v=20270102-module08-vihaan-ai-4';
+export { createContextManager } from './context-manager.js?v=20270102-module08-vihaan-ai-4';
+export { createForge } from './forge.js?v=20270102-module08-vihaan-ai-4';
+export { createModelManager } from './model-manager.js?v=20270102-module08-vihaan-ai-4';
+export { createOpenRouterAdapter } from './providers/openrouter.js?v=20270102-module08-vihaan-ai-4';
+export { createPromptManager } from './prompt-manager.js?v=20270102-module08-vihaan-ai-4';
+export { createSFIE } from './sfie.js?v=20270102-module08-vihaan-ai-4';
+export { createVihaan } from './vihaan.js?v=20270102-module08-vihaan-ai-4';

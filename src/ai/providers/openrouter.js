@@ -1,4 +1,4 @@
-import { AIArchitectureError } from '../errors.js?v=20270102-module08-vihaan-ai-3';
+import { AIArchitectureError } from '../errors.js?v=20270102-module08-vihaan-ai-4';
 
 const DEFAULT_BASE_URL = 'https://openrouter.ai/api/v1';
 

@@ -1,4 +1,4 @@
-import { AIArchitectureError } from './errors.js?v=20270102-module08-vihaan-ai-3';
+import { AIArchitectureError } from './errors.js?v=20270102-module08-vihaan-ai-4';
 
 export const DEFAULT_MAX_OUTPUT_TOKENS = 1200;
 export const MAX_OUTPUT_TOKENS = 8192;
@@ -17,7 +17,19 @@ function flattenText(value) {
 
 export function estimateTokens(value) {
   const text = flattenText(value);
-  return text ? Math.ceil(text.length / 4) : 0;
+  if (!text) return 0;
+
+  // ASCII prose averages several characters per token. Non-ASCII scripts,
+  // including Telugu and other Indic scripts, can tokenise more densely, so
+  // count each Unicode code point separately instead of using an ASCII-only
+  // characters-per-token heuristic.
+  let asciiCharacters = 0;
+  let nonAsciiCodePoints = 0;
+  for (const character of text) {
+    if (character.codePointAt(0) <= 0x7F) asciiCharacters += 1;
+    else nonAsciiCodePoints += 1;
+  }
+  return Math.ceil(asciiCharacters / 4) + nonAsciiCodePoints;
 }
 
 export function createTokenBudget(messages, {

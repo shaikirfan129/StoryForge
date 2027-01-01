@@ -73,7 +73,7 @@ Provider adapters implement `id`, `name`, `listModels()`, `complete(request)` an
 
 ## Token and request behaviour
 
-Token estimates use a conservative text-length heuristic and are not exact provider billing counts. Actual provider usage is returned when supplied; otherwise Forge marks the usage estimate. Known model context lengths from the model catalogue are enforced. Requests exceeding the input or context budget fail before provider traffic. The default concurrency limit is two active requests and can be configured at bootstrap.
+Token estimates use a mixed-script heuristic: ASCII text is estimated at roughly four characters per token, while each non-ASCII Unicode code point is counted separately to reduce underestimation for Telugu and other writing systems. Estimates are not exact provider billing counts. Actual provider usage is returned when supplied; otherwise Forge marks the usage estimate. Known model context lengths from the model catalogue are enforced. Requests exceeding the input or context budget fail before provider traffic. The default concurrency limit is two active requests and can be configured at bootstrap.
 
 Retryable provider statuses include timeouts, conflicts, rate limits and provider/server errors. Authentication, invalid request and local validation errors are not retried automatically.
 
@@ -98,7 +98,7 @@ Retryable provider statuses include timeouts, conflicts, rate limits and provide
 - **PR acceptance CI:** [run #148](https://github.com/shaikirfan129/StoryForge/actions/runs/53194543788) passed syntax checks, 59/59 unit tests, production build, 59/59 mobile Chromium tests and 6/6 raw static-host tests.
 - **Post-merge main CI:** [run #149](https://github.com/shaikirfan129/StoryForge/actions/runs/53194701986) passed both jobs on the merge commit with the same test counts.
 - **GitHub Pages:** [deployment #140](https://github.com/shaikirfan129/StoryForge/actions/runs/53194702037) completed successfully for the merge commit.
-- **Published application:** [Open StoryForge](https://shaikirfan129.github.io/StoryForge/?v=20270102-module08-vihaan-ai-3).
+- **Published application:** [Open StoryForge](https://shaikirfan129.github.io/StoryForge/?v=20270102-module08-vihaan-ai-4).
 
 ## Explicitly deferred
 
