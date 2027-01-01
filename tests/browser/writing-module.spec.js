@@ -34,6 +34,7 @@ test('creates a chapter, opens in Reading Mode and flushes unsaved writing befor
   await page.getByRole('button', { name: /Write/ }).click();
   const editor = page.locator('[data-writing-editor]');
   await editor.fill('A quiet morning opened the story.\n\nBy noon, everything had changed.');
+  await expect(page.locator('[data-word-count]')).toHaveText('11 words');
 
   // Navigate away before the autosave delay. The shell must wait for Module 06 to flush.
   await page.getByRole('button', { name: /Chapters/ }).click();
