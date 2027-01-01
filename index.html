@@ -54,8 +54,8 @@
         });
 
         const watchdog = window.setTimeout(() => {
-          showEntryFailure('The startup module did not finish loading after 30 seconds. This can happen when the browser has an old cached file or blocks a JavaScript module. Reload the page; if it repeats, open the link directly in Chrome.');
-        }, 30000);
+          showEntryFailure('The startup module did not finish loading after 20 seconds. This can happen when the browser has an old cached file or blocks a JavaScript module. Reload the page; if it repeats, open the link directly in Chrome.');
+        }, 20000);
 
         window.__storyForgeStartupComplete = () => window.clearTimeout(watchdog);
         window.__storyForgeStartupFailure = showEntryFailure;
