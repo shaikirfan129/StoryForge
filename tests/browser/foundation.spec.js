@@ -291,7 +291,7 @@ test('book, chapter and supporting-tool screens share the same navigation contro
   await expect(page.locator('.page-heading h1')).toHaveText('Foundation Book');
 
   await page.getByRole('button', { name: /Story Bible/ }).click();
-  await expect(page.getByRole('heading', { name: 'Story Bible.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Foundation Book · Story Bible' })).toBeVisible();
   await page.getByRole('button', { name: 'Go back' }).click();
   await expect(page.locator('.page-heading h1')).toHaveText('Foundation Book');
 

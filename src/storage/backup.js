@@ -56,6 +56,30 @@ function prepareImport(source, existing, duplicateIds, cryptoRef) {
     if (record.editionId) record.editionId = mapReference('editions', record.editionId);
   }
 
+  // Story Bible records can link to other canon records. Keep those links
+  // intact when duplicate record IDs are remapped during restore.
+  for (const record of writes.storyBible) {
+    if (record.relationships === undefined) continue;
+    if (!Array.isArray(record.relationships)) {
+      throw new TypeError(`Story Bible record "${record.id}" has an invalid relationships collection.`);
+    }
+    const targets = new Set();
+    record.relationships = record.relationships.map(relationship => {
+      if (!relationship || typeof relationship.targetId !== 'string' || !relationship.targetId.trim()) {
+        throw new TypeError(`Story Bible record "${record.id}" contains an invalid relationship target.`);
+      }
+      if (typeof relationship.type !== 'string' || !relationship.type.trim()) {
+        throw new TypeError(`Story Bible record "${record.id}" contains a relationship without a type.`);
+      }
+      const targetId = mapReference('storyBible', relationship.targetId);
+      if (targets.has(targetId)) {
+        throw new TypeError(`Story Bible record "${record.id}" contains a duplicate relationship target "${targetId}".`);
+      }
+      targets.add(targetId);
+      return { ...relationship, targetId };
+    });
+  }
+
   const knownSeries = new Set([
     ...existing.series.map(record => record.id),
     ...writes.series.map(record => record.id),
@@ -93,6 +117,19 @@ function prepareImport(source, existing, duplicateIds, cryptoRef) {
     const edition = knownEditions.get(record.editionId);
     if (!edition || edition.bookId !== record.bookId) {
       throw new TypeError(`Chapter "${record.id}" refers to an edition that does not belong to its book.`);
+    }
+  }
+
+  const knownStoryBible = new Map([
+    ...existing.storyBible.map(record => [record.id, record]),
+    ...writes.storyBible.map(record => [record.id, record]),
+  ]);
+  for (const record of writes.storyBible) {
+    for (const relationship of record.relationships ?? []) {
+      const target = knownStoryBible.get(relationship.targetId);
+      if (!target || target.bookId !== record.bookId || target.id === record.id) {
+        throw new TypeError(`Story Bible record "${record.id}" refers to a missing, cross-book or self relationship target "${relationship.targetId}".`);
+      }
     }
   }
 

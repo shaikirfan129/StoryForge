@@ -18,6 +18,7 @@ StoryForge is being rebuilt from a clean repository, one verified module at a ti
 - Completed: **Module 04 — Book Overview** (PR #37; 31 unit, 41 mobile browser and 5 static-host tests passed)
 - Completed: **Module 05 — Edition Management** (PR #38; 34 unit, 47 mobile browser and 5 static-host tests passed)
 - Completed and merged: **Module 06 — Reading and Writing Modes** (PR #39; 40 unit, 53 mobile Chromium and 5 static-host tests passed; syntax check and production build passed)
+- Accepted in PR [#42](https://github.com/shaikirfan129/StoryForge/pull/42): **Module 07 — Story Bible** (48 unit, 58 mobile Chromium and 6 static-host tests; syntax check and production build passed on latest head). Adds the 12-section book-scoped canon workspace, structured entries, typed relationships, canon states, references/evidence, search and backup relationship remapping.
 - Startup recovery hardening merged in [PR #40](https://github.com/shaikirfan129/StoryForge/pull/40): wait for async module initialization, show startup errors, and verify raw-static Pages behavior (40 unit, 53 mobile Chromium and 6 static-host tests passed on the fix).
 - Startup cache-coherence fix merged in [PR #41](https://github.com/shaikirfan129/StoryForge/pull/41): the entry point, bootstrap and all four core feature-module imports share `20270101-module06-startup-3`. PR and post-merge CI passed (40 unit, 53 mobile Chromium and 6 static-host tests); GitHub Pages build and deploy succeeded.
 - AI provider direction: OpenRouter (Modules 08 and 17)
@@ -25,7 +26,7 @@ StoryForge is being rebuilt from a clean repository, one verified module at a ti
 
 The shell includes preview destinations and Coming Soon states. These are navigation and layout scaffolds, not claims that the underlying writing, storage or AI features are implemented.
 
-- Next milestone: **Module 07 — Story Bible**
+- Next milestone: **Module 08 — Vihaan AI Architecture**
 
 ## Development
 
@@ -48,7 +49,7 @@ npx playwright install chromium
 
 ## Architecture
 
-See [Module 00 specification](docs/modules/module-00.md), [Module 00 handoff](docs/handoff/module-00-handoff.md), [Module 01 specification](docs/modules/module-01.md), [Module 01 handoff](docs/handoff/module-01-handoff.md), [Module 02 specification](docs/modules/module-02.md), [Module 02 handoff](docs/handoff/module-02-handoff.md), [Module 03 specification](docs/modules/module-03.md), [Module 03 handoff](docs/handoff/module-03-handoff.md), [Module 04 specification](docs/modules/module-04.md), [Module 04 handoff](docs/handoff/module-04-handoff.md), [Module 05 specification](docs/modules/module-05.md), [Module 05 handoff](docs/handoff/module-05-handoff.md), [Module 06 specification](docs/modules/module-06.md), [Module 06 handoff](docs/handoff/module-06-handoff.md), and [architecture decisions](docs/architecture/decisions.md).
+See [Module 00 specification](docs/modules/module-00.md), [Module 00 handoff](docs/handoff/module-00-handoff.md), [Module 01 specification](docs/modules/module-01.md), [Module 01 handoff](docs/handoff/module-01-handoff.md), [Module 02 specification](docs/modules/module-02.md), [Module 02 handoff](docs/handoff/module-02-handoff.md), [Module 03 specification](docs/modules/module-03.md), [Module 03 handoff](docs/handoff/module-03-handoff.md), [Module 04 specification](docs/modules/module-04.md), [Module 04 handoff](docs/handoff/module-04-handoff.md), [Module 05 specification](docs/modules/module-05.md), [Module 05 handoff](docs/handoff/module-05-handoff.md), [Module 06 specification](docs/modules/module-06.md), [Module 06 handoff](docs/handoff/module-06-handoff.md), [Module 07 specification](docs/modules/module-07.md), [Module 07 handoff](docs/handoff/module-07-handoff.md), and [architecture decisions](docs/architecture/decisions.md).
 
 ## Development rules
 

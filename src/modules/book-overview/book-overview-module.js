@@ -134,7 +134,7 @@ function storyBibleSectionCount(record) {
   const sections = record.sections ?? record.entries ?? record.data;
   if (Array.isArray(sections)) return sections.length;
   if (sections && typeof sections === 'object') return Object.keys(sections).length;
-  return 0;
+  return record.section ? 1 : 0;
 }
 
 function renderHeading(eyebrow, title, description = '') {

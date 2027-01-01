@@ -996,3 +996,165 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .writing-editor__top { gap: 8px; }
   .writing-editor__mode { font-size: .58rem; letter-spacing: .08em; }
 }
+
+
+/* Module 07 — Story Bible canon workspace */
+.story-bible-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+.story-bible-summary > div {
+  display: grid;
+  gap: 3px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.story-bible-summary strong { color: #e8f7fc; font-size: 1.08rem; font-variant-numeric: tabular-nums; }
+.story-bible-summary span { color: var(--muted); font-size: .64rem; }
+.story-bible-sections {
+  display: flex;
+  gap: 7px;
+  margin: 14px -2px 18px;
+  padding: 2px 2px 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.story-bible-section {
+  display: flex;
+  min-width: 118px;
+  max-width: 172px;
+  min-height: 48px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: #b9cbd6;
+  text-align: left;
+  cursor: pointer;
+}
+.story-bible-section span { font-size: .66rem; line-height: 1.25; }
+.story-bible-section small { color: var(--muted); font-size: .6rem; font-variant-numeric: tabular-nums; }
+.story-bible-section.is-active {
+  border-color: rgba(0, 216, 255, .6);
+  background: rgba(0, 216, 255, .1);
+  color: #e4fbff;
+  box-shadow: inset 0 0 0 1px rgba(0, 216, 255, .1);
+}
+.story-bible-workspace { min-width: 0; }
+.story-bible-workspace__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 0;
+}
+.story-bible-workspace__heading > div { min-width: 0; }
+.story-bible-workspace__heading .eyebrow { margin: 0 0 5px; }
+.story-bible-workspace__heading h2 { margin: 0; color: #e8f5fa; font-size: 1rem; }
+.story-bible-workspace__heading p:not(.eyebrow) { margin: 5px 0 0; color: var(--muted); font-size: .67rem; line-height: 1.45; }
+.story-bible-search { display: flex; align-items: center; gap: 7px; margin: 12px 0 16px; }
+.story-bible-search input,
+.story-bible-form input,
+.story-bible-form select,
+.story-bible-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #07111a;
+  color: #e8f5fa;
+  font: inherit;
+  font-size: .75rem;
+}
+.story-bible-search input { flex: 1; }
+.story-bible-form input:focus,
+.story-bible-form select:focus,
+.story-bible-form textarea:focus,
+.story-bible-search input:focus { border-color: var(--accent); outline: 2px solid rgba(0,216,255,.16); }
+.story-bible-form select { color-scheme: dark; }
+.story-bible-form textarea { min-height: 78px; resize: vertical; line-height: 1.5; }
+.story-bible-form label { display: grid; gap: 6px; color: #bacbd6; font-size: .68rem; font-weight: 650; }
+.story-bible-form label small { color: var(--muted); font-size: .59rem; font-weight: 400; line-height: 1.4; }
+.story-bible-form__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.story-bible-form { display: grid; gap: 12px; }
+.story-bible-editor {
+  display: grid;
+  gap: 13px;
+  margin: 14px 0;
+  padding: 15px;
+  border: 1px solid rgba(0, 216, 255, .32);
+  border-radius: 15px;
+  background: linear-gradient(145deg, rgba(0, 216, 255, .055), var(--surface) 58%);
+}
+.story-bible-editor__heading,
+.story-bible-form__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.story-bible-editor__heading .eyebrow { margin: 0 0 4px; }
+.story-bible-editor__heading h2 { margin: 0; color: #e8f5fa; font-size: .98rem; }
+.story-bible-form__actions { justify-content: flex-end; flex-wrap: wrap; margin-top: 3px; }
+.story-bible-notice { margin: 10px 0; color: #a8edf7; font-size: .7rem; line-height: 1.45; }
+.story-bible-entry-list { display: grid; gap: 10px; margin: 14px 0 20px; }
+.story-bible-entry {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-raised, #0d1922);
+}
+.story-bible-entry__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.story-bible-entry__top > div { min-width: 0; }
+.story-bible-entry__section { color: var(--accent); font-size: .56rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.story-bible-entry h3 { margin: 5px 0 0; color: #edf8fc; font-size: .94rem; line-height: 1.3; overflow-wrap: anywhere; }
+.story-bible-canon {
+  flex: 0 0 auto;
+  padding: 4px 7px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: #bdcbd5;
+  font-size: .56rem;
+  white-space: nowrap;
+}
+.story-bible-canon--canon { border-color: rgba(0,216,255,.35); color: #9cebf7; }
+.story-bible-canon--disputed { border-color: rgba(255,190,110,.36); color: #f0c58e; }
+.story-bible-canon--non-canon,
+.story-bible-canon--deprecated { color: #a0aeba; }
+.story-bible-entry__description { margin: 10px 0; color: #c3d2dc; font-size: .72rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.story-bible-tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 9px 0; }
+.story-bible-tags span { padding: 4px 7px; border: 1px solid rgba(0,216,255,.16); border-radius: 20px; background: rgba(0,216,255,.045); color: #a6dbe5; font-size: .58rem; }
+.story-bible-fields { display: grid; gap: 0; margin: 10px 0; }
+.story-bible-fields > div { display: grid; grid-template-columns: minmax(90px, .75fr) minmax(0, 1.25fr); gap: 10px; padding: 7px 0; border-top: 1px solid rgba(130,167,190,.11); }
+.story-bible-fields dt { color: var(--muted); font-size: .64rem; }
+.story-bible-fields dd { margin: 0; color: #d8e7ef; font-size: .67rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.story-bible-entry__subsection { margin-top: 11px; padding-top: 9px; border-top: 1px solid rgba(130,167,190,.11); }
+.story-bible-entry__subsection > strong { color: #b9d6e2; font-size: .65rem; }
+.story-bible-entry__subsection ul { display: grid; gap: 7px; margin: 7px 0 0; padding-left: 17px; color: #d1dfe7; font-size: .66rem; line-height: 1.45; }
+.story-bible-entry__subsection li small { display: block; margin-top: 2px; color: var(--muted); font-size: .61rem; overflow-wrap: anywhere; }
+.story-bible-entry__subsection li span { overflow-wrap: anywhere; }
+.story-bible-entry__footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 9px; border-top: 1px solid rgba(130,167,190,.11); }
+.story-bible-entry__footer > small { color: var(--muted); font-size: .59rem; }
+.story-bible-entry__footer > div { display: flex; gap: 12px; }
+.story-bible-legacy { margin: 10px 0; color: var(--muted); font-size: .66rem; }
+.story-bible-legacy pre { max-width: 100%; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: #c5d5df; font-size: .62rem; }
+.story-bible-workspace .book-overview-footer { margin-top: 20px; }
+@media (max-width: 390px) {
+  .story-bible-workspace__heading { align-items: flex-start; flex-direction: column; }
+  .story-bible-workspace__heading .button { width: 100%; }
+  .story-bible-form__grid { grid-template-columns: 1fr; }
+  .story-bible-entry__top { align-items: flex-start; flex-direction: column; }
+  .story-bible-entry__footer { align-items: flex-start; flex-direction: column; }
+  .story-bible-entry__footer > div { align-self: flex-end; }
+}
