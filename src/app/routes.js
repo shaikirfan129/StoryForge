@@ -14,7 +14,7 @@ export const appRoutes = Object.freeze({
   chapters: { id: 'chapters', title: 'Chapters', module: '06', kind: 'chapters', backTo: 'book-overview', description: 'Chapter organisation and manuscript access.' },
   editor: { id: 'editor', title: 'Writing editor', module: '06', kind: 'editor', backTo: 'chapters', description: 'A focused mobile writing workspace.' },
   editions: { id: 'editions', title: 'Editions', module: '05', kind: 'editions', backTo: 'book-overview', description: 'Separate editions of the same story.' },
-  'story-bible': { id: 'story-bible', title: 'Story Bible', module: '07', kind: 'placeholder', backTo: 'book-overview', description: 'Characters, places, lore, timeline and established canon.' },
+  'story-bible': { id: 'story-bible', title: 'Story Bible', module: '07', kind: 'story-bible', backTo: 'book-overview', description: 'Structured canon records for characters, places, rules, events and references.' },
   notes: { id: 'notes', title: 'Notes', module: '11', kind: 'placeholder', backTo: 'book-overview', description: 'Capture ideas and connect them to your story.' },
   planner: { id: 'planner', title: 'Book planner', module: '12', kind: 'placeholder', backTo: 'book-overview', description: 'Plan acts, arcs, chapters, scenes and character journeys.' },
   goals: { id: 'goals', title: 'Goal planner', module: '13', kind: 'placeholder', backTo: 'home', description: 'Set daily, weekly and book-level writing goals.' },
