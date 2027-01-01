@@ -76,7 +76,11 @@ Inspection of the current source confirmed the expected public methods exist in 
 - Use one cache key, `20270101-module06-startup-3`, for the entry point, bootstrap and all four core module imports.
 - Added static-host assertions that verify Library, Book Overview, Edition Management and Writing module URLs use that exact key on a successful startup.
 - This is a cache-coherence fix; it does not change the Module 02/03/05 public APIs or manuscript data.
-- The updated browser acceptance suite must pass before merge. The published page must then be redeployed with this cache key.
+- PR #41 — [Fix mixed cached module contracts at startup](https://github.com/shaikirfan129/StoryForge/pull/41) — merged by squash as `438450f8a8de73fb2854b88171e077648fa3d719`.
+- PR acceptance CI [run #117](https://github.com/shaikirfan129/StoryForge/actions/runs/53167335024): 40/40 unit, 53/53 mobile Chromium and 6/6 static-host tests passed; `npm run check` and `npm run build` passed.
+- Post-merge CI [run #118](https://github.com/shaikirfan129/StoryForge/actions/runs/53167582531): both jobs succeeded with the same 40/40 unit, 53/53 mobile Chromium and 6/6 static-host results; syntax check and production build passed.
+- GitHub Pages automatic build/deploy [run #127](https://github.com/shaikirfan129/StoryForge/actions/runs/53167581412): build, deploy and build-status reporting jobs all succeeded for the merged commit.
+- Published cache-busted entry: https://shaikirfan129.github.io/StoryForge/?v=20270101-module06-startup-3. The Pages deploy job succeeded, but direct HTTP inspection of the live page was unavailable from this environment.
 
 ## Production publication
 
