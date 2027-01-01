@@ -56,6 +56,9 @@ test('parses references and evidence into durable structured records', () => {
   assert.deepEqual(parseReferences('Atlas of the North | https://example.com/atlas | Map source'), [
     { label: 'Atlas of the North', locator: 'https://example.com/atlas', note: 'Map source' },
   ]);
+  assert.deepEqual(parseReferences('Original draft |  | Source note | extra context'), [
+    { label: 'Original draft', locator: '', note: 'Source note | extra context' },
+  ]);
   assert.deepEqual(parseEvidence('The city is the capital | Confirmed by the royal charter, page 12.'), [
     { claim: 'The city is the capital', evidence: 'Confirmed by the royal charter, page 12.' },
   ]);
