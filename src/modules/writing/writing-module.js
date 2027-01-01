@@ -217,7 +217,7 @@ function renderEditor(state) {
       : '<label class="writing-editor__manuscript" for="writing-chapter-content">Manuscript</label>' +
         '<textarea id="writing-chapter-content" class="writing-editor__textarea" data-writing-editor spellcheck="true" autocapitalize="sentences" ' +
         'placeholder="Start writing this chapter…">' + esc(state.buffer) + '</textarea>',
-    '<div class="writing-editor__footer"><span>' + words.toLocaleString() + ' words</span><span data-save-status role="status">' + esc(status) + '</span></div>',
+    '<div class="writing-editor__footer"><span data-word-count>' + words.toLocaleString() + ' words</span><span data-save-status role="status">' + esc(status) + '</span></div>',
     '</section>',
   ].join('');
 }
@@ -599,6 +599,8 @@ export function createWritingModule({
     state.dirty = true;
     state.saveStatus = 'unsaved';
     state.saveError = '';
+    const wordCount = rootRef?.querySelector?.('[data-word-count]');
+    if (wordCount) wordCount.textContent = countManuscriptWords(state.buffer).toLocaleString() + ' words';
     setSaveStatus('Unsaved changes');
     scheduleSave();
   }
