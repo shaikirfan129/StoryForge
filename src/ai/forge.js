@@ -1,5 +1,5 @@
-import { AIArchitectureError, normaliseAIError } from './errors.js?v=20270102-module08-vihaan-ai-2';
-import { createTokenBudget, estimateTokens } from './token-manager.js?v=20270102-module08-vihaan-ai-2';
+import { AIArchitectureError, normaliseAIError } from './errors.js?v=20270102-module08-vihaan-ai-3';
+import { createTokenBudget, estimateTokens } from './token-manager.js?v=20270102-module08-vihaan-ai-3';
 
 function requestId() {
   return globalThis.crypto?.randomUUID?.() ?? ('sf-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10));

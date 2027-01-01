@@ -1,4 +1,4 @@
-import { AIArchitectureError } from './errors.js';
+import { AIArchitectureError } from './errors.js?v=20270102-module08-vihaan-ai-3';
 
 export const DEFAULT_MAX_OUTPUT_TOKENS = 1200;
 export const MAX_OUTPUT_TOKENS = 8192;

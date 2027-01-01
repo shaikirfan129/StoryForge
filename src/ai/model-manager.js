@@ -1,4 +1,4 @@
-import { AIArchitectureError } from './errors.js?v=20270102-module08-vihaan-ai-2';
+import { AIArchitectureError } from './errors.js?v=20270102-module08-vihaan-ai-3';
 
 const DEFAULT_PROVIDER = 'openrouter';
 const MODEL_ID_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,239}$/;
