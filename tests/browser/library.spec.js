@@ -99,7 +99,7 @@ test('uploads a local cover image, previews it, optimises it and persists it aft
 
   let snapshot = await storageSnapshot(page);
   let savedBook = snapshot.books.find(book => book.title === 'The Uploaded Cover');
-  expect(savedBook.cover).toMatch(/^data:image\\/jpeg;base64,/);
+  expect(savedBook.cover.startsWith('data:image/jpeg;base64,')).toBe(true);
   expect(savedBook.cover.length).toBeLessThan(2_000_000);
 
   await page.reload();
@@ -109,7 +109,7 @@ test('uploads a local cover image, previews it, optimises it and persists it aft
   await expect(reloadedCard.locator('.library-book-card__cover img')).toBeVisible();
   snapshot = await storageSnapshot(page);
   savedBook = snapshot.books.find(book => book.title === 'The Uploaded Cover');
-  expect(savedBook.cover).toMatch(/^data:image\\/jpeg;base64,/);
+  expect(savedBook.cover.startsWith('data:image/jpeg;base64,')).toBe(true);
 });
 
 test('edits series metadata without changing its linked books', async ({ page }) => {
