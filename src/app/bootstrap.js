@@ -111,7 +111,7 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
 
   const storyBibleMaintenance = library && writing && storyBible && options.storyBibleMaintenanceModule !== false
     ? createStoryBibleMaintenanceModule({
-      storage, library, editionManagement, writing, vihaan: ai?.vihaan, migration,
+      storage, library, editionManagement, writing, appState: state, vihaan: ai?.vihaan, migration,
     })
     : null;
   if (storyBibleMaintenance) registry.registerModule(storyBibleMaintenance.descriptor);

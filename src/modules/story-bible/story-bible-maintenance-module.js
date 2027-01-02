@@ -367,6 +367,7 @@ export function createStoryBibleMaintenanceModule({
   library,
   editionManagement,
   writing,
+  appState = null,
   vihaan = null,
   migration = Promise.resolve(),
   cryptoRef = globalThis.crypto,
@@ -400,8 +401,8 @@ export function createStoryBibleMaintenanceModule({
   let destroyed = false;
   let generation = 0;
   let unsubscribeLibrary = null;
-  let unsubscribeEdition = null;
-  let unsubscribeWriting = null;
+  let unsubscribeAppState = null;
+  let lastRoute = appState?.getSnapshot?.().route ?? null;
 
   function emit() {
     for (const subscriber of subscribers) subscriber();
@@ -470,11 +471,13 @@ export function createStoryBibleMaintenanceModule({
     await Promise.resolve(migration).catch(() => {});
     if (destroyed) return;
     if (!unsubscribeLibrary) unsubscribeLibrary = library.subscribe(() => { void refresh(); });
-    if (!unsubscribeEdition && typeof editionManagement?.subscribe === 'function') {
-      unsubscribeEdition = editionManagement.subscribe(() => { void refresh(); });
-    }
-    if (!unsubscribeWriting && typeof writing?.subscribe === 'function') {
-      unsubscribeWriting = writing.subscribe(() => { void refresh(); });
+    if (!unsubscribeAppState && typeof appState?.subscribe === 'function') {
+      unsubscribeAppState = appState.subscribe(() => {
+        const nextRoute = appState.getSnapshot().route;
+        const enteredMaintenance = nextRoute === 'story-bible-maintenance' && lastRoute !== 'story-bible-maintenance';
+        lastRoute = nextRoute;
+        if (enteredMaintenance) void refresh();
+      });
     }
     await refresh();
   }
@@ -864,10 +867,8 @@ export function createStoryBibleMaintenanceModule({
       generation += 1;
       unsubscribeLibrary?.();
       unsubscribeLibrary = null;
-      unsubscribeEdition?.();
-      unsubscribeEdition = null;
-      unsubscribeWriting?.();
-      unsubscribeWriting = null;
+      unsubscribeAppState?.();
+      unsubscribeAppState = null;
       subscribers.clear();
     },
   });

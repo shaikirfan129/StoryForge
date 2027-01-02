@@ -121,22 +121,20 @@ function createHarness({ vihaanResponse = analysis, entries = [structuredClone(c
   let activeBookId = book.id;
   let activeEditionId = chapterRecord.editionId;
   const subscribers = new Set();
-  const editionSubscribers = new Set();
+  let activeRoute = 'story-bible-maintenance';
+  const appStateSubscribers = new Set();
+  const appState = {
+    getSnapshot: () => ({ route: activeRoute }),
+    subscribe(callback) { appStateSubscribers.add(callback); return () => appStateSubscribers.delete(callback); },
+  };
   const library = {
     state: { books: [book] },
     getActiveBookId: () => activeBookId,
     getActiveBook: async () => activeBookId === book.id ? structuredClone(book) : null,
     subscribe(callback) { subscribers.add(callback); return () => subscribers.delete(callback); },
   };
-  const editionManagement = {
-    getActiveEditionId: () => activeEditionId,
-    subscribe(callback) { editionSubscribers.add(callback); return () => editionSubscribers.delete(callback); },
-  };
-  const writingSubscribers = new Set();
-  const writing = {
-    state: { activeChapterId: chapterRecord.id, activeChapter: chapterRecord },
-    subscribe(callback) { writingSubscribers.add(callback); return () => writingSubscribers.delete(callback); },
-  };
+  const editionManagement = { getActiveEditionId: () => activeEditionId };
+  const writing = { state: { activeChapterId: chapterRecord.id, activeChapter: chapterRecord } };
   const calls = [];
   const vihaan = {
     async assist(input) {
@@ -145,15 +143,15 @@ function createHarness({ vihaanResponse = analysis, entries = [structuredClone(c
     },
   };
   const module = createStoryBibleMaintenanceModule({
-    storage, library, editionManagement, writing, vihaan,
+    storage, library, editionManagement, writing, appState, vihaan,
     cryptoRef: { randomUUID: (() => { let id = 0; return () => 'generated-' + (++id); })() },
   });
   return {
     module, storage, data, batchCalls, calls,
     setBook(value) { activeBookId = value; },
-    setEdition(value) { activeEditionId = value; for (const listener of editionSubscribers) listener(); },
+    setEdition(value) { activeEditionId = value; },
+    setRoute(value) { activeRoute = value; for (const listener of appStateSubscribers) listener(); },
     setBatchWriteFailure(error) { batchWriteFailure = error; },
-    notifyWriting() { for (const listener of writingSubscribers) listener(); },
     async updateChapter(record) { data.chapters.set(record.id, structuredClone(record)); },
     async updateEntry(record) { data.storyBible.set(record.id, structuredClone(record)); },
   };
@@ -263,14 +261,16 @@ test('refreshes the chapter list when Module 05 changes the active edition', asy
   harness.module.destroy();
 });
 
-test('refreshes chapter records when Module 06 changes the active manuscript list', async () => {
+test('refreshes active-edition chapters when returning to the maintenance route', async () => {
   const harness = createHarness();
   await harness.module.initialize();
-  const added = { ...chapter, id: 'chapter-created-later', title: 'Chapter created later' };
+  const added = { ...chapter, id: 'chapter-created-later', editionId: 'edition-2', title: 'Chapter created later' };
   harness.data.chapters.set(added.id, structuredClone(added));
-  harness.notifyWriting();
+  harness.setEdition('edition-2');
+  harness.setRoute('story-bible');
+  harness.setRoute('story-bible-maintenance');
   await new Promise(resolve => setTimeout(resolve, 0));
-  assert.deepEqual(harness.module.state.chapters.map(item => item.id).sort(), [chapter.id, added.id].sort());
+  assert.deepEqual(harness.module.state.chapters.map(item => item.id), [added.id]);
   harness.module.destroy();
 });
 
