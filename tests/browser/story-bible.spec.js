@@ -169,7 +169,7 @@ test('Vihaan proposes evidence-linked canon changes for author review and suppor
       createdAt: new Date().toISOString(),
       updatedAt: '2027-01-02T10:00:00.000Z',
     });
-    const { bootstrap } = await import('/src/app/bootstrap.js?v=20270102-module10-writing-activity-1');
+    const { bootstrap } = await import('/src/app/bootstrap.js?v=20270102-module09-audit-1');
     const runtime = bootstrap(document.querySelector('#app'));
     await runtime.apiKeys.save('openrouter', 'module09-browser-test-key');
     await runtime.ai.models.setSelection({ provider: 'openrouter', modelId: 'openai/test-model' });
