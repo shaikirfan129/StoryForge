@@ -1,4 +1,4 @@
-import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, migrateLegacyApiKey } from '../storage/index.js?v=20270102-module10-writing-activity-1';
+import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, migrateLegacyApiKey } from '../storage/index.js?v=20270102-module11-notes-1';
 import { createLibraryModule } from '../modules/library/library-module.js?v=20270102-module03-cover-upload-1';
 import { createBookOverviewModule } from '../modules/book-overview/book-overview-module.js?v=20270102-module10-writing-activity-1';
 import { createEditionManagementModule } from '../modules/edition-management/edition-management-module.js?v=20270102-module08-vihaan-ai-4';
@@ -12,7 +12,7 @@ import { createAppState } from './app-state.js';
 import { attachAppLifecycle } from './lifecycle.js';
 import { createModuleRegistry } from './module-registry.js';
 import { createNavigationController } from './navigation.js';
-import { registerCoreRoutes } from './routes.js?v=20270102-module10-writing-activity-1';
+import { registerCoreRoutes } from './routes.js?v=20270102-module11-notes-1';
 import { mountApplicationShell } from './shell.js?v=20270102-module03-cover-upload-1';
 
 const mountedRoots = new WeakMap();
