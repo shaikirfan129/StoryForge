@@ -108,7 +108,11 @@ The backup envelope is:
     "series": [],
     "chapters": [],
     "editions": [],
-    "storyBible": []
+    "storyBible": [],
+    "storyBibleProposals": [],
+    "storyBibleRevisions": [],
+    "writingSessions": [],
+    "notes": []
   }
 }
 ```
