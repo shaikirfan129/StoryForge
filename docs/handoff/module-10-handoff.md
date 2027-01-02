@@ -1,7 +1,7 @@
 # Module 10 — Word Count and Writing Activity Handoff
 
-**Status:** Implementation in progress — do not merge until final-head acceptance CI passes.  
-**Branch:** `feature/module10-word-count-writing-activity`  
+**Status:** Complete — PR #52 merged; PR acceptance, post-merge CI and GitHub Pages deployment verified.  
+**Branch:** `feature/module10-word-count-writing-activity` (merged)  
 **Route:** `activity`  
 **Runtime module ID:** `module-10-writing-activity`  
 **Cache key:** `20270102-module10-writing-activity-1`
@@ -67,8 +67,16 @@ Acceptance must demonstrate:
 - Backup restore remaps writing-session references.
 - The raw static host loads Module 10 and its cache-busted dependencies.
 
-Do not merge before both GitHub Actions jobs pass on the final PR head. After merge, verify mainline CI and Pages deployment, then add the exact PR/head/merge/test/deployment results and live link below.
+The PR acceptance, mainline CI and Pages deployment records are listed below.
 
-## Final acceptance record
+## Verified acceptance record
 
-_Pending PR and CI verification._
+- **Pull request:** [#52 — Module 10: Word Count and Writing Activity](https://github.com/shaikirfan129/StoryForge/pull/52), squash merged.
+- **Tested PR head:** 157301cedd281ebe215899f2486638455a11bd35.
+- **Merge commit / main HEAD:** aeb8763ea0aed31e867ef99287b9dffd0b4cfb0e.
+- **PR acceptance CI:** [run #180](https://github.com/shaikirfan129/StoryForge/actions/runs/53270293251) passed both jobs: syntax checks, npm test (81/81 unit tests), production build, mobile Chromium (69/69) and raw static-host (6/6) tests.
+- **Post-merge mainline CI:** [run #181](https://github.com/shaikirfan129/StoryForge/actions/runs/53270535694) passed both jobs on the merge commit: 81/81 unit tests, 69/69 mobile browser tests and 6/6 static-host tests, syntax checks and production build.
+- **GitHub Pages deployment:** [deployment #151](https://github.com/shaikirfan129/StoryForge/actions/runs/53270534340) completed successfully for merge commit aeb8763ea0aed31e867ef99287b9dffd0b4cfb0e.
+- **Live application:** [Open StoryForge — Writing Activity](https://shaikirfan129.github.io/StoryForge/?v=20270102-module10-writing-activity-1).
+
+The PR was merged only after all final-head acceptance checks passed. Mainline CI and the Pages deployment were independently verified on the merge commit.

@@ -60,7 +60,7 @@ Web Crypto protects stored credential values at rest against casual inspection o
 
 ## Next module
 
-Module 03 — Library Management can now build book and series workflows over the shared `books` and `series` repositories without owning a database implementation.
+Modules 03–10 consume the shared storage service. Module 10 uses the v5 `writingSessions` ledger and backup relationship remapping for book, edition and chapter provenance. The next planned milestone is Module 11 — Planning and Productivity.
 
 
 ## Final merge record

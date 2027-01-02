@@ -112,3 +112,8 @@ Inspection of the current source confirmed the expected public methods exist in 
 - Documentation reconciliation CI: [run #109](https://github.com/shaikirfan129/StoryForge/actions/runs/53160565962) passed after the handoff, specification and README updates.
 - Startup recovery PR: [#40](https://github.com/shaikirfan129/StoryForge/pull/40) merged as `71fb338d4c49f6811cb12dae82b3c0ad3dea5529`.
 - Next module: **Module 07 — Story Bible**.
+
+
+## Module 10 saved-session integration
+
+Module 10 subscribes to the Module 06 chapter autosave boundary. Input activity starts or refreshes an in-memory session; only a successful chapter save triggers a saved-text diff and a persisted writingSessions update. Chapter, book or edition changes, deletion and external manuscript replacement close the current session; imported text is not recorded as typed words. The session ledger lives in Module 02 schema v5 and is separate from the current chapter record, so deleting a chapter does not erase historical writing activity.

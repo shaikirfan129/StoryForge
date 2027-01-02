@@ -1,6 +1,6 @@
 # Module 10 — Word Count and Writing Activity
 
-**Status:** Implementation in progress — acceptance must pass on the final PR head before merge  
+**Status:** Complete — PR #52 merged; PR and post-merge acceptance plus Pages deployment verified  
 **Owner:** Current manuscript statistics, saved writing sessions, historical activity and productivity targets  
 **Depends on:** Module 02 — Storage and Data Management; Module 03 — Library Management; Module 05 — Edition Management; Module 06 — Reading and Writing Modes  
 **Route:** `activity`  
@@ -85,21 +85,31 @@ The Book Overview links to Writing Activity. The mobile layout is designed for t
 
 ## Acceptance criteria
 
-- [ ] Module 10 owns the existing `activity` route and is exposed as `runtime.writingActivity`.
-- [ ] Chapter, active-edition and edition word totals are derived from saved manuscript text and ignore stale cached `wordCount` values.
-- [ ] Empty canonical manuscript text remains zero words and does not revive legacy content.
-- [ ] Different books and editions are isolated in all current manuscript statistics.
-- [ ] Editing a chapter updates its current word count after save.
-- [ ] Deleting a chapter removes its words from current totals without deleting the session history.
-- [ ] Replacing/importing a chapter does not count imported words as words typed in a writing session.
-- [ ] Sessions record actual saved word insertions, deletions, net change, duration and chapter provenance.
-- [ ] Repeated saves with unchanged text do not increase session word counts.
-- [ ] Idle timeout, chapter/book/edition switch, explicit finish and app restart close sessions correctly.
-- [ ] Daily/weekly activity aggregates from saved sessions using local calendar dates.
-- [ ] Daily/weekly goals are configurable, book-specific and persist through reload.
-- [ ] Module 02 schema v5 preserves existing data, indexes sessions and includes them in backups with ID relationship remapping.
-- [ ] Unit, mobile browser, storage restore, static-host, syntax and production-build acceptance checks pass before merge.
+- [x] Module 10 owns the existing `activity` route and is exposed as `runtime.writingActivity`.
+- [x] Chapter, active-edition and edition word totals are derived from saved manuscript text and ignore stale cached `wordCount` values.
+- [x] Empty canonical manuscript text remains zero words and does not revive legacy content.
+- [x] Different books and editions are isolated in all current manuscript statistics.
+- [x] Editing a chapter updates its current word count after save.
+- [x] Deleting a chapter removes its words from current totals without deleting the session history.
+- [x] Replacing/importing a chapter does not count imported words as words typed in a writing session.
+- [x] Sessions record actual saved word insertions, deletions, net change, duration and chapter provenance.
+- [x] Repeated saves with unchanged text do not increase session word counts.
+- [x] Idle timeout, chapter/book/edition switch, explicit finish and app restart close sessions correctly.
+- [x] Daily/weekly activity aggregates from saved sessions using local calendar dates.
+- [x] Daily/weekly goals are configurable, book-specific and persist through reload.
+- [x] Module 02 schema v5 preserves existing data, indexes sessions and includes them in backups with ID relationship remapping.
+- [x] Unit, mobile browser, storage restore, static-host, syntax and production-build acceptance checks pass before merge.
 
 ## Boundaries
 
 Module 10 does not provide collaborative/shared team activity, cloud sync, a remote analytics service, keystroke-level telemetry, automated historical reconstruction before installation, deadlines, calendar scheduling or a full project planning/scene outline editor. Those remain separate roadmap modules.
+
+## Acceptance evidence
+
+- **PR:** [#52 — Module 10: Word Count and Writing Activity](https://github.com/shaikirfan129/StoryForge/pull/52), squash merged.
+- **Tested PR head:** 157301cedd281ebe215899f2486638455a11bd35.
+- **Merge commit:** aeb8763ea0aed31e867ef99287b9dffd0b4cfb0e.
+- **PR CI:** [run #180](https://github.com/shaikirfan129/StoryForge/actions/runs/53270293251) passed 81/81 unit tests, 69/69 mobile Chromium tests, 6/6 static-host tests, syntax checks and production build.
+- **Post-merge CI:** [run #181](https://github.com/shaikirfan129/StoryForge/actions/runs/53270535694) passed the same checks on the merge commit.
+- **Pages deployment:** [deployment #151](https://github.com/shaikirfan129/StoryForge/actions/runs/53270534340) succeeded.
+- **Live app:** [StoryForge Writing Activity](https://shaikirfan129.github.io/StoryForge/?v=20270102-module10-writing-activity-1).
