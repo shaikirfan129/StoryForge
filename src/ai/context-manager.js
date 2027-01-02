@@ -1,22 +1,12 @@
+import { getChapterContextText } from '../modules/writing/writing-module.js?v=20270102-module09-audit-1';
+
 function clipped(value, limit = 1200) {
   const text = String(value ?? '').trim();
   return text.length > limit ? text.slice(0, limit) + '…' : text;
 }
 
 function plainManuscript(chapter) {
-  const raw = typeof chapter.content === 'string'
-    ? chapter.content
-    : (chapter.text ?? chapter.body ?? chapter.html ?? '');
-  return String(raw)
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return getChapterContextText(chapter);
 }
 
 function safeFields(value) {

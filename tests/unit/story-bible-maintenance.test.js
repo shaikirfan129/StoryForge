@@ -4,6 +4,7 @@ import {
   createStoryBibleMaintenanceModule,
   parseMaintenanceAnalysis,
 } from '../../src/modules/story-bible/story-bible-maintenance-module.js';
+import { getChapterContextText } from '../../src/modules/writing/writing-module.js';
 
 const book = { id: 'book-1', title: 'The Meridian Atlas' };
 const chapter = {
@@ -87,12 +88,14 @@ function createHarness({ vihaanResponse = analysis, entries = [structuredClone(c
     delete: async id => records.delete(id),
   }]));
   const batchCalls = [];
+  let batchWriteFailure = null;
   const storage = {
     repository(name) {
       if (!repositories[name]) throw new TypeError('Unexpected repository ' + name);
       return repositories[name];
     },
     async batchWrite({ puts = [], deletes = [] } = {}) {
+      if (batchWriteFailure) throw batchWriteFailure;
       // Validate all operations before modifying the in-memory stores to model
       // the all-or-nothing semantics of the IndexedDB batch transaction.
       const seen = new Set();
@@ -118,6 +121,12 @@ function createHarness({ vihaanResponse = analysis, entries = [structuredClone(c
   let activeBookId = book.id;
   let activeEditionId = chapterRecord.editionId;
   const subscribers = new Set();
+  let activeRoute = 'story-bible-maintenance';
+  const appStateSubscribers = new Set();
+  const appState = {
+    getSnapshot: () => ({ route: activeRoute }),
+    subscribe(callback) { appStateSubscribers.add(callback); return () => appStateSubscribers.delete(callback); },
+  };
   const library = {
     state: { books: [book] },
     getActiveBookId: () => activeBookId,
@@ -134,17 +143,52 @@ function createHarness({ vihaanResponse = analysis, entries = [structuredClone(c
     },
   };
   const module = createStoryBibleMaintenanceModule({
-    storage, library, editionManagement, writing, vihaan,
+    storage, library, editionManagement, writing, appState, vihaan,
     cryptoRef: { randomUUID: (() => { let id = 0; return () => 'generated-' + (++id); })() },
   });
   return {
     module, storage, data, batchCalls, calls,
     setBook(value) { activeBookId = value; },
     setEdition(value) { activeEditionId = value; },
+    setRoute(value) { activeRoute = value; for (const listener of appStateSubscribers) listener(); },
+    setBatchWriteFailure(error) { batchWriteFailure = error; },
     async updateChapter(record) { data.chapters.set(record.id, structuredClone(record)); },
     async updateEntry(record) { data.storyBible.set(record.id, structuredClone(record)); },
   };
 }
+
+test('uses the same canonical HTML-to-text normalization for evidence and AI context', () => {
+  const formattedChapter = { ...chapter, content: 'dark<strong>ness</strong> fell across the valley.' };
+  const contextText = getChapterContextText(formattedChapter);
+  assert.equal(contextText, 'darkness fell across the valley.');
+  const parsed = parseMaintenanceAnalysis(JSON.stringify({
+    summary: 'A formatted manuscript excerpt.',
+    proposals: [{ ...analysis.proposals[0], evidence: [{ quote: contextText, explanation: 'Copied from normalized chapter context.' }] }],
+  }), { chapter: formattedChapter, entries: [city], bookId: book.id });
+  assert.equal(parsed.proposals.length, 1);
+  assert.equal(parsed.proposals[0].evidence[0].quote, contextText);
+});
+
+test('contradictions and continuity findings cannot carry canon-change payloads', () => {
+  const findings = ['contradiction', 'continuity-error'].map(kind => ({
+    ...analysis.proposals[1],
+    kind,
+    proposedChange: {
+      section: 'locations',
+      title: 'Aster City',
+      description: 'The eastern gate is permanently closed.',
+      structuredFields: { Gate: 'Closed' },
+      tags: ['updated'],
+      relationships: [],
+    },
+  }));
+  const parsed = parseMaintenanceAnalysis(JSON.stringify({ summary: 'Invalid finding payloads.', proposals: findings }), {
+    chapter, entries: [city], bookId: book.id,
+  });
+  assert.equal(parsed.proposals.length, 0);
+  assert.equal(parsed.discarded.length, 2);
+  assert.ok(parsed.discarded.every(item => /cannot include a canon-change payload/i.test(item.reason)));
+});
 
 test('requires exact manuscript excerpts and discards fabricated or missing evidence', () => {
   const parsed = parseMaintenanceAnalysis(JSON.stringify({
@@ -191,6 +235,30 @@ test('analysis creates traceable pending proposals without changing canon', asyn
   assert.ok(stored[0].sourceTextHash);
   assert.ok(stored[0].evidence[0].quote);
   assert.equal((await harness.module.state).revisions.length, 0);
+  harness.module.destroy();
+});
+
+test('a failed proposal batch leaves no partial analysis records in the review queue', async () => {
+  const harness = createHarness();
+  await harness.module.initialize();
+  harness.setBatchWriteFailure(new Error('simulated batch failure'));
+  await assert.rejects(() => harness.module.analyzeChapter(chapter.id), /simulated batch failure/);
+  assert.equal(harness.data.storyBibleProposals.size, 0);
+  assert.equal(harness.data.storyBible.size, 1);
+  assert.equal(harness.batchCalls.length, 0);
+  harness.module.destroy();
+});
+
+test('refreshes active-edition chapters when returning to the maintenance route', async () => {
+  const harness = createHarness();
+  await harness.module.initialize();
+  const added = { ...chapter, id: 'chapter-created-later', editionId: 'edition-2', title: 'Chapter created later' };
+  harness.data.chapters.set(added.id, structuredClone(added));
+  harness.setEdition('edition-2');
+  harness.setRoute('story-bible');
+  harness.setRoute('story-bible-maintenance');
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.deepEqual(harness.module.state.chapters.map(item => item.id), [added.id]);
   harness.module.destroy();
 });
 

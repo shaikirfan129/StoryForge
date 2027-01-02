@@ -1,5 +1,6 @@
 import { createId } from '../../storage/idb-utils.js';
 import { STORY_BIBLE_SECTIONS, validateStoryBibleDraft } from './story-bible-module.js?v=20270102-module09-story-bible-maintenance-1';
+import { getChapterContextText } from '../writing/writing-module.js?v=20270102-module09-audit-1';
 
 const SECTION_IDS = new Set(STORY_BIBLE_SECTIONS.map(section => section.id));
 const now = () => new Date().toISOString();
@@ -29,21 +30,7 @@ function hashText(value) {
 }
 
 function chapterText(chapter) {
-  const raw = typeof chapter?.content === 'string'
-    ? chapter.content
-    : (chapter?.text ?? chapter?.body ?? chapter?.manuscript ?? '');
-  return String(raw)
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
-    .replace(/<\/(?:p|div|li|h[1-6]|blockquote)>/gi, '\n')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<[^>]*>/g, '')
-    .replace(/&nbsp;|&#160;/gi, ' ')
-    .replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
-    .replace(/\r\n?/g, '\n')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return getChapterContextText(chapter);
 }
 
 function extractJson(content) {
@@ -160,6 +147,9 @@ export function parseMaintenanceAnalysis(content, { chapter, entries = [], bookI
       if (kind === 'update-entry' && !target) throw new TypeError('An update suggestion must identify an existing canon entry.');
       if (kind === 'new-entry' && target) throw new TypeError('A new-entry suggestion cannot target an existing entry.');
 
+      if ((kind === 'contradiction' || kind === 'continuity-error') && item.proposedChange != null) {
+        throw new TypeError('A contradiction or continuity finding cannot include a canon-change payload. Submit a separate new-entry or update-entry proposal for an explicit author decision.');
+      }
       const proposedChange = item.proposedChange && typeof item.proposedChange === 'object' &&
         !Array.isArray(item.proposedChange) ? item.proposedChange : null;
       let proposedRecord = null;
@@ -377,6 +367,7 @@ export function createStoryBibleMaintenanceModule({
   library,
   editionManagement,
   writing,
+  appState = null,
   vihaan = null,
   migration = Promise.resolve(),
   cryptoRef = globalThis.crypto,
@@ -410,6 +401,8 @@ export function createStoryBibleMaintenanceModule({
   let destroyed = false;
   let generation = 0;
   let unsubscribeLibrary = null;
+  let unsubscribeAppState = null;
+  let lastRoute = appState?.getSnapshot?.().route ?? null;
 
   function emit() {
     for (const subscriber of subscribers) subscriber();
@@ -478,6 +471,14 @@ export function createStoryBibleMaintenanceModule({
     await Promise.resolve(migration).catch(() => {});
     if (destroyed) return;
     if (!unsubscribeLibrary) unsubscribeLibrary = library.subscribe(() => { void refresh(); });
+    if (!unsubscribeAppState && typeof appState?.subscribe === 'function') {
+      unsubscribeAppState = appState.subscribe(() => {
+        const nextRoute = appState.getSnapshot().route;
+        const enteredMaintenance = nextRoute === 'story-bible-maintenance' && lastRoute !== 'story-bible-maintenance';
+        lastRoute = nextRoute;
+        if (enteredMaintenance) void refresh();
+      });
+    }
     await refresh();
   }
 
@@ -550,7 +551,11 @@ export function createStoryBibleMaintenanceModule({
         updatedAt: createdAt,
       }));
       if (records.length) {
-        await Promise.all(records.map(record => proposalsRepository.put(record)));
+        // Persist the complete analysis as one unit so a storage failure cannot
+        // leave only a subset of the review queue visible to the author.
+        await storage.batchWrite({
+          puts: records.map(record => ({ storeName: 'storyBibleProposals', record })),
+        });
       }
       state.lastAnalysisSummary = parsed.summary || ('Analysis complete. ' + records.length + ' reviewable suggestion(s) were created.');
       state.discardedCount = parsed.discarded.length;
@@ -862,6 +867,8 @@ export function createStoryBibleMaintenanceModule({
       generation += 1;
       unsubscribeLibrary?.();
       unsubscribeLibrary = null;
+      unsubscribeAppState?.();
+      unsubscribeAppState = null;
       subscribers.clear();
     },
   });

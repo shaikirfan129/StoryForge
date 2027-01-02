@@ -169,7 +169,7 @@ test('Vihaan proposes evidence-linked canon changes for author review and suppor
       createdAt: new Date().toISOString(),
       updatedAt: '2027-01-02T10:00:00.000Z',
     });
-    const { bootstrap } = await import('/src/app/bootstrap.js?v=20270102-module10-writing-activity-1');
+    const { bootstrap } = await import('/src/app/bootstrap.js?v=20270102-module09-audit-1');
     const runtime = bootstrap(document.querySelector('#app'));
     await runtime.apiKeys.save('openrouter', 'module09-browser-test-key');
     await runtime.ai.models.setSelection({ provider: 'openrouter', modelId: 'openai/test-model' });
@@ -409,6 +409,52 @@ test('keeps Story Bible canon shared when the active edition changes', async ({ 
     editionId: editionChange.nextEditionId,
     entryBookId: editionChange.bookId,
   });
+});
+
+
+test('refreshes Module 09 chapter selection after switching editions without reloading', async ({ page }) => {
+  await createBook(page, 'Maintenance Edition Refresh');
+  await page.getByRole('button', { name: 'Chapters' }).click();
+  await page.getByRole('button', { name: /New chapter/ }).click();
+  let chapterForm = page.locator('form[data-module-form="new-chapter"]');
+  await chapterForm.locator('[name="title"]').fill('First Edition Chapter');
+  await chapterForm.getByRole('button', { name: 'Create chapter' }).click();
+  await expect(page.locator('.writing-editor__identity h1')).toHaveText('First Edition Chapter');
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await page.getByRole('button', { name: 'Go back' }).click();
+
+  await openStoryBible(page, 'Maintenance Edition Refresh');
+  await page.getByRole('button', { name: 'Open maintenance' }).click();
+  const selector = page.locator('form[data-module-form="maintenance-analyze"] select[name="chapterId"]');
+  await expect(selector.locator('option')).toHaveCount(1);
+  await expect(selector.locator('option').first()).toHaveText('First Edition Chapter');
+
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await page.getByRole('button', { name: 'Editions' }).click();
+  await page.getByRole('button', { name: '＋ New edition' }).click();
+  const form = page.locator('form[data-module-form="edition-editor"]');
+  await form.locator('[name="title"]').fill('Alternate Maintenance Edition');
+  await form.locator('[name="language"]').fill('English');
+  await form.getByRole('button', { name: 'Create edition' }).click();
+  await expect(page.locator('.edition-current-panel').getByRole('heading', { name: 'Alternate Maintenance Edition' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await page.getByRole('button', { name: 'Chapters' }).click();
+  await page.getByRole('button', { name: /New chapter/ }).click();
+  chapterForm = page.locator('form[data-module-form="new-chapter"]');
+  await chapterForm.locator('[name="title"]').fill('Alternate Edition Chapter');
+  await chapterForm.getByRole('button', { name: 'Create chapter' }).click();
+  await expect(page.locator('.writing-editor__identity h1')).toHaveText('Alternate Edition Chapter');
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await page.getByRole('button', { name: 'Go back' }).click();
+
+  await page.getByRole('button', { name: 'Story Bible' }).click();
+  await page.getByRole('button', { name: 'Open maintenance' }).click();
+  await expect(page.getByRole('heading', { name: 'Maintenance Edition Refresh · Canon review' })).toBeVisible();
+  await expect(selector.locator('option')).toHaveCount(1);
+  await expect(selector.locator('option').first()).toHaveText('Alternate Edition Chapter');
+  await expect(selector.locator('option').first()).toHaveText('Alternate Edition Chapter');
 });
 
 test('keeps Story Bible records isolated by book', async ({ page }) => {
