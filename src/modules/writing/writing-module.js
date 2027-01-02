@@ -423,8 +423,7 @@ function renderNewChapterForm(state) {
 }
 
 function renderChapterCard(chapter, index, total) {
-  const storedWords = Number(chapter.wordCount);
-  const words = Number.isFinite(storedWords) && storedWords > 0 ? storedWords : countManuscriptWords(getChapterPlainText(chapter));
+  const words = countManuscriptWords(getChapterPlainText(chapter));
   return [
     '<article class="writing-chapter-card" data-chapter-id="' + esc(chapter.id) + '">',
     '<button type="button" class="writing-chapter-card__open" data-writing-action="open-chapter" data-chapter-id="' + esc(chapter.id) + '">',
@@ -464,10 +463,7 @@ function renderChapters(state) {
     const query = state.searchQuery.trim().toLocaleLowerCase();
     return !query || String(chapter.title ?? '').toLocaleLowerCase().includes(query);
   });
-  const totalWords = state.chapters.reduce((sum, chapter) => {
-    const saved = Number(chapter.wordCount);
-    return sum + (Number.isFinite(saved) && saved > 0 ? saved : countManuscriptWords(getChapterPlainText(chapter)));
-  }, 0);
+  const totalWords = state.chapters.reduce((sum, chapter) => sum + countManuscriptWords(getChapterPlainText(chapter)), 0);
 
   return [
     renderHeading('MODULE 06 · MANUSCRIPT', state.book.title + ' · Chapters', 'Read and write the chapters in your active edition.'),
@@ -569,6 +565,7 @@ export function createWritingModule({
   storage,
   library,
   editionManagement,
+  activity = null,
   migration = Promise.resolve(),
   cryptoRef = globalThis.crypto,
 } = {}) {
@@ -652,6 +649,18 @@ export function createWritingModule({
       const field = chapterContentField(current);
       const updated = { ...current, [field]: buffer, wordCount: countManuscriptWords(buffer), updatedAt: timestamp() };
       await chaptersRepository.put(updated);
+      try {
+        await activity?.recordSavedEdit({
+          bookId,
+          editionId,
+          chapterId,
+          chapterTitle: current.title,
+          previousContent: getChapterPlainText(current),
+          content: buffer,
+        });
+      } catch (error) {
+        activity?.reportError?.(error);
+      }
       if (state.activeChapterId === chapterId && state.activeBookId === bookId && state.activeEditionId === editionId) {
         state.activeChapter = updated;
         state.chapters = state.chapters.map(chapter => chapter.id === chapterId ? updated : chapter);
@@ -702,6 +711,10 @@ export function createWritingModule({
       if (refreshEdition) await editionManagement.refresh?.();
       const bookId = library.getActiveBookId();
       const activeEditionId = bookId ? editionManagement.getActiveEditionId() : null;
+      if (state.activeChapterId &&
+          (state.activeBookId !== bookId || state.activeEditionId !== activeEditionId)) {
+        await activity?.endChapterSession(state.activeChapterId);
+      }
       if (!bookId) {
         state.book = null;
         state.edition = null;
@@ -790,6 +803,9 @@ export function createWritingModule({
 
   async function openChapter(chapterId, context = {}) {
     await flushPendingSave();
+    if (state.activeChapterId && state.activeChapterId !== chapterId) {
+      await activity?.endChapterSession(state.activeChapterId);
+    }
     const chapter = state.chapters.find(item => item.id === chapterId);
     if (!chapter) throw new Error('That chapter is not part of the active edition.');
     state.activeChapterId = chapter.id;
@@ -881,6 +897,7 @@ export function createWritingModule({
       throw new Error('That chapter no longer belongs to the active book and edition. Nothing was deleted.');
     }
 
+    await activity?.endChapterSession(chapterId);
     await chaptersRepository.delete(chapterId);
     state.chapters = state.chapters.filter(item => item.id !== chapterId);
     if (state.activeChapterId === chapterId) {
@@ -920,6 +937,9 @@ export function createWritingModule({
       throw new Error('This chapter no longer belongs to the active book and edition. Nothing was replaced.');
     }
 
+    // Importing a replacement isn't an editing session. Close this session
+    // before applying the externally authored manuscript.
+    await activity?.endChapterSession(chapterId);
     const updated = {
       ...stored,
       content: replacement.content,
@@ -1038,6 +1058,13 @@ export function createWritingModule({
     const editor = event.target.closest?.('[data-writing-editor]');
     if (!editor) return;
     rootRef = context.root ?? rootRef;
+    void activity?.noteInput({
+      bookId: state.activeBookId,
+      editionId: state.activeEditionId,
+      chapterId: state.activeChapterId,
+      chapterTitle: state.activeChapter?.title,
+      previousContent: getChapterPlainText(state.activeChapter),
+    }).catch(error => activity?.reportError?.(error));
     state.buffer = editor.value;
     state.bufferRevision += 1;
     state.dirty = true;

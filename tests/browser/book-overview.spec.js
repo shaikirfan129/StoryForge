@@ -91,8 +91,11 @@ async function seedBookRecords(page, title = 'The Midnight Archive') {
 test('opens the real book overview with isolated chapter, edition, Story Bible and progress data', async ({ page }) => {
   await openLibrary(page);
   await createBook(page);
-  await seedBookRecords(page);
   await page.getByRole('button', { name: 'Open The Midnight Archive' }).click();
+  await expect(page.locator('.page-heading h1')).toHaveText('The Midnight Archive');
+  await seedBookRecords(page);
+  await page.reload();
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
 
   await expect(page.locator('.page-heading h1')).toHaveText('The Midnight Archive');
   await expect(page.getByText('by I. Khan')).toBeVisible();
@@ -100,7 +103,7 @@ test('opens the real book overview with isolated chapter, edition, Story Bible a
 
   await expect(page.getByRole('progressbar', { name: 'Chapters with manuscript text' })).toHaveAttribute('aria-valuenow', '67');
   await expect(page.getByText('2 of 3 chapters have text')).toBeVisible();
-  await expect(page.getByText('131 words written')).toBeVisible();
+  await expect(page.getByText('20 words written')).toBeVisible();
   const chapterPanel = page.locator('.book-overview-panel').filter({
     has: page.getByRole('heading', { name: 'Chapter overview' }),
   });
@@ -183,18 +186,23 @@ test('book-specific links open the correct writing and planning destinations', a
 test('refreshes manuscript statistics after returning from another book module', async ({ page }) => {
   await openLibrary(page);
   await createBook(page, 'Refreshable Book');
-  await seedBookRecords(page, 'Refreshable Book');
   await page.getByRole('button', { name: 'Open Refreshable Book' }).click();
-  await expect(page.getByText('131 words written')).toBeVisible();
+  await expect(page.locator('.page-heading h1')).toHaveText('Refreshable Book');
+  await seedBookRecords(page, 'Refreshable Book');
+  await page.reload();
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
+  await expect(page.getByText('20 words written')).toBeVisible();
 
   await page.getByRole('button', { name: 'Chapters' }).click();
   await page.evaluate(async () => {
     const { createStorageService } = await import('/src/storage/index.js');
     const storage = createStorageService();
     const chapter = await storage.repository('chapters').get('overview-chapter-1');
+    const updatedText = Array.from({ length: 80 }, (_, index) => 'manuscript' + index).join(' ');
     await storage.repository('chapters').put({
       ...chapter,
-      wordCount: 80,
+      content: updatedText,
+      wordCount: 1,
       updatedAt: new Date().toISOString(),
     });
     await storage.close();
@@ -202,7 +210,7 @@ test('refreshes manuscript statistics after returning from another book module',
 
   await page.getByRole('button', { name: 'Go back' }).click();
   await expect(page.locator('.page-heading h1')).toHaveText('Refreshable Book');
-  await expect(page.getByText('200 words written')).toBeVisible();
+  await expect(page.getByText('89 words written')).toBeVisible();
 });
 
 test('remembers the selected book and restores its overview after reload', async ({ page }) => {

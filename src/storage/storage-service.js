@@ -1,7 +1,7 @@
-import { DATA_STORES, DATABASE_NAME } from './constants.js?v=20270102-module09-story-bible-maintenance-1';
-import { assertValidRecord } from './validation.js?v=20270102-module09-story-bible-maintenance-1';
-import { openDatabase } from './database.js?v=20270102-module09-story-bible-maintenance-1';
-import { createRepository } from './repository.js?v=20270102-module09-story-bible-maintenance-1';
+import { DATA_STORES, DATABASE_NAME } from './constants.js?v=20270102-module10-writing-activity-1';
+import { assertValidRecord } from './validation.js?v=20270102-module10-writing-activity-1';
+import { openDatabase } from './database.js?v=20270102-module10-writing-activity-1';
+import { createRepository } from './repository.js?v=20270102-module10-writing-activity-1';
 import { requestToPromise, transactionToPromise } from './idb-utils.js';
 
 export function createStorageService(options = {}) {

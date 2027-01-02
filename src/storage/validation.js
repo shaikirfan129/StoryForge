@@ -8,6 +8,7 @@ const REQUIRED_FIELDS = Object.freeze({
   storyBible: ['bookId'],
   storyBibleProposals: ['bookId', 'sourceChapterId', 'kind', 'title', 'status'],
   storyBibleRevisions: ['bookId', 'targetEntryId', 'action'],
+  writingSessions: ['bookId', 'editionId', 'chapterId', 'startedAt', 'status'],
   recovery: [],
 });
 
@@ -52,6 +53,19 @@ export function validateRecord(storeName, record) {
   }
   if (storeName === 'storyBibleRevisions' && record.afterSnapshot !== undefined && record.afterSnapshot !== null && (typeof record.afterSnapshot !== 'object' || Array.isArray(record.afterSnapshot))) {
     errors.push('Story Bible revision afterSnapshot must be an object or null.');
+  }
+  if (storeName === 'writingSessions' && !['active', 'completed', 'interrupted'].includes(record.status)) {
+    errors.push('Writing session status must be active, completed or interrupted.');
+  }
+  if (storeName === 'writingSessions') {
+    for (const field of ['wordsAdded', 'wordsRemoved', 'editCount', 'durationSeconds']) {
+      if (record[field] !== undefined && (!Number.isFinite(Number(record[field])) || Number(record[field]) < 0)) {
+        errors.push('Writing session field "' + field + '" must be a non-negative number.');
+      }
+    }
+    if (record.netWords !== undefined && !Number.isFinite(Number(record.netWords))) {
+      errors.push('Writing session field "netWords" must be a finite number.');
+    }
   }
   if (storeName === 'books' && record.defaultEditionId !== undefined &&
       (typeof record.defaultEditionId !== 'string' || record.defaultEditionId.trim() === '')) {

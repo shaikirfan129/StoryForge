@@ -1342,3 +1342,185 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .maintenance-revision__snapshots { grid-template-columns: 1fr; }
   .maintenance-revision__heading { align-items: flex-start; }
 }
+
+
+/* Module 10 — Word Count and Writing Activity */
+.writing-activity-rule {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0;
+  padding: 13px 14px;
+  border: 1px solid rgba(0,216,255,.22);
+  border-radius: 13px;
+  background: rgba(0,216,255,.045);
+}
+.writing-activity-rule strong { color: #a8edf7; font-size: .74rem; }
+.writing-activity-rule span { color: var(--muted); font-size: .64rem; line-height: 1.5; }
+.writing-activity-summary {
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  gap: 10px;
+  margin: 14px 0;
+}
+.writing-activity-summary__primary,
+.writing-activity-summary__secondary,
+.writing-activity-panel {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-raised, #0d1922);
+}
+.writing-activity-summary__primary {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  padding: 15px;
+}
+.writing-activity-summary__primary small { color: var(--muted); font-size: .56rem; font-weight: 800; letter-spacing: .08em; }
+.writing-activity-summary__primary strong { color: #eaf9ff; font-size: clamp(1.6rem, 8vw, 2.3rem); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.writing-activity-summary__primary span { color: #aebfca; font-size: .62rem; }
+.writing-activity-summary__secondary { display: grid; align-content: center; gap: 13px; padding: 12px; }
+.writing-activity-summary__secondary > div { display: grid; gap: 3px; }
+.writing-activity-summary__secondary strong { color: #cce9f1; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.writing-activity-summary__secondary span { color: var(--muted); font-size: .58rem; }
+.writing-activity-panel { display: grid; gap: 13px; margin: 14px 0; padding: 14px; }
+.writing-activity-panel__heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.writing-activity-panel__heading h2 { margin: 0; color: #e5f5fa; font-size: .85rem; }
+.writing-activity-panel__heading span { color: var(--muted); font-size: .58rem; text-align: right; }
+.writing-activity-chapters,
+.writing-activity-sessions { display: grid; gap: 0; }
+.writing-activity-chapter,
+.writing-activity-edition {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(130,167,190,.12);
+}
+.writing-activity-chapter:first-child,
+.writing-activity-edition:first-child { border-top: 0; padding-top: 0; }
+.writing-activity-chapter > span,
+.writing-activity-edition > span { display: grid; min-width: 0; gap: 4px; }
+.writing-activity-chapter strong,
+.writing-activity-edition strong { color: #dbeaf1; font-size: .67rem; overflow-wrap: anywhere; }
+.writing-activity-chapter small,
+.writing-activity-edition small { color: var(--muted); font-size: .56rem; }
+.writing-activity-chapter b,
+.writing-activity-edition b { flex: 0 0 auto; color: #a8edf7; font-size: .7rem; font-variant-numeric: tabular-nums; }
+.writing-activity-goal { display: grid; gap: 7px; }
+.writing-activity-goal__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.writing-activity-goal__head strong { color: #dbeaf1; font-size: .67rem; }
+.writing-activity-goal__head span { color: #b7cbd5; font-size: .6rem; font-variant-numeric: tabular-nums; }
+.writing-activity-goal__track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #142431;
+}
+.writing-activity-goal__track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #087d98, #39d5e8);
+  transition: width .2s ease;
+}
+.writing-activity-goal > small { color: var(--muted); font-size: .57rem; }
+.writing-activity-goal-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; padding-top: 5px; }
+.writing-activity-goal-form label { display: grid; gap: 6px; color: #becfd9; font-size: .61rem; font-weight: 650; }
+.writing-activity-goal-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #07111a;
+  color: #e8f5fa;
+  color-scheme: dark;
+  font: inherit;
+  font-size: .72rem;
+}
+.writing-activity-goal-form button { grid-column: 1 / -1; justify-self: end; }
+.writing-activity-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  gap: 6px;
+  min-height: 132px;
+}
+.writing-activity-bars__item { display: grid; grid-template-rows: 84px auto auto; align-items: end; gap: 5px; min-width: 0; text-align: center; }
+.writing-activity-bars__track {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  height: 84px;
+  padding: 3px;
+  border-radius: 7px;
+  background: rgba(100,140,165,.1);
+}
+.writing-activity-bars__track span {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  border-radius: 5px;
+  background: #117f99;
+}
+.writing-activity-bars__item.is-current .writing-activity-bars__track span { background: #3bd4e8; }
+.writing-activity-bars__item strong { color: #c7e5ec; font-size: .54rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.writing-activity-bars__item small { color: var(--muted); font-size: .54rem; }
+.writing-activity-active {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px;
+  border: 1px solid rgba(0,216,255,.22);
+  border-radius: 11px;
+  background: rgba(0,216,255,.04);
+}
+.writing-activity-active > div { display: grid; min-width: 0; gap: 4px; }
+.writing-activity-active strong { color: #a8edf7; font-size: .67rem; }
+.writing-activity-active small { color: var(--muted); font-size: .57rem; overflow-wrap: anywhere; }
+.writing-activity-active .button { flex: 0 0 auto; }
+.writing-activity-session {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(130,167,190,.12);
+}
+.writing-activity-session__main { display: grid; min-width: 0; gap: 4px; }
+.writing-activity-session__main strong { color: #dbeaf1; font-size: .65rem; overflow-wrap: anywhere; }
+.writing-activity-session__main small { color: var(--muted); font-size: .55rem; }
+.writing-activity-session__numbers { display: grid; justify-items: end; gap: 2px; flex: 0 0 auto; font-size: .63rem; font-variant-numeric: tabular-nums; }
+.writing-activity-session__numbers .is-positive { color: #8bdcb6; }
+.writing-activity-session__numbers .is-negative { color: #e9a7a7; }
+.writing-activity-session__numbers small { color: var(--muted); font-size: .55rem; }
+.writing-activity-muted { margin: 0; color: var(--muted); font-size: .63rem; line-height: 1.5; }
+.writing-activity-picker { display: grid; gap: 8px; }
+.writing-activity-picker__item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-raised, #0d1922);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.writing-activity-picker__icon { display: grid; place-items: center; width: 38px; height: 46px; border-radius: 7px; background: rgba(0,216,255,.08); color: #a8edf7; }
+.writing-activity-picker__item > span:nth-child(2) { display: grid; min-width: 0; flex: 1; gap: 4px; }
+.writing-activity-picker__item strong { color: #e4f3f8; font-size: .7rem; }
+.writing-activity-picker__item small { color: var(--muted); font-size: .58rem; }
+@media (max-width: 390px) {
+  .writing-activity-summary { grid-template-columns: 1fr; }
+  .writing-activity-summary__secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .writing-activity-goal-form { grid-template-columns: 1fr; }
+  .writing-activity-active { align-items: flex-start; flex-direction: column; }
+  .writing-activity-active .button { width: 100%; }
+  .writing-activity-panel__heading { align-items: flex-start; flex-direction: column; }
+}

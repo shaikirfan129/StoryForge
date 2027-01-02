@@ -1,6 +1,6 @@
-import { BACKUP_FORMAT, BACKUP_STORES, BACKUP_VERSION } from './constants.js?v=20270102-module09-story-bible-maintenance-1';
+import { BACKUP_FORMAT, BACKUP_STORES, BACKUP_VERSION } from './constants.js?v=20270102-module10-writing-activity-1';
 import { createId, requestToPromise, transactionToPromise } from './idb-utils.js';
-import { assertValidRecord, validateBackupShape } from './validation.js?v=20270102-module09-story-bible-maintenance-1';
+import { assertValidRecord, validateBackupShape } from './validation.js?v=20270102-module10-writing-activity-1';
 
 function parseBackup(input) {
   let backup = input;
@@ -49,7 +49,7 @@ function prepareImport(source, existing, duplicateIds, cryptoRef) {
     if (record.seriesId) record.seriesId = mapReference('series', record.seriesId);
     if (record.defaultEditionId) record.defaultEditionId = mapReference('editions', record.defaultEditionId);
   }
-  for (const storeName of ['chapters', 'editions', 'storyBible', 'storyBibleProposals', 'storyBibleRevisions']) {
+  for (const storeName of ['chapters', 'editions', 'storyBible', 'storyBibleProposals', 'storyBibleRevisions', 'writingSessions']) {
     for (const record of writes[storeName]) record.bookId = mapReference('books', record.bookId);
   }
   for (const record of writes.storyBibleProposals) {
@@ -92,6 +92,10 @@ function prepareImport(source, existing, duplicateIds, cryptoRef) {
   }
   for (const record of writes.chapters) {
     if (record.editionId) record.editionId = mapReference('editions', record.editionId);
+  }
+  for (const record of writes.writingSessions) {
+    record.editionId = mapReference('editions', record.editionId);
+    record.chapterId = mapReference('chapters', record.chapterId);
   }
 
   // Story Bible records can link to other canon records. Keep those links

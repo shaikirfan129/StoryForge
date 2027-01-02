@@ -32,8 +32,8 @@ test('uses a versioned IndexedDB schema and rejects incomplete records', async (
     await storage.close();
     return { version: database.version, stores, expected: DATA_STORES, rejected };
   }, name);
-  expect(result.version).toBe(4);
-  expect(result.stores).toEqual(expect.arrayContaining(['books', 'series', 'chapters', 'editions', 'storyBible', 'recovery', 'metadata']));
+  expect(result.version).toBe(5);
+  expect(result.stores).toEqual(expect.arrayContaining(['books', 'series', 'chapters', 'editions', 'storyBible', 'storyBibleProposals', 'storyBibleRevisions', 'writingSessions', 'recovery', 'metadata']));
   expect(result.rejected).toBe(true);
   await deleteDatabase(page, name);
 });
@@ -86,12 +86,79 @@ test('stores proposals, canon records and revisions in one validated Module 09 b
     await storage.close();
     return snapshot;
   }, name);
-  expect(result.version).toBe(4);
+  expect(result.version).toBe(5);
   expect(result.proposals).toEqual(['proposal-1']);
   expect(result.entries).toEqual(['entry-1']);
   expect(result.revisions).toEqual(['revision-1']);
   expect(result.invalidRejected).toBe(true);
   await deleteDatabase(page, name);
+});
+
+
+test('backup restore remaps writing-session book, edition and chapter references', async ({ page }) => {
+  const sourceName = await createDatabase(page, 'storyforge-session-backup-source');
+  const targetName = await createDatabase(page, 'storyforge-session-backup-target');
+  const result = await page.evaluate(async ({ sourceName, targetName }) => {
+    const { createStorageService, createBackupService } = await import('/src/storage/index.js');
+    const source = createStorageService({ databaseName: sourceName });
+    await source.repository('books').put({ id: 'book-1', title: 'Source Book' });
+    await source.repository('editions').put({ id: 'edition-1', bookId: 'book-1', title: 'English' });
+    await source.repository('chapters').put({
+      id: 'chapter-1', bookId: 'book-1', editionId: 'edition-1', title: 'Chapter One',
+    });
+    await source.repository('writingSessions').put({
+      id: 'session-1', bookId: 'book-1', editionId: 'edition-1', chapterId: 'chapter-1',
+      chapterTitle: 'Chapter One', startedAt: '2027-01-02T09:00:00.000Z',
+      lastActivityAt: '2027-01-02T09:15:00.000Z', endedAt: '2027-01-02T09:15:00.000Z',
+      durationSeconds: 900, wordsAdded: 140, wordsRemoved: 12, netWords: 128,
+      editCount: 4, status: 'completed',
+    });
+    const backup = await createBackupService(source).exportBackup();
+
+    const target = createStorageService({ databaseName: targetName });
+    await target.repository('books').put({ id: 'book-1', title: 'Existing Book' });
+    await target.repository('editions').put({ id: 'edition-1', bookId: 'book-1', title: 'Existing edition' });
+    await target.repository('chapters').put({
+      id: 'chapter-1', bookId: 'book-1', editionId: 'edition-1', title: 'Existing chapter',
+    });
+    await target.repository('writingSessions').put({
+      id: 'session-1', bookId: 'book-1', editionId: 'edition-1', chapterId: 'chapter-1',
+      chapterTitle: 'Existing session', startedAt: '2027-01-01T09:00:00.000Z', status: 'completed',
+    });
+    const report = await createBackupService(target).importBackup(backup);
+    const books = await target.repository('books').getAll();
+    const editions = await target.repository('editions').getAll();
+    const chapters = await target.repository('chapters').getAll();
+    const sessions = await target.repository('writingSessions').getAll();
+    const importedBook = books.find(record => record.id !== 'book-1');
+    const importedEdition = editions.find(record => record.id !== 'edition-1');
+    const importedChapter = chapters.find(record => record.id !== 'chapter-1');
+    const importedSession = sessions.find(record => record.id !== 'session-1');
+    const snapshot = {
+      remapped: report.remapped.length,
+      importedCount: report.imported.writingSessions,
+      sessionBookId: importedSession?.bookId,
+      sessionEditionId: importedSession?.editionId,
+      sessionChapterId: importedSession?.chapterId,
+      importedBookId: importedBook?.id,
+      importedEditionId: importedEdition?.id,
+      importedChapterId: importedChapter?.id,
+      wordsAdded: importedSession?.wordsAdded,
+      status: importedSession?.status,
+    };
+    await source.close();
+    await target.close();
+    return snapshot;
+  }, { sourceName, targetName });
+  expect(result.remapped).toBe(4);
+  expect(result.importedCount).toBe(1);
+  expect(result.sessionBookId).toBe(result.importedBookId);
+  expect(result.sessionEditionId).toBe(result.importedEditionId);
+  expect(result.sessionChapterId).toBe(result.importedChapterId);
+  expect(result.wordsAdded).toBe(140);
+  expect(result.status).toBe('completed');
+  await deleteDatabase(page, sourceName);
+  await deleteDatabase(page, targetName);
 });
 
 test('upgrades the previous StoryForge records database and migrates nested book content', async ({ page }) => {
@@ -173,7 +240,7 @@ test('upgrades the previous StoryForge records database and migrates nested book
     return output;
   }, name);
 
-  expect(result.dbVersion).toBe(4);
+  expect(result.dbVersion).toBe(5);
   expect(result.hasLegacyRecordsStore).toBe(true);
   expect(result.bookTitle).toBe('IndexedDB Legacy Novel');
   expect(result.hasNestedChapters).toBe(false);
