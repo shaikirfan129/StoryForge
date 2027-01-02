@@ -39,6 +39,8 @@ Storage browser checks cover the schema v6 store/version expectation. Static hos
   - Browser job: 73/73 mobile Chromium tests; 6/6 static-host tests.
 - PR #55 was squash-merged only after both jobs succeeded.
 - Merge commit: `c8f01f574e040fca373886def8fd579d81a4f652`.
+- Post-merge mainline CI run [#53295427441](https://github.com/shaikirfan129/StoryForge/actions/runs/53295427441) completed successfully on the merge commit.
+- GitHub Pages build/deploy run [#157](https://github.com/shaikirfan129/StoryForge/actions/runs/53295426157) succeeded for the feature merge. Documentation deployment [#166](https://github.com/shaikirfan129/StoryForge/actions/runs/53295855510) succeeded on the subsequent main-branch docs commit.
 
 ## Data and migration notes
 
