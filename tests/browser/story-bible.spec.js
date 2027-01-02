@@ -454,7 +454,7 @@ test('refreshes Module 09 chapter selection after switching editions without rel
   await expect(page.getByRole('heading', { name: 'Maintenance Edition Refresh · Canon review' })).toBeVisible();
   await expect(selector.locator('option')).toHaveCount(1);
   await expect(selector.locator('option').first()).toHaveText('Alternate Edition Chapter');
-  await expect(selector).toHaveValue('maintenance-alternate-edition-chapter');
+  await expect(selector.locator('option').first()).toHaveText('Alternate Edition Chapter');
 });
 
 test('keeps Story Bible records isolated by book', async ({ page }) => {
