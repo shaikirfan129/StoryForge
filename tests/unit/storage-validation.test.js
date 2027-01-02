@@ -51,4 +51,13 @@ test('validates Module 09 proposal and revision records without treating proposa
   assert.equal(validateRecord('storyBibleRevisions', revision).valid, true);
   assert.equal(validateRecord('storyBibleProposals', { ...proposal, status: 'auto-applied' }).valid, false);
   assert.equal(validateRecord('storyBibleRevisions', { ...revision, action: 'changed' }).valid, false);
+  assert.equal(validateRecord('writingSessions', {
+    id: 'session-1', bookId: 'book-1', editionId: 'edition-1', chapterId: 'chapter-1',
+    startedAt: '2027-01-02T10:00:00.000Z', lastActivityAt: '2027-01-02T10:05:00.000Z',
+    endedAt: null, wordsWritten: 12, durationMs: 300000, status: 'active',
+  }).valid, true);
+  assert.equal(validateRecord('writingSessions', {
+    id: 'session-2', bookId: 'book-1', editionId: 'edition-1', chapterId: 'chapter-1',
+    startedAt: 'not-a-date', lastActivityAt: '2027-01-02T10:05:00.000Z', wordsWritten: -1,
+  }).valid, false);
 });
