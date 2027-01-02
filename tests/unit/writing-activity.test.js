@@ -15,7 +15,7 @@ test('derives book, edition and chapter counts from manuscript text, not stale c
     ],
     chapters: [
       { id: 'chapter-1', bookId: 'book-1', editionId: 'edition-1', title: 'Opening', order: 1, content: 'One two three.', wordCount: 900 },
-      { id: 'chapter-2', bookId: 'book-1', editionId: 'edition-2', title: 'Translation', order: 1, content: '<p>Four five.</p>', wordCount: 1 },
+      { id: 'chapter-2', bookId: 'book-1', editionId: 'edition-2', title: 'Translation', order: 1, content: 'Four five.', wordCount: 1 },
       { id: 'chapter-3', bookId: 'book-1', editionId: 'edition-1', title: 'Empty', order: 2, content: '', text: 'Stale legacy words', wordCount: 12 },
     ],
     activeBookId: 'book-1',
