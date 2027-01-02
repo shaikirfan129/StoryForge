@@ -35,7 +35,7 @@ function showStartupError(error) {
 
 async function startStoryForge() {
   try {
-    const { bootstrap } = await import('./app/bootstrap.js?v=20270102-module08-vihaan-ai-4');
+    const { bootstrap } = await import('./app/bootstrap.js?v=20270102-module03-cover-upload-1');
     const runtime = bootstrap();
     await runtime.initialized;
     window.__storyForgeStartupComplete?.();

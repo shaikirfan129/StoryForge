@@ -1,5 +1,5 @@
 import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, migrateLegacyApiKey } from '../storage/index.js?v=20270102-module08-vihaan-ai-4';
-import { createLibraryModule } from '../modules/library/library-module.js?v=20270102-module08-vihaan-ai-4';
+import { createLibraryModule } from '../modules/library/library-module.js?v=20270102-module03-cover-upload-1';
 import { createBookOverviewModule } from '../modules/book-overview/book-overview-module.js?v=20270102-module08-vihaan-ai-4';
 import { createEditionManagementModule } from '../modules/edition-management/edition-management-module.js?v=20270102-module08-vihaan-ai-4';
 import { createWritingModule } from '../modules/writing/writing-module.js?v=20270102-module08-vihaan-ai-4';
@@ -10,7 +10,7 @@ import { attachAppLifecycle } from './lifecycle.js';
 import { createModuleRegistry } from './module-registry.js';
 import { createNavigationController } from './navigation.js';
 import { registerCoreRoutes } from './routes.js';
-import { mountApplicationShell } from './shell.js';
+import { mountApplicationShell } from './shell.js?v=20270102-module03-cover-upload-1';
 
 const mountedRoots = new WeakMap();
 
@@ -175,6 +175,7 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     initialized,
     destroy() {
       shell.destroy();
+      library?.destroy();
       ai?.destroy();
       bookOverview?.destroy();
       writing?.destroy();

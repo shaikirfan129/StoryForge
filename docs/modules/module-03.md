@@ -9,7 +9,7 @@ Module 03 is the collection manager for StoryForge. It gives the author a mobile
 
 ## Delivered in this implementation
 
-- Create and edit books with title, author, synopsis/description, cover image, genres, status and series relationship.
+- Create and edit books with title, author, synopsis/description, cover image, genres, status and series relationship. Covers can be uploaded from the device (JPG, PNG or WebP) or supplied as an image URL.
 - Create and edit series with title and description.
 - Assign or remove a book's series relationship.
 - Delete a series without deleting its books: books are detached and become standalone.
@@ -30,6 +30,8 @@ Implementation files:
 - `src/app/bootstrap.js`: creates Module 03 and exposes it as `runtime.library`.
 - `src/app/shell.js`: delegates module-owned click and form events without creating another router.
 - `src/styles/base.css`: mobile-first Library and book-workspace styles.
+
+Uploaded cover files are validated and converted in the browser to a bounded JPEG data URL (maximum 1.4 MB output image) before being written to the existing Module 02 book repository. This keeps covers available offline and within the current book-record size limit. The original file is never uploaded to a server. The URL field remains as an alternative; a newly selected local file takes priority for that save.
 
 The module registers the existing `library` route, whose screen ownership was reserved for `module-03-library`, and retains `library-book` as a supplemental detail route. Opening a book card selects it and navigates to Module 04's central `book-overview` route. It uses the shared Module 01 navigation controller and Module 02 repositories. It does not open a separate database or copy manuscript data into the Library.
 
@@ -65,6 +67,7 @@ Search is case-insensitive and checks title, author, description/synopsis, genre
 ## Acceptance criteria
 
 - [x] Create and edit book metadata, cover, genres and status.
+- [x] Upload a local cover image with preview; resize and optimise it before saving it in the local book record, while retaining URL entry as an alternative.
 - [x] Create and edit series and assign books to a series.
 - [x] Delete a series while preserving its books and detaching their relationships.
 - [x] Search, filter and sort the book collection.

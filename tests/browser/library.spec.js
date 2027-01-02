@@ -77,6 +77,48 @@ test('creates books and series, links them, and opens book-level module navigati
   await expect(page).toHaveURL(/#chapters$/);
 });
 
+test('uploads a local cover image, previews it, optimises it and persists it after reload', async ({ page }) => {
+  await page.getByRole('button', { name: /New book/ }).click();
+  const form = page.locator('form[data-module-form="library-book"]');
+  await form.locator('[name="title"]').fill('The Uploaded Cover');
+  await form.locator('[name="author"]').fill('I. Khan');
+  await form.locator('[name="coverFile"]').setInputFiles({
+    name: 'cover.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGO4o2H0HwAFUAI2mvWMawAAAABJRU5ErkJggg==', 'base64'),
+  });
+
+  const preview = form.locator('[data-cover-preview]');
+  await expect(preview).toBeVisible();
+  await expect(preview.locator('img')).toBeVisible();
+  await expect(preview).toContainText('cover.png');
+
+  await form.getByRole('button', { name: 'Create book' }).click();
+  const card = page.locator('.library-book-card').filter({ has: page.getByRole('button', { name: 'Open The Uploaded Cover' }) });
+  await expect(card.locator('.library-book-card__cover img')).toBeVisible();
+
+  await card.getByRole('button', { name: 'Edit' }).click();
+  const editForm = page.locator('form[data-module-form="library-book"]');
+  await expect(editForm.locator('[data-cover-preview]')).toBeVisible();
+  await editForm.locator('[name="description"]').fill('Description changed without replacing the cover.');
+  await editForm.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText(/Book details saved/)).toBeVisible();
+
+  let snapshot = await storageSnapshot(page);
+  let savedBook = snapshot.books.find(book => book.title === 'The Uploaded Cover');
+  expect(savedBook.cover.startsWith('data:image/jpeg;base64,')).toBe(true);
+  expect(savedBook.cover.length).toBeLessThan(2_000_000);
+
+  await page.reload();
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Library' }).click();
+  const reloadedCard = page.locator('.library-book-card').filter({ has: page.getByRole('button', { name: 'Open The Uploaded Cover' }) });
+  await expect(reloadedCard.locator('.library-book-card__cover img')).toBeVisible();
+  snapshot = await storageSnapshot(page);
+  savedBook = snapshot.books.find(book => book.title === 'The Uploaded Cover');
+  expect(savedBook.cover.startsWith('data:image/jpeg;base64,')).toBe(true);
+});
+
 test('edits series metadata without changing its linked books', async ({ page }) => {
   await page.getByRole('button', { name: /New series/ }).click();
   let form = page.locator('form[data-module-form="library-series"]');

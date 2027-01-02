@@ -14,6 +14,7 @@
 - Soft delete/Trash and restore for books to preserve downstream content.
 - Transactional series deletion that detaches linked books rather than deleting them.
 - Mobile-first styles for the Library collection, cards, editor forms and detail view.
+- Local cover upload (JPG, PNG, WebP) with an immediate preview, browser-side resize/compression, and offline persistence; URL entry remains optional.
 - Browser acceptance coverage for creation, edit, relationship changes, search/filter/sort, safe Trash, series deletion, reload persistence and associated data preservation.
 
 ## Storage and data ownership
@@ -36,7 +37,7 @@ Modules 04–07 should use this contract for book context and use Module 02 repo
 ## Verification
 
 Acceptance tests are authored in:
-- `tests/browser/library.spec.js`
+- `tests/browser/library.spec.js` (including local cover upload, preview, persistence and reload coverage)
 - Existing regression suites: `tests/browser/foundation.spec.js`, `tests/browser/storage.spec.js`, and `tests/browser/static-hosting.spec.js`
 
 Run:
@@ -62,3 +63,8 @@ Module 04 — Book Overview is next. It can replace the future-facing book works
 - Tested PR head: `b610114a089a0fdd333c288475369b4d04ff2435`
 - Squash merge: `35896f5da67c5cfeab7edaac1fa4a2295ef353ed`
 - Latest-head CI run #65 (`52906042545`): 28 unit, 35 mobile Chromium and 5 static-host tests passed; syntax checks and production build passed.
+
+
+## Local cover upload follow-up
+
+The Library book form accepts either an image URL or a local image file. Local JPG, PNG and WebP files up to 12 MB are decoded in the browser, resized and converted to a JPEG image capped at 1.4 MB before the data URL is saved in the Module 02 book store. This keeps book covers available offline and avoids sending image files to a server. The URL field is retained as an alternative; selecting a local image takes precedence for that save. The shared Module 01 shell now delegates native change events so Module 03 can preview the selected file without replacing the form and clearing the browser's file selection.

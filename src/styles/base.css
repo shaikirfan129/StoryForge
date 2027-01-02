@@ -388,6 +388,28 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: #06111b; color: var(--ink); font: inherit; font-size: .76rem;
 }
 .library-form textarea { min-height: 82px; resize: vertical; line-height: 1.5; }
+.library-upload-field input[type="file"] {
+  min-height: 46px; padding: 8px; border: 1px dashed rgba(0, 216, 255, .32);
+  background: rgba(0, 216, 255, .035); color: var(--muted); font-size: .68rem;
+}
+.library-field-hint { margin: -6px 0 0; color: var(--muted); font-size: .62rem; line-height: 1.45; }
+.library-remove-cover {
+  display: flex !important; flex-direction: row !important; align-items: center; gap: 8px !important;
+  color: #ffaaaa !important; font-size: .62rem !important; font-weight: 550 !important;
+}
+.library-remove-cover input[type="checkbox"] {
+  width: 16px; min-width: 16px; min-height: 16px; margin: 0; accent-color: #ff7c7c;
+}
+.library-cover-preview {
+  display: flex; align-items: center; gap: 10px; padding: 9px;
+  border: 1px solid var(--line); border-radius: 11px; background: rgba(0, 0, 0, .16);
+  color: #9fb4c2; font-size: .66rem; overflow-wrap: anywhere;
+}
+.library-cover-preview[hidden] { display: none; }
+.library-cover-preview img {
+  display: block; width: 54px; height: 72px; flex: 0 0 auto;
+  border: 1px solid rgba(0, 216, 255, .24); border-radius: 7px; object-fit: cover;
+}
 .library-form input:focus, .library-form textarea:focus, .library-form select:focus, .library-filters select:focus {
   border-color: var(--accent); box-shadow: 0 0 0 2px rgba(0, 216, 255, .12);
 }
