@@ -86,6 +86,28 @@ test('aggregates daily and weekly activity using the local calendar', () => {
   assert.equal(result.weeklyBars.length, 8);
 });
 
+test('attributes words to saved edit timestamps across midnight and Monday week boundaries', () => {
+  const sessions = [
+    {
+      startedAt: new Date(2027, 0, 10, 23, 55, 0).toISOString(),
+      wordsAdded: 100,
+      activityEntries: [
+        { recordedAt: new Date(2027, 0, 10, 23, 58, 0).toISOString(), wordsAdded: 60, wordsRemoved: 0 },
+        { recordedAt: new Date(2027, 0, 11, 0, 2, 0).toISOString(), wordsAdded: 40, wordsRemoved: 3 },
+      ],
+    },
+    // Older sessions have no per-edit data and retain their start-date bucket.
+    { startedAt: new Date(2027, 0, 4, 9, 0, 0).toISOString(), wordsAdded: 15 },
+  ];
+  const result = aggregateWritingActivity(sessions, new Date(2027, 0, 11, 12, 0, 0));
+  assert.equal(result.todayWords, 40);
+  assert.equal(result.thisWeekWords, 40);
+  assert.equal(result.dailyBars.find(item => item.key === '2027-01-10').words, 60);
+  assert.equal(result.dailyBars.find(item => item.key === '2027-01-11').words, 40);
+  assert.equal(result.weeklyBars.find(item => item.key === '2027-01-04').words, 75);
+  assert.equal(result.weeklyBars.find(item => item.key === '2027-01-11').words, 40);
+});
+
 function createHarness() {
   const book = { id: 'book-1', title: 'Activity Book' };
   const edition = { id: 'edition-1', bookId: book.id, title: 'English' };
@@ -197,6 +219,9 @@ test('records saved-session additions and removals, duration and editable daily/
   assert.equal(finished.wordsRemoved, 2);
   assert.equal(finished.netWords, 5);
   assert.equal(finished.editCount, 2);
+  assert.equal(finished.activityEntries.length, 2);
+  assert.equal(finished.activityEntries[0].wordsAdded, 4);
+  assert.equal(finished.activityEntries[1].wordsAdded, 3);
   assert.equal(finished.durationSeconds, 240);
   assert.equal(harness.data.writingSessions.size, 1);
 

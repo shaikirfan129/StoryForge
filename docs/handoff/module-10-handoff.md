@@ -1,10 +1,10 @@
 # Module 10 — Word Count and Writing Activity Handoff
 
-**Status:** Complete — PR #52 merged; PR acceptance, post-merge CI and GitHub Pages deployment verified.  
+**Status:** Original implementation complete in PR #52; event-timestamp audit follow-up in PR #54.  
 **Branch:** `feature/module10-word-count-writing-activity` (merged)  
 **Route:** `activity`  
 **Runtime module ID:** `module-10-writing-activity`  
-**Cache key:** `20270102-module10-writing-activity-1`
+**Cache key:** `20270102-module10-activity-dates-1`
 
 ## Delivered implementation
 
@@ -14,6 +14,7 @@
 - Shows the active edition's book total and chapter totals, plus separate current totals for every saved edition.
 - Integrates with Module 06 autosave so a session records a diff only after a chapter save succeeds.
 - Records gross inserted words, deleted words, net change, edit count, chapter/book/edition IDs, timestamps, duration and session status.
+- Stores timestamped `activityEntries` for successful saves with non-zero word deltas, preserving the actual local day/week when a session crosses a calendar boundary.
 - Closes sessions after five idle minutes, manual finish, chapter/book/edition change, chapter deletion or manuscript file replacement. Imported content is not misreported as typed writing.
 - Marks persisted active sessions interrupted on app restart, using their last real saved activity timestamp.
 - Adds seven-day daily activity, eight-week weekly trends and editable per-book daily/weekly word goals.
@@ -30,6 +31,8 @@ The additive `writingSessions` store is indexed by book, edition, chapter, start
 - Historical session totals remain after chapter deletion because they represent work already performed. This is deliberate: current manuscript totals and historical writing effort answer different questions.
 - Session activity begins collecting after Module 10 is installed. Earlier work is not fabricated or backfilled from chapter timestamps.
 - `wordsAdded` is gross inserted words, `wordsRemoved` is gross deleted words and `netWords` is the difference. Rewrites can have a larger gross value than the final manuscript's net word-count change.
+- Daily and weekly summaries use each saved edit's `activityEntries[].recordedAt`, not the containing session's start time.
+- Older sessions created before the audit have no per-edit event list. They remain valid and retain their original start-date attribution; earlier precise edit dates cannot be reconstructed.
 - The session duration is elapsed time bounded by the five-minute idle timeout. It is not keyboard-active time.
 
 ## Changed paths
@@ -40,7 +43,8 @@ The additive `writingSessions` store is indexed by book, edition, chapter, start
 - `src/app/bootstrap.js`, `src/main.js`, `index.html`
 - `src/storage/constants.js`, `database.js`, `storage-service.js`, `validation.js`, `backup.js`, `index.js`
 - `src/styles/base.css`
-- Unit tests for counts, diffs, date aggregation and session lifecycle
+- Unit tests for counts, diffs, event-timestamped daily/weekly aggregation, legacy session compatibility and session lifecycle
+- Session validation tests for optional event timestamp and word-delta fields
 - Mobile browser tests for end-to-end session/save/delete consistency
 - Storage tests for schema v5 and backup relationship remapping
 - Raw-static-host cache assertions
@@ -62,6 +66,7 @@ Acceptance must demonstrate:
 - Saved edits produce the correct added/removed/net word counts.
 - Repeated saves with identical text do not inflate the session.
 - Goals and daily/weekly summaries persist and use local calendar boundaries.
+- A session spanning midnight or Monday is split using the timestamp of each saved word delta; records from before the audit retain the start-date fallback.
 - Reload marks a live session interrupted.
 - Chapter deletion sets the current manuscript total to zero while keeping its prior session history.
 - Backup restore remaps writing-session references.
@@ -79,4 +84,12 @@ The PR acceptance, mainline CI and Pages deployment records are listed below.
 - **GitHub Pages deployment:** [deployment #151](https://github.com/shaikirfan129/StoryForge/actions/runs/53270534340) completed successfully for merge commit aeb8763ea0aed31e867ef99287b9dffd0b4cfb0e.
 - **Live application:** [Open StoryForge — Writing Activity](https://shaikirfan129.github.io/StoryForge/?v=20270102-module10-writing-activity-1).
 
-The PR was merged only after all final-head acceptance checks passed. Mainline CI and the Pages deployment were independently verified on the merge commit.
+The original PR was merged only after all final-head acceptance checks passed. Its post-merge CI and Pages deployment were independently verified on the merge commit.
+
+## Event-timestamp accuracy audit — PR #54
+
+The audit found that the original daily/weekly aggregation assigned every word in a session to `startedAt`. A session can span midnight or a Monday boundary, which could put later saved edits in the wrong day or week. The audit adds a timestamped activity entry for each successful save that changes word tokens and groups progress by the entry timestamp. Older records remain readable using their original start date; no historical sessions are discarded and no old edit timestamps are fabricated.
+
+- **Audit PR:** [#54 — Module 10: timestamp writing activity per saved edit](https://github.com/shaikirfan129/StoryForge/pull/54).
+- **Cache-busted application:** [Open StoryForge — Writing Activity](https://shaikirfan129.github.io/StoryForge/?v=20270102-module10-activity-dates-1).
+- Final tested head, merge commit, acceptance runs and deployment are recorded once verified.

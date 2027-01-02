@@ -51,6 +51,7 @@ test('tracks saved writing sessions, goals and actual manuscript totals after ch
       wordsRemoved: session?.wordsRemoved,
       netWords: session?.netWords,
       editCount: session?.editCount,
+      activityEntryCount: session?.activityEntries?.length ?? 0,
     };
     await storage.close();
     return result;
@@ -63,6 +64,7 @@ test('tracks saved writing sessions, goals and actual manuscript totals after ch
     wordsRemoved: 2,
     netWords: 5,
     editCount: 2,
+    activityEntryCount: 2,
   });
 
   // Reload the Activity route: a session left active by a closed tab must be

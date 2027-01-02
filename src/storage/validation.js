@@ -66,6 +66,26 @@ export function validateRecord(storeName, record) {
     if (record.netWords !== undefined && !Number.isFinite(Number(record.netWords))) {
       errors.push('Writing session field "netWords" must be a finite number.');
     }
+    if (record.activityEntries !== undefined) {
+      if (!Array.isArray(record.activityEntries)) {
+        errors.push('Writing session field "activityEntries" must be an array.');
+      } else {
+        for (const [index, entry] of record.activityEntries.entries()) {
+          if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+            errors.push('Writing session activity entry ' + index + ' must be an object.');
+            continue;
+          }
+          if (typeof entry.recordedAt !== 'string' || Number.isNaN(Date.parse(entry.recordedAt))) {
+            errors.push('Writing session activity entry ' + index + ' requires a valid recordedAt date.');
+          }
+          for (const field of ['wordsAdded', 'wordsRemoved']) {
+            if (!Number.isFinite(Number(entry[field])) || Number(entry[field]) < 0) {
+              errors.push('Writing session activity entry ' + index + ' field "' + field + '" must be a non-negative number.');
+            }
+          }
+        }
+      }
+    }
   }
   if (storeName === 'books' && record.defaultEditionId !== undefined &&
       (typeof record.defaultEditionId !== 'string' || record.defaultEditionId.trim() === '')) {
