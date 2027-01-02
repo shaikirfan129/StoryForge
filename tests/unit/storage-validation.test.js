@@ -69,6 +69,8 @@ test('validates persisted writing activity sessions', () => {
     durationSeconds: 900,
   };
   assert.equal(validateRecord('writingSessions', session).valid, true);
+  assert.equal(validateRecord('writingSessions', { ...session, netWords: -128 }).valid, true);
   assert.equal(validateRecord('writingSessions', { ...session, status: 'open' }).valid, false);
   assert.equal(validateRecord('writingSessions', { ...session, wordsAdded: -1 }).valid, false);
+  assert.equal(validateRecord('writingSessions', { ...session, durationSeconds: -1 }).valid, false);
 });

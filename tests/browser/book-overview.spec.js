@@ -91,8 +91,11 @@ async function seedBookRecords(page, title = 'The Midnight Archive') {
 test('opens the real book overview with isolated chapter, edition, Story Bible and progress data', async ({ page }) => {
   await openLibrary(page);
   await createBook(page);
-  await seedBookRecords(page);
   await page.getByRole('button', { name: 'Open The Midnight Archive' }).click();
+  await expect(page.locator('.page-heading h1')).toHaveText('The Midnight Archive');
+  await seedBookRecords(page);
+  await page.reload();
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
 
   await expect(page.locator('.page-heading h1')).toHaveText('The Midnight Archive');
   await expect(page.getByText('by I. Khan')).toBeVisible();
@@ -183,8 +186,11 @@ test('book-specific links open the correct writing and planning destinations', a
 test('refreshes manuscript statistics after returning from another book module', async ({ page }) => {
   await openLibrary(page);
   await createBook(page, 'Refreshable Book');
-  await seedBookRecords(page, 'Refreshable Book');
   await page.getByRole('button', { name: 'Open Refreshable Book' }).click();
+  await expect(page.locator('.page-heading h1')).toHaveText('Refreshable Book');
+  await seedBookRecords(page, 'Refreshable Book');
+  await page.reload();
+  await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
   await expect(page.getByText('20 words written')).toBeVisible();
 
   await page.getByRole('button', { name: 'Chapters' }).click();

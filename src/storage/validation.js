@@ -58,10 +58,13 @@ export function validateRecord(storeName, record) {
     errors.push('Writing session status must be active, completed or interrupted.');
   }
   if (storeName === 'writingSessions') {
-    for (const field of ['wordsAdded', 'wordsRemoved', 'netWords', 'editCount', 'durationSeconds']) {
+    for (const field of ['wordsAdded', 'wordsRemoved', 'editCount', 'durationSeconds']) {
       if (record[field] !== undefined && (!Number.isFinite(Number(record[field])) || Number(record[field]) < 0)) {
         errors.push('Writing session field "' + field + '" must be a non-negative number.');
       }
+    }
+    if (record.netWords !== undefined && !Number.isFinite(Number(record.netWords))) {
+      errors.push('Writing session field "netWords" must be a finite number.');
     }
   }
   if (storeName === 'books' && record.defaultEditionId !== undefined &&
