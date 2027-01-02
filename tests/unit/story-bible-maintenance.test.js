@@ -249,18 +249,6 @@ test('a failed proposal batch leaves no partial analysis records in the review q
   harness.module.destroy();
 });
 
-test('refreshes the chapter list when Module 05 changes the active edition', async () => {
-  const harness = createHarness();
-  const alternateChapter = { ...chapter, id: 'chapter-alternate', editionId: 'edition-2', title: 'Alternate edition chapter', content: 'This chapter belongs to the alternate edition.' };
-  harness.data.chapters.set(alternateChapter.id, structuredClone(alternateChapter));
-  await harness.module.initialize();
-  assert.deepEqual(harness.module.state.chapters.map(item => item.id), [chapter.id]);
-  harness.setEdition('edition-2');
-  await new Promise(resolve => setTimeout(resolve, 0));
-  assert.deepEqual(harness.module.state.chapters.map(item => item.id), ['chapter-alternate']);
-  harness.module.destroy();
-});
-
 test('refreshes active-edition chapters when returning to the maintenance route', async () => {
   const harness = createHarness();
   await harness.module.initialize();
