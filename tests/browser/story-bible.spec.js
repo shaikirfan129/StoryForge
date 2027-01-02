@@ -270,7 +270,7 @@ test('Vihaan proposes evidence-linked canon changes for author review and suppor
   await page.getByRole('button', { name: 'Approve canon change' }).click();
   await expect(page.getByText(/Approved\. The Story Bible change and its revision were saved/)).toBeVisible();
 
-  await page.locator('.maintenance-reviewed summary').click();
+  await page.locator('.maintenance-reviewed > summary').click();
   page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: 'Confirm finding' }).click();
   await expect(page.getByText(/Finding confirmed\. No Story Bible canon was changed/)).toBeVisible();
