@@ -11,6 +11,7 @@
 - Registered the writing module after Library and Edition Management in application bootstrap and exposed it as `runtime.writing`.
 - Added an active-book and active-edition scoped chapter list with title search, word totals and persisted order.
 - Added a per-chapter Delete action with native confirmation, ownership revalidation, pending-save flush and active-selection cleanup. Deletion is permanent and scoped to the current book/edition.
+- Added **Replace chapter from file** inside the open chapter editor for .txt, .md, .markdown, .html and .htm uploads. It previews the selected file, requires confirmation, flushes pending edits, and replaces the existing record's manuscript in place while preserving its ID, title, order and book/edition links.
 - Added explicit chapter creation with a required title, chapter title editing, and move-up/move-down ordering.
 - Opened selected chapters in Reading Mode by default; added a separate mobile-friendly plain-text Writing Mode.
 - Added Unicode-aware word counting, live word-count feedback and idle autosave.
@@ -36,7 +37,8 @@
 ## Acceptance coverage
 
 - `tests/unit/writing-module.test.js`: Unicode word counting, safe legacy HTML-to-text display, canonical content field precedence (including an explicitly empty value), stable ordering, and edition-change guard save behavior including preservation of legacy text.
-- `tests/browser/writing-module.spec.js`: chapter creation, default Reading Mode, immediate navigation flush, reload persistence, active-edition isolation, empty-book picker, idle autosave, persistent chapter reordering, chapter deletion confirmation/scope/selection cleanup, and clearing a legacy manuscript through autosave and reload.
+- `tests/browser/writing-module.spec.js`: chapter creation, default Reading Mode, immediate navigation flush, reload persistence, active-edition isolation, empty-book picker, idle autosave, persistent chapter reordering, chapter deletion confirmation/scope/selection cleanup, in-place chapter file replacement and unsupported-file rejection, and clearing a legacy manuscript through autosave and reload.
+- `tests/unit/writing-module.test.js`: supported text upload parsing, HTML sanitisation, unsupported extension, empty-file and 5 MB limit validation.
 - Updated regressions: `tests/browser/foundation.spec.js`, `tests/browser/book-overview.spec.js` and `tests/browser/library.spec.js`.
 
 ## Verification
@@ -49,6 +51,16 @@ The final PR head `a082c9745efb13eeb4cb9e8e6bf4c2042e2a174a` passed the full acc
 - `npm run check`: passed
 - `npm run build`: passed
 - Regression coverage confirms that intentionally clearing a legacy manuscript persists as canonical `content: ""` while preserving the original legacy `text` field for recovery.
+
+## Follow-up — replace the current chapter from file
+
+- Release cache key: `20270102-module06-chapter-file-replace-1`.
+- The chapter editor accepts .txt, .md, .markdown, .html and .htm files up to 5 MB.
+- Selecting a file creates a local preview only; it does not modify the chapter.
+- Confirming replacement first flushes pending editor text, then revalidates the chapter's book/edition ownership and updates the same record's canonical `content`, word count and updated timestamp.
+- Chapter ID, title, order, bookId and editionId are preserved; no additional chapter is created.
+- HTML is reduced to plain text with script/style blocks removed. Binary Word/PDF/ODT files are not accepted by this text-upload action.
+- CI covers in-place replacement, cancel/confirm behaviour, existing record identity, sibling preservation and invalid file rejection.
 
 ## First-slice boundaries
 
