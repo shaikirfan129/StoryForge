@@ -49,17 +49,294 @@ function htmlToText(value) {
 }
 
 const MAX_CHAPTER_UPLOAD_BYTES = 5 * 1024 * 1024;
-const CHAPTER_UPLOAD_EXTENSIONS = new Set(['txt', 'md', 'markdown', 'html', 'htm']);
+const MAX_CHAPTER_UPLOAD_UNCOMPRESSED_BYTES = 20 * 1024 * 1024;
+const CHAPTER_UPLOAD_EXTENSIONS = new Set(['txt', 'md', 'markdown', 'html', 'htm', 'odt']);
+const ODT_TEXT_NAMESPACE = 'urn:oasis:names:tc:opendocument:xmlns:text:1.0';
+const ODT_MIMETYPE = 'application/vnd.oasis.opendocument.text';
+
+function decodeXmlEntities(value) {
+  return String(value ?? '').replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (match, entity) => {
+    const lower = entity.toLowerCase();
+    if (lower === 'amp') return '&';
+    if (lower === 'lt') return '<';
+    if (lower === 'gt') return '>';
+    if (lower === 'quot') return '"';
+    if (lower === 'apos') return "'";
+    const codePoint = lower.startsWith('#x')
+      ? Number.parseInt(lower.slice(2), 16)
+      : Number.parseInt(lower.slice(1), 10);
+    try {
+      return Number.isInteger(codePoint) && codePoint > 0 && codePoint <= 0x10ffff
+        ? String.fromCodePoint(codePoint)
+        : match;
+    } catch {
+      return match;
+    }
+  });
+}
+
+function odtParagraphsWithDom(xml) {
+  const documentXml = new DOMParser().parseFromString(xml, 'application/xml');
+  if (documentXml.getElementsByTagName('parsererror').length) {
+    throw new TypeError('The selected .odt file contains invalid OpenDocument XML.');
+  }
+
+  const blocks = Array.from(documentXml.getElementsByTagName('*'))
+    .filter(element => element.namespaceURI === ODT_TEXT_NAMESPACE &&
+      (element.localName === 'p' || element.localName === 'h'));
+  if (!blocks.length) throw new TypeError('The selected .odt file does not contain readable chapter text.');
+
+  function readInlineText(root) {
+    let value = '';
+    function visit(node) {
+      if (node.nodeType === 3 || node.nodeType === 4) {
+        value += node.nodeValue ?? '';
+        return;
+      }
+      if (node.nodeType !== 1) return;
+      if (node.namespaceURI === ODT_TEXT_NAMESPACE) {
+        if (node.localName === 's') {
+          const spaces = Number(node.getAttributeNS(ODT_TEXT_NAMESPACE, 'c') || 1);
+          value += ' '.repeat(Math.max(1, Math.min(10000, Number.isFinite(spaces) ? spaces : 1)));
+          return;
+        }
+        if (node.localName === 'tab') {
+          value += '\t';
+          return;
+        }
+        if (node.localName === 'line-break') {
+          value += '\n';
+          return;
+        }
+        if (node.localName === 'soft-page-break') return;
+      }
+      for (const child of node.childNodes) visit(child);
+    }
+    for (const child of root.childNodes) visit(child);
+    return value;
+  }
+
+  return blocks.map(readInlineText).map(value => value.replace(/\r\n?/g, '\n').trim()).filter(Boolean);
+}
+
+function odtParagraphsWithoutDom(xml) {
+  const tokens = xml.match(/<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<[^>]+>|[^<]+/g) ?? [];
+  const stack = [];
+  const paragraphs = [];
+  let current = null;
+
+  for (const token of tokens) {
+    if (token.startsWith('<!--') || token.startsWith('<?')) continue;
+    if (token.startsWith('<![CDATA[')) {
+      if (current) current.value += token.slice(9, -3);
+      continue;
+    }
+    if (token.startsWith('</')) {
+      const match = token.match(/^<\/\s*([A-Za-z_][\w:.-]*)\s*>$/);
+      if (!match) throw new TypeError('The selected .odt file contains malformed XML.');
+      const qualifiedName = match[1];
+      if (stack.pop() !== qualifiedName) throw new TypeError('The selected .odt file contains malformed XML.');
+      if (current?.qualifiedName === qualifiedName) {
+        paragraphs.push(current.value.replace(/\r\n?/g, '\n').trim());
+        current = null;
+      }
+      continue;
+    }
+    if (token.startsWith('<')) {
+      if (token.startsWith('<!')) throw new TypeError('The selected .odt file contains unsupported XML declarations.');
+      const match = token.match(/^<\s*([A-Za-z_][\w:.-]*)\b([\s\S]*?)\/?>$/);
+      if (!match) throw new TypeError('The selected .odt file contains malformed XML.');
+      const qualifiedName = match[1];
+      const localName = qualifiedName.split(':').pop();
+      const selfClosing = /\/\s*>$/.test(token);
+
+      if (current && localName === 's') {
+        const countMatch = token.match(/(?:^|\s)(?:[\w.-]+:)?c\s*=\s*(["'])(\d+)\1/);
+        const spaces = Math.max(1, Math.min(10000, Number(countMatch?.[2] ?? 1)));
+        current.value += ' '.repeat(spaces);
+      } else if (current && localName === 'tab') {
+        current.value += '\t';
+      } else if (current && localName === 'line-break') {
+        current.value += '\n';
+      } else if (localName === 'p' || localName === 'h') {
+        if (current) throw new TypeError('The selected .odt file contains nested paragraph markup.');
+        current = { qualifiedName, value: '' };
+        if (selfClosing) {
+          paragraphs.push('');
+          current = null;
+        }
+      }
+
+      if (!selfClosing) stack.push(qualifiedName);
+      continue;
+    }
+    if (current) current.value += decodeXmlEntities(token);
+  }
+
+  if (stack.length || current) throw new TypeError('The selected .odt file contains incomplete XML.');
+  const content = paragraphs.filter(Boolean);
+  if (!content.length) throw new TypeError('The selected .odt file does not contain readable chapter text.');
+  return content;
+}
+
+function odtXmlToText(xml) {
+  const normalizedXml = String(xml ?? '').replace(/^\uFEFF/, '');
+  if (!normalizedXml.trim() || /<!DOCTYPE/i.test(normalizedXml)) {
+    throw new TypeError('The selected .odt file contains invalid OpenDocument XML.');
+  }
+  const paragraphs = typeof DOMParser === 'function'
+    ? odtParagraphsWithDom(normalizedXml)
+    : odtParagraphsWithoutDom(normalizedXml);
+  return paragraphs.join('\n\n').trim();
+}
+
+async function inflateOdtEntry(compressedBytes) {
+  let decompressor;
+  try {
+    if (typeof DecompressionStream !== 'function') throw new Error('Unavailable');
+    decompressor = new DecompressionStream('deflate-raw');
+  } catch {
+    throw new Error('This browser cannot unpack compressed .odt files. Update to a recent browser and try again.');
+  }
+
+  const reader = new Blob([compressedBytes]).stream().pipeThrough(decompressor).getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_CHAPTER_UPLOAD_UNCOMPRESSED_BYTES) {
+        await reader.cancel();
+        throw new RangeError('The extracted ODT manuscript must be 20 MB or smaller.');
+      }
+      chunks.push(value);
+    }
+  } catch (error) {
+    if (error instanceof RangeError) throw error;
+    throw new TypeError('The selected .odt file contains a damaged compressed entry.');
+  }
+
+  const result = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    result.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return result;
+}
+
+async function readOdtZipEntry(archive, targetName) {
+  if (archive.byteLength < 22) throw new TypeError('The selected .odt file is not a valid OpenDocument archive.');
+  const view = new DataView(archive.buffer, archive.byteOffset, archive.byteLength);
+  const minimumOffset = Math.max(0, archive.byteLength - 22 - 0xffff);
+  let endRecordOffset = -1;
+
+  for (let offset = archive.byteLength - 22; offset >= minimumOffset; offset -= 1) {
+    if (view.getUint32(offset, true) === 0x06054b50 &&
+        offset + 22 + view.getUint16(offset + 20, true) === archive.byteLength) {
+      endRecordOffset = offset;
+      break;
+    }
+  }
+  if (endRecordOffset < 0) throw new TypeError('The selected .odt file is not a valid OpenDocument archive.');
+
+  if (view.getUint16(endRecordOffset + 4, true) !== 0 ||
+      view.getUint16(endRecordOffset + 6, true) !== 0 ||
+      view.getUint16(endRecordOffset + 8, true) !== view.getUint16(endRecordOffset + 10, true)) {
+    throw new TypeError('Multi-disk OpenDocument archives are not supported.');
+  }
+
+  const entryCount = view.getUint16(endRecordOffset + 10, true);
+  const directorySize = view.getUint32(endRecordOffset + 12, true);
+  const directoryOffset = view.getUint32(endRecordOffset + 16, true);
+  if (directoryOffset + directorySize > endRecordOffset) {
+    throw new TypeError('The selected .odt file has a damaged ZIP directory.');
+  }
+
+  let cursor = directoryOffset;
+  const decoder = new TextDecoder('utf-8');
+  for (let index = 0; index < entryCount; index += 1) {
+    if (cursor + 46 > archive.byteLength || view.getUint32(cursor, true) !== 0x02014b50) {
+      throw new TypeError('The selected .odt file has a damaged ZIP directory.');
+    }
+    const flags = view.getUint16(cursor + 8, true);
+    const compressionMethod = view.getUint16(cursor + 10, true);
+    const compressedSize = view.getUint32(cursor + 20, true);
+    const uncompressedSize = view.getUint32(cursor + 24, true);
+    const nameLength = view.getUint16(cursor + 28, true);
+    const extraLength = view.getUint16(cursor + 30, true);
+    const commentLength = view.getUint16(cursor + 32, true);
+    const localHeaderOffset = view.getUint32(cursor + 42, true);
+    const nameStart = cursor + 46;
+    const nextEntry = nameStart + nameLength + extraLength + commentLength;
+    if (nextEntry > archive.byteLength) throw new TypeError('The selected .odt file has a damaged ZIP directory.');
+    const name = decoder.decode(archive.subarray(nameStart, nameStart + nameLength));
+
+    if (name === targetName) {
+      if (flags & 0x1) throw new TypeError('Encrypted OpenDocument files are not supported.');
+      if (uncompressedSize > MAX_CHAPTER_UPLOAD_UNCOMPRESSED_BYTES) {
+        throw new RangeError('The extracted ODT manuscript must be 20 MB or smaller.');
+      }
+      if (localHeaderOffset + 30 > archive.byteLength ||
+          view.getUint32(localHeaderOffset, true) !== 0x04034b50) {
+        throw new TypeError('The selected .odt file has a damaged local ZIP entry.');
+      }
+      const localNameLength = view.getUint16(localHeaderOffset + 26, true);
+      const localExtraLength = view.getUint16(localHeaderOffset + 28, true);
+      const dataOffset = localHeaderOffset + 30 + localNameLength + localExtraLength;
+      if (dataOffset + compressedSize > archive.byteLength) {
+        throw new TypeError('The selected .odt file has an incomplete ZIP entry.');
+      }
+      const compressedBytes = archive.subarray(dataOffset, dataOffset + compressedSize);
+      let extracted;
+      if (compressionMethod === 0) extracted = compressedBytes.slice();
+      else if (compressionMethod === 8) extracted = await inflateOdtEntry(compressedBytes);
+      else throw new TypeError('The selected .odt file uses an unsupported ZIP compression method.');
+      if (extracted.byteLength !== uncompressedSize) {
+        throw new TypeError('The selected .odt file contains an incomplete ZIP entry.');
+      }
+      return extracted;
+    }
+    cursor = nextEntry;
+  }
+  return null;
+}
+
+async function readOdtUpload(file) {
+  const archive = new Uint8Array(await file.arrayBuffer());
+  const mimeEntry = await readOdtZipEntry(archive, 'mimetype');
+  if (!mimeEntry || new TextDecoder('utf-8', { fatal: true }).decode(mimeEntry).trim() !== ODT_MIMETYPE) {
+    throw new TypeError('The selected file is not a valid OpenDocument Text (.odt) document.');
+  }
+  const contentXml = await readOdtZipEntry(archive, 'content.xml');
+  if (!contentXml) throw new TypeError('The selected .odt file is missing its content.xml manuscript.');
+  let xml;
+  try {
+    xml = new TextDecoder('utf-8', { fatal: true }).decode(contentXml);
+  } catch {
+    throw new TypeError('The selected .odt file contains unreadable text encoding.');
+  }
+  return odtXmlToText(xml);
+}
 
 export async function readChapterUpload(file) {
-  if (!file || typeof file.name !== 'string' || typeof file.text !== 'function') {
+  if (!file || typeof file.name !== 'string' ||
+      (typeof file.text !== 'function' && typeof file.arrayBuffer !== 'function')) {
     throw new TypeError('Choose a readable chapter file.');
   }
 
   const fileName = file.name.trim();
   const extension = fileName.split('.').pop()?.toLocaleLowerCase() ?? '';
   if (!CHAPTER_UPLOAD_EXTENSIONS.has(extension)) {
-    throw new TypeError('Unsupported chapter file. Choose a .txt, .md, .markdown, .html or .htm file.');
+    throw new TypeError('Unsupported chapter file. Choose a .txt, .md, .markdown, .html, .htm or .odt file.');
+  }
+  if (extension === 'odt' && typeof file.arrayBuffer !== 'function') {
+    throw new TypeError('Choose a readable OpenDocument (.odt) file.');
+  }
+  if (extension !== 'odt' && typeof file.text !== 'function') {
+    throw new TypeError('Choose a readable text, Markdown or HTML chapter file.');
   }
 
   const size = Number(file.size);
@@ -67,11 +344,12 @@ export async function readChapterUpload(file) {
     throw new RangeError('Chapter files must be 5 MB or smaller.');
   }
 
-  let content = String(await file.text())
-    .replace(/^\uFEFF/, '')
-    .replace(/\r\n?/g, '\n');
+  let content = extension === 'odt'
+    ? await readOdtUpload(file)
+    : String(await file.text()).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
   if (extension === 'html' || extension === 'htm') content = htmlToText(content);
-  if (!content.trim()) throw new TypeError('The selected chapter file is empty.');
+  content = content.replace(/\r\n?/g, '\n').trim();
+  if (!content) throw new TypeError('The selected chapter file is empty.');
 
   return Object.freeze({
     fileName: fileName.slice(0, 255),
@@ -218,9 +496,9 @@ function renderChapterReplacementPanel(state) {
   return [
     '<section class="writing-import-panel" aria-label="Replace chapter from file">',
     '<div class="writing-import-panel__heading"><strong>Replace chapter from file</strong>',
-    '<p>Upload a .txt, .md, .markdown, .html or .htm file. This replaces the current manuscript only; the chapter title and position stay the same.</p></div>',
+    '<p>Upload a .txt, .md, .markdown, .html, .htm or .odt file. This replaces the current manuscript only; the chapter title and position stay the same.</p></div>',
     '<label class="writing-import-panel__picker">Choose chapter file',
-    '<input type="file" data-writing-replacement accept=".txt,.md,.markdown,.html,.htm,text/plain,text/markdown,text/html" aria-label="Choose replacement chapter file">',
+    '<input type="file" data-writing-replacement accept=".txt,.md,.markdown,.html,.htm,.odt,text/plain,text/markdown,text/html,application/vnd.oasis.opendocument.text" aria-label="Choose replacement chapter file">',
     '</label>',
     replacement ? [
       '<div class="writing-import-panel__preview" role="region" aria-label="Replacement file preview">',

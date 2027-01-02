@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
 async function openBookInChapters(page, title) {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -300,6 +301,64 @@ test('replaces the open chapter from an uploaded file without creating another c
   expect(after.current.wordCount).toBe(12);
   expect(after.countForBook).toBe(2);
   expect(after.kept.title).toBe('Chapter To Preserve');
+});
+
+
+test('replaces the open chapter from an uploaded ODT document', async ({ page }) => {
+  await openBookInChapters(page, 'OpenDocument Replacement Book');
+  await createChapter(page, 'ODT Chapter');
+  await page.getByRole('button', { name: /Write/ }).click();
+  const editor = page.locator('[data-writing-editor]');
+  await editor.fill('Old ODT chapter draft.');
+  await expect(page.locator('[data-save-status]')).toHaveText('Saved', { timeout: 5000 });
+
+  const before = await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const chapter = (await storage.repository('chapters').getAll()).find(item => item.title === 'ODT Chapter');
+    const identity = { id: chapter.id, bookId: chapter.bookId, editionId: chapter.editionId, order: chapter.order };
+    await storage.close();
+    return identity;
+  });
+
+  const odt = readFileSync(new URL('../fixtures/sample-chapter.odt', import.meta.url));
+  await page.getByLabel('Choose replacement chapter file').setInputFiles({
+    name: 'replacement.odt',
+    mimeType: 'application/vnd.oasis.opendocument.text',
+    buffer: odt,
+  });
+  await expect(page.getByRole('region', { name: 'Replacement file preview' })).toBeVisible();
+  await expect(page.getByText('replacement.odt')).toBeVisible();
+
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: 'Replace current chapter' }).click();
+  const expected = 'Chapter Six\n\nA new beginning.\n\nShe said:   “Hello.”\nThen left.\n\nFinal paragraph.';
+  await expect(editor).toHaveValue(expected);
+  await expect(page.getByText(/Replaced the manuscript in "ODT Chapter"/)).toBeVisible();
+
+  const after = await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const records = await storage.repository('chapters').getAll();
+    const chapter = records.find(item => item.title === 'ODT Chapter');
+    const result = {
+      id: chapter.id,
+      bookId: chapter.bookId,
+      editionId: chapter.editionId,
+      order: chapter.order,
+      content: chapter.content,
+      wordCount: chapter.wordCount,
+      chapterCount: records.filter(item => item.bookId === chapter.bookId && item.editionId === chapter.editionId).length,
+    };
+    await storage.close();
+    return result;
+  });
+  expect(after).toEqual({
+    ...before,
+    content: expected,
+    wordCount: 12,
+    chapterCount: 1,
+  });
 });
 
 test('rejects unsupported chapter upload files without changing the open chapter', async ({ page }) => {

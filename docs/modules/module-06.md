@@ -17,7 +17,7 @@ The module consumes the selected-book contract from Module 03 and the active-edi
 - Show a searchable chapter list with word totals and saved order; let the author move a chapter up or down.
 - Allow permanent deletion of an individual chapter from the active book and edition, with an explicit confirmation step.
 - Open a selected chapter in Reading Mode by default.
-- Replace the currently open chapter's manuscript from a local .txt, .md, .markdown, .html or .htm file without creating a new chapter.
+- Replace the currently open chapter's manuscript from a local .txt, .md, .markdown, .html, .htm or .odt file without creating a new chapter.
 - Provide an explicit Writing Mode with a mobile-friendly text editor, Unicode word count and save status.
 - Autosave manuscript edits after a short idle interval and flush them before route navigation or active-edition changes.
 - Remember the selected chapter independently for each book and edition on the current device.
@@ -55,7 +55,7 @@ Legacy chapter data may store manuscript text in `text`, `body`, `manuscript`, `
 
 When a legacy chapter is edited, Module 06 writes the new plain text to `content` and leaves its original legacy field untouched. The first writing-mode slice is plain text; it does not claim to preserve rich-text formatting on editing.
 
-The editor buffer must not be silently discarded. A failed save blocks route navigation or an edition switch and leaves the text in the editor for retry. File replacement is previewed before confirmation, limited to 5 MB text-based files, and updates only the currently open chapter's canonical content and word count. The existing chapter ID, title, order, book and edition relationships remain unchanged. HTML uploads are converted to plain text with script and style blocks removed. Chapter deletion requires explicit confirmation, flushes any pending editor save, verifies stored book and edition ownership again, and removes only that chapter record. Deleting the currently selected chapter clears its saved selection preference.
+The editor buffer must not be silently discarded. A failed save blocks route navigation or an edition switch and leaves the text in the editor for retry. File replacement is previewed before confirmation, limited to 5 MB uploaded files (with extracted ODT content capped at 20 MB), and updates only the currently open chapter's canonical content and word count. The existing chapter ID, title, order, book and edition relationships remain unchanged. HTML uploads are converted to plain text with script and style blocks removed. ODT uploads are unpacked from their ZIP container and their text paragraphs/headings are converted to plain text; rich formatting is not retained. Chapter deletion requires explicit confirmation, flushes any pending editor save, verifies stored book and edition ownership again, and removes only that chapter record. Deleting the currently selected chapter clears its saved selection preference.
 
 ## Boundaries
 
@@ -67,7 +67,7 @@ Module 06 does not own book metadata, edition metadata, Story Bible, Notes, Plan
 - [x] Empty books and empty editions show a useful state without creating a chapter automatically.
 - [x] Creating a chapter requires a non-empty title and saves both bookId and editionId.
 - [x] Opening a chapter starts in Reading Mode.
-- [x] An uploaded text/Markdown/HTML file can replace the open chapter after preview and confirmation, preserving its identity, title, order and book/edition links.
+- [x] An uploaded text/Markdown/HTML/ODT file can replace the open chapter after preview and confirmation, preserving its identity, title, order and book/edition links.
 - [x] Switching to Writing Mode edits the selected chapter and updates its word count.
 - [x] Autosave persists edits after the idle interval.
 - [x] Navigating away immediately after typing flushes the pending buffer before the route changes.

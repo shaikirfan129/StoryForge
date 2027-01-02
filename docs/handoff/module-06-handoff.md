@@ -11,7 +11,7 @@
 - Registered the writing module after Library and Edition Management in application bootstrap and exposed it as `runtime.writing`.
 - Added an active-book and active-edition scoped chapter list with title search, word totals and persisted order.
 - Added a per-chapter Delete action with native confirmation, ownership revalidation, pending-save flush and active-selection cleanup. Deletion is permanent and scoped to the current book/edition.
-- Added **Replace chapter from file** inside the open chapter editor for .txt, .md, .markdown, .html and .htm uploads. It previews the selected file, requires confirmation, flushes pending edits, and replaces the existing record's manuscript in place while preserving its ID, title, order and book/edition links.
+- Added **Replace chapter from file** inside the open chapter editor for .txt, .md, .markdown, .html, .htm and .odt uploads. It previews the selected file, requires confirmation, flushes pending edits, and replaces the existing record's manuscript in place while preserving its ID, title, order and book/edition links.
 - Added explicit chapter creation with a required title, chapter title editing, and move-up/move-down ordering.
 - Opened selected chapters in Reading Mode by default; added a separate mobile-friendly plain-text Writing Mode.
 - Added Unicode-aware word counting, live word-count feedback and idle autosave.
@@ -55,12 +55,12 @@ The final PR head `a082c9745efb13eeb4cb9e8e6bf4c2042e2a174a` passed the full acc
 ## Follow-up — replace the current chapter from file
 
 - Release cache key: `20270102-module06-chapter-file-replace-1`.
-- The chapter editor accepts .txt, .md, .markdown, .html and .htm files up to 5 MB.
+- The chapter editor accepts .txt, .md, .markdown, .html, .htm and .odt files up to 5 MB.
 - Selecting a file creates a local preview only; it does not modify the chapter.
 - Confirming replacement first flushes pending editor text, then revalidates the chapter's book/edition ownership and updates the same record's canonical `content`, word count and updated timestamp.
 - Chapter ID, title, order, bookId and editionId are preserved; no additional chapter is created.
-- HTML is reduced to plain text with script/style blocks removed. Binary Word/PDF/ODT files are not accepted by this text-upload action.
-- CI covers in-place replacement, cancel/confirm behaviour, existing record identity, sibling preservation and invalid file rejection.
+- HTML is reduced to plain text with script/style blocks removed. ODT files are unpacked as ZIP archives and text paragraphs/headings are extracted from content.xml; styling, images and page layout are not retained. DOCX and PDF remain unsupported.
+- CI covers in-place replacement, cancel/confirm behaviour, existing record identity, sibling preservation, real ODT extraction, malformed archive rejection and unsupported file rejection.
 
 ## First-slice boundaries
 
