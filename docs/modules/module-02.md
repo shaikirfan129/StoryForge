@@ -11,13 +11,14 @@ Module 02 provides the central persistence boundary for every feature module. In
 ## Responsibilities
 
 - Own the versioned IndexedDB schema and database lifecycle.
-- Provide repositories for books, series, chapters, editions and Story Bible records.
+- Provide repositories for books, series, chapters, editions, Story Bible entries, AI review proposals and canon revisions.
 - Validate shared entity contracts without discarding module-owned fields.
 - Preserve data across page reloads and compatible application updates.
 - Migrate supported legacy `localStorage` formats without destructively deleting the source values.
 - Quarantine malformed or incomplete legacy values for recovery.
 - Export and restore a versioned JSON backup.
 - Detect duplicate IDs on restore and remap IDs and relationships by default.
+- Provide validated multi-store atomic batch writes for workflows that update canon and its audit history together.
 - Keep API credentials in a separate encrypted local vault, outside story backups.
 - Expose shared services through the Module 01 runtime.
 
@@ -28,7 +29,7 @@ The implementation lives under `src/storage/`:
 - `constants.js`: database, store and backup identifiers.
 - `database.js`: IndexedDB open/upgrade lifecycle and indexes.
 - `repository.js`: validated CRUD repository contract.
-- `storage-service.js`: lazy database provider, repositories and metadata access.
+- `storage-service.js`: lazy database provider, repositories, metadata access and validated `batchWrite({ puts, deletes })` transactions.
 - `validation.js`: entity and backup envelope validation.
 - `migration.js`: non-destructive legacy localStorage and previous IndexedDB library migration, nested record normalization and recovery quarantine.
 - `backup.js`: versioned export/import and relationship-aware duplicate handling.
@@ -62,12 +63,14 @@ Entity records use a stable string `id`. The shared minimum fields are:
 - `chapters`: `id`, `bookId`, `title`.
 - `editions`: `id`, `bookId`, `title`.
 - `storyBible`: `id`, `bookId`.
+- `storyBibleProposals`: `id`, `bookId`, `sourceChapterId`, `kind`, `title`, `status`.
+- `storyBibleRevisions`: `id`, `bookId`, `targetEntryId`, `action`.
 
 Additional properties are preserved. Later feature modules own their domain-specific fields and should document them in their own module specifications.
 
 ## Database and schema versioning
 
-The application database is `storyforge-data`, schema version **2**. It contains entity stores plus `recovery` and `metadata`. Indexes support series and book relationships and update-time queries. Version 2 upgrades the previous StoryForge schema, which used a single `records` object store. The upgrade creates the new stores and deliberately preserves `records` for compatibility; this module does not delete the legacy store.
+The application database is `storyforge-data`, schema version **4**. It contains books, series, chapters, editions, Story Bible entries, Story Bible maintenance proposals, Story Bible revisions, `recovery` and `metadata`. Indexes support book, edition, proposal status, source-chapter, target-entry and update-time queries. Version 2 upgraded the previous StoryForge schema, which used a single `records` object store; version 4 adds the two Module 09 stores without deleting or recreating existing stores. The upgrade deliberately preserves `records` for compatibility.
 
 Schema changes must increment `DATABASE_VERSION` and add an explicit, forward-only `onupgradeneeded` migration. Never delete or recreate an existing store to make a schema change. New migrations must be covered by an upgrade test using a prior-version database fixture.
 
@@ -111,12 +114,12 @@ The backup envelope is:
 
 Backups include story entities only. They exclude recovery payloads, internal metadata, API keys and vault encryption material.
 
-Import validates the envelope and every record before writing. Writes for all five entity stores occur in one IndexedDB read/write transaction. Duplicate IDs are handled by the `duplicateIds` option:
+Import validates the envelope and every record before writing. Writes for all seven entity stores occur in one IndexedDB read/write transaction. Duplicate IDs are handled by the `duplicateIds` option:
 - `remap` (default): assign a new ID and rewrite known references such as `seriesId` and `bookId`.
 - `skip`: retain the existing record and skip the incoming record with the colliding ID.
 - `overwrite`: replace the existing record with the imported record.
 
-Duplicate IDs inside a single backup are rejected because their references are ambiguous. Missing referenced books or series abort the restore transaction; no partial writes are committed. Story Bible relationships are typed references between entries in the same book; restore remaps their target IDs when duplicate Story Bible records are remapped and rejects missing, self or cross-book targets before committing.
+Duplicate IDs inside a single backup are rejected because their references are ambiguous. Missing referenced books or series abort the restore transaction; no partial writes are committed. Story Bible relationships are typed references between entries in the same book; restore remaps their target IDs when duplicate Story Bible records are remapped and rejects missing, self or cross-book targets before committing. Module 09 proposal and revision records are included in the same backup envelope; restore remaps their source chapter, target canon, proposal and revision IDs, including evidence references and before/after snapshots.
 
 ## API-key vault and security boundary
 
@@ -130,16 +133,17 @@ This is local browser-side encryption, not a promise of protection against malic
 - [x] Entity validation and schema version contract are covered by tests.
 - [x] Legacy migration is idempotent, preserves original localStorage and the previous `records` store, and normalizes nested chapters, editions and Story Bible data.
 - [x] Malformed and incomplete legacy records are recoverable from the recovery store.
-- [x] Versioned JSON exports include all five entity collections and exclude secrets.
-- [x] Restore handles duplicate IDs and rewrites record relationships.
+- [x] Versioned JSON exports include the seven story/audit entity collections and exclude secrets.
+- [x] Restore handles duplicate IDs and rewrites record, proposal, snapshot and revision relationships.
 - [x] Invalid imports fail before writes; valid imports commit atomically.
+- [x] `batchWrite` validates every operation before opening one read/write transaction, so Story Bible approval and its revision audit can be committed together.
 - [x] API keys are encrypted in the separate vault, can be saved/read/removed, and the previous plaintext OpenRouter key is migrated and verified before legacy cleanup.
 - [x] Module 01 exposes the single shared storage and credential services.
 - [x] Latest-head compatibility PR CI run #50 (`52899636765`) passed: 28 unit tests, 28 mobile Chromium browser tests, 3 static-host tests, syntax checks and production build.
 
 ## Boundaries
 
-Module 02 does not implement book/series screens, manuscript editing, Story Bible authoring UI, conflict-free multi-device sync, cloud backups, encryption of all manuscript data, background sync, service-worker caching, Capacitor or Android Keystore. Modules 03–07 consume the public storage contract to build feature workflows.
+Module 02 does not implement book/series screens, manuscript editing, Story Bible authoring UI, conflict-free multi-device sync, cloud backups, encryption of all manuscript data, background sync, service-worker caching, Capacitor or Android Keystore. Modules 03–09 consume the public storage contract to build feature workflows.
 
 
 ## Merge and verification record

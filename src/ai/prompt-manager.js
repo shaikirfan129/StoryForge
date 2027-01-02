@@ -13,6 +13,15 @@ const TEMPLATES = Object.freeze({
   'edit-manuscript': 'Edit only the supplied manuscript scope. Preserve the author’s meaning and voice; explain material changes when useful.',
   brainstorm: 'Offer distinct creative possibilities. Label new ideas as suggestions, not established canon.',
   'canon-check': 'Check the request or manuscript against the supplied Story Bible. Identify supporting facts, contradictions and unresolved details without resolving canon on the author’s behalf.',
+  'story-bible-maintenance': [
+    'You are analysing one selected manuscript chapter against the supplied Story Bible.',
+    'Return one JSON object and no Markdown fences, prose introduction or conclusion. Shape: {"summary":"...","proposals":[{"kind":"new-entry|update-entry|contradiction|continuity-error","targetEntryId":"existing entry id or null","section":"one of the 12 Story Bible section ids","title":"short finding title","claim":"one factual claim","summary":"why this needs author review","confidence":0.0,"canonComparison":"what existing canon supports or conflicts","evidence":[{"quote":"an exact contiguous excerpt copied verbatim from the supplied chapter","explanation":"why this excerpt supports the claim"}],"proposedChange":null}]}',
+    'For a create or update suggestion, proposedChange must be an object with section, optional title, description, structuredFields object, tags array and relationships array of {"targetEntryId":"existing same-book entry id","type":"relationship"}. Do not invent target IDs. Set proposedChange to null for findings that do not safely suggest a structured canon edit.',
+    'Only use exact quotations that appear verbatim in the supplied chapter. If no exact excerpt supports a point, omit it. Every proposal must include at least one exact, contiguous quote. Never use general knowledge as evidence.',
+    'Compare names, dates, ages, locations, relationships, timelines, rules, powers, events and previously established facts. Distinguish direct contradictions from ambiguity, intentional mystery, alternate continuity and missing information.',
+    'Do not infer that a provisional or disputed entry is confirmed. Do not promote any entry to canon. New entries should remain provisional. Never claim that this analysis has changed the Story Bible.',
+    'Return no more than 20 high-value proposals. Do not repeat the same issue. Do not invent facts to fill JSON fields.',
+  ].join(' '),
 });
 
 export function createPromptManager() {

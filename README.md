@@ -13,7 +13,7 @@ StoryForge is being rebuilt from a clean repository, one verified module at a ti
 - Navigation shell: Home, Library, AI and Account bottom tabs
 - Visual direction: black surfaces with electric-blue accents
 - Architecture: JavaScript ES modules and Vite
-- Persistence: version 3 IndexedDB repositories, legacy localStorage/IndexedDB migration and recovery, versioned JSON backups, and a separate encrypted local API-key vault (Module 02 complete)
+- Persistence: version 4 IndexedDB repositories, legacy localStorage/IndexedDB migration and recovery, versioned JSON backups, and a separate encrypted local API-key vault (Module 02 complete)
 - Completed: **Module 03 — Library Management** (PR #36; 28 unit, 35 mobile browser and 5 static-host tests passed)
 - Completed: **Module 04 — Book Overview** (PR #37; 31 unit, 41 mobile browser and 5 static-host tests passed)
 - Completed: **Module 05 — Edition Management** (PR #38; 34 unit, 47 mobile browser and 5 static-host tests passed)
@@ -21,12 +21,12 @@ StoryForge is being rebuilt from a clean repository, one verified module at a ti
 - Completed and merged: **Module 07 — Story Bible** ([feature PR #42](https://github.com/shaikirfan129/StoryForge/pull/42), audit fix [PR #43](https://github.com/shaikirfan129/StoryForge/pull/43), latest fix merge `ef4702c2ca489b4bdafe69d184e26aad756d68c1`); post-merge CI passed 48 unit, 59 mobile Chromium and 6 static-host tests, syntax check and production build (run #141). GitHub Pages build/deploy succeeded (run #134). Includes the 12-section book-scoped canon workspace, structured entries, typed relationships, canon states, note-safe reference editing, search and backup relationship remapping. Release cache: `20270102-module07-story-bible-2`.
 - Startup recovery hardening merged in [PR #40](https://github.com/shaikirfan129/StoryForge/pull/40): wait for async module initialization, show startup errors, and verify raw-static Pages behavior (40 unit, 53 mobile Chromium and 6 static-host tests passed on the fix).
 - Startup cache-coherence fix merged in [PR #41](https://github.com/shaikirfan129/StoryForge/pull/41): the entry point, bootstrap and all four core feature-module imports share `20270101-module06-startup-3`. PR and post-merge CI passed (40 unit, 53 mobile Chromium and 6 static-host tests); GitHub Pages build and deploy succeeded.
-- AI provider direction: OpenRouter (Modules 08 and 17)
+- Completed: **Module 08 — Vihaan AI Architecture** ([PR #44](https://github.com/shaikirfan129/StoryForge/pull/44), audit hardening [PR #45](https://github.com/shaikirfan129/StoryForge/pull/45)); the shared Vihaan/Forge/SFIE/Prompt Manager/Model Manager pipeline is in place.\n- In progress: **Module 09 — Vihaan Story Bible Maintenance**; evidence-verified proposals, author approval/rejection, canon revision history and guarded reversals.\n- AI provider direction: OpenRouter (Modules 08 and 17)
 - Future Android packaging: Capacitor, after the web application is fully developed and verified
 
 The shell includes preview destinations and Coming Soon states. These are navigation and layout scaffolds, not claims that the underlying writing, storage or AI features are implemented.
 
-- Next milestone: **Module 08 — Vihaan AI Architecture**
+- Next milestone: **Module 09 — Vihaan Story Bible Maintenance**
 
 ## Development
 
@@ -49,7 +49,7 @@ npx playwright install chromium
 
 ## Architecture
 
-See [Module 00 specification](docs/modules/module-00.md), [Module 00 handoff](docs/handoff/module-00-handoff.md), [Module 01 specification](docs/modules/module-01.md), [Module 01 handoff](docs/handoff/module-01-handoff.md), [Module 02 specification](docs/modules/module-02.md), [Module 02 handoff](docs/handoff/module-02-handoff.md), [Module 03 specification](docs/modules/module-03.md), [Module 03 handoff](docs/handoff/module-03-handoff.md), [Module 04 specification](docs/modules/module-04.md), [Module 04 handoff](docs/handoff/module-04-handoff.md), [Module 05 specification](docs/modules/module-05.md), [Module 05 handoff](docs/handoff/module-05-handoff.md), [Module 06 specification](docs/modules/module-06.md), [Module 06 handoff](docs/handoff/module-06-handoff.md), [Module 07 specification](docs/modules/module-07.md), [Module 07 handoff](docs/handoff/module-07-handoff.md), and [architecture decisions](docs/architecture/decisions.md).
+See [Module 00 specification](docs/modules/module-00.md), [Module 00 handoff](docs/handoff/module-00-handoff.md), [Module 01 specification](docs/modules/module-01.md), [Module 01 handoff](docs/handoff/module-01-handoff.md), [Module 02 specification](docs/modules/module-02.md), [Module 02 handoff](docs/handoff/module-02-handoff.md), [Module 03 specification](docs/modules/module-03.md), [Module 03 handoff](docs/handoff/module-03-handoff.md), [Module 04 specification](docs/modules/module-04.md), [Module 04 handoff](docs/handoff/module-04-handoff.md), [Module 05 specification](docs/modules/module-05.md), [Module 05 handoff](docs/handoff/module-05-handoff.md), [Module 06 specification](docs/modules/module-06.md), [Module 06 handoff](docs/handoff/module-06-handoff.md), [Module 07 specification](docs/modules/module-07.md), [Module 07 handoff](docs/handoff/module-07-handoff.md), [Module 08 specification](docs/modules/module-08.md), [Module 08 handoff](docs/handoff/module-08-handoff.md), [Module 09 specification](docs/modules/module-09.md), [Module 09 handoff](docs/handoff/module-09-handoff.md), and [architecture decisions](docs/architecture/decisions.md).
 
 ## Development rules
 

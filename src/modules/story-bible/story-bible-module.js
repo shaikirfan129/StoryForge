@@ -350,6 +350,7 @@ function renderStoryBible(state) {
   return [
     renderHeading(state.book.title + ' · Story Bible', 'Maintain the facts, people and rules that make this story consistent.'),
     state.notice ? '<p class="story-bible-notice" role="status">' + esc(state.notice) + '</p>' : '',
+    '<section class="story-bible-maintenance-entry"><div><strong>Vihaan Story Bible Maintenance</strong><p>Review manuscript discoveries, contradictions and continuity checks. Your approval is required before canon changes.</p></div><button type="button" class="button button--quiet" data-route="story-bible-maintenance">Open maintenance</button></section>',
     '<section class="story-bible-summary"><div><strong>' + state.entries.length + '</strong><span>entries</span></div>',
     '<div><strong>' + canonCount + '</strong><span>canon</span></div><div><strong>' + provisionalCount + '</strong><span>provisional</span></div></section>',
     renderSectionNavigation(state),
@@ -534,7 +535,22 @@ export function createStoryBibleModule({
       createdAt: existing?.createdAt ?? now(),
       updatedAt: now(),
     };
-    await repository.put(record);
+    const revision = {
+      id: createId(cryptoRef),
+      bookId: state.book.id,
+      targetEntryId: id,
+      action: existing ? 'updated' : 'created',
+      beforeSnapshot: existing ? structuredClone(existing) : null,
+      afterSnapshot: structuredClone(record),
+      source: 'manual',
+      createdAt: now(),
+    };
+    await storage.batchWrite({
+      puts: [
+        { storeName: 'storyBible', record },
+        { storeName: 'storyBibleRevisions', record: revision },
+      ],
+    });
     state.editor = null;
     state.notice = existing ? 'Canon record updated.' : 'Canon record created.';
     state.searchQuery = '';
@@ -546,15 +562,45 @@ export function createStoryBibleModule({
     if (!state.book || library.getActiveBookId() !== state.book.id) {
       throw new Error('The selected book changed. Reopen its Story Bible before deleting an entry.');
     }
-    const record = state.entries.find(item => item.id === id);
-    if (!record) throw new Error('This Story Bible entry is no longer available.');
-    for (const other of state.entries) {
+    const record = await repository.get(id);
+    if (!record || record.bookId !== state.book.id) {
+      throw new Error('This Story Bible entry no longer belongs to the selected book.');
+    }
+    const currentEntries = (await repository.getAll()).filter(item => item.bookId === state.book.id);
+    const puts = [];
+    const deletes = [{ storeName: 'storyBible', id }];
+    const revisions = [];
+    for (const other of currentEntries) {
       const relationships = (other.relationships ?? []).filter(item => item.targetId !== id);
       if (relationships.length !== (other.relationships ?? []).length) {
-        await repository.put({ ...other, relationships, updatedAt: now() });
+        const updated = { ...other, relationships, updatedAt: now() };
+        puts.push({ storeName: 'storyBible', record: updated });
+        revisions.push({
+          id: createId(cryptoRef),
+          bookId: state.book.id,
+          targetEntryId: other.id,
+          action: 'updated',
+          beforeSnapshot: structuredClone(other),
+          afterSnapshot: structuredClone(updated),
+          source: 'manual-delete-link-cleanup',
+          createdAt: now(),
+        });
       }
     }
-    await repository.delete(id);
+    revisions.push({
+      id: createId(cryptoRef),
+      bookId: state.book.id,
+      targetEntryId: id,
+      action: 'deleted',
+      beforeSnapshot: structuredClone(record),
+      afterSnapshot: null,
+      source: 'manual',
+      createdAt: now(),
+    });
+    await storage.batchWrite({
+      puts: [...puts, ...revisions.map(revision => ({ storeName: 'storyBibleRevisions', record: revision }))],
+      deletes,
+    });
     if (state.editor?.record?.id === id) state.editor = null;
     state.notice = 'Entry deleted. Links to it were removed from the other canon records.';
     await refresh();

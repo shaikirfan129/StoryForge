@@ -32,9 +32,65 @@ test('uses a versioned IndexedDB schema and rejects incomplete records', async (
     await storage.close();
     return { version: database.version, stores, expected: DATA_STORES, rejected };
   }, name);
-  expect(result.version).toBe(3);
+  expect(result.version).toBe(4);
   expect(result.stores).toEqual(expect.arrayContaining(['books', 'series', 'chapters', 'editions', 'storyBible', 'recovery', 'metadata']));
   expect(result.rejected).toBe(true);
+  await deleteDatabase(page, name);
+});
+
+
+test('stores proposals, canon records and revisions in one validated Module 09 batch', async ({ page }) => {
+  const name = await createDatabase(page, 'storyforge-module09-batch');
+  const result = await page.evaluate(async name => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService({ databaseName: name });
+    const proposal = {
+      id: 'proposal-1', bookId: 'book-1', sourceChapterId: 'chapter-1',
+      kind: 'new-entry', title: 'Mira Khan', status: 'pending',
+    };
+    const entry = {
+      id: 'entry-1', bookId: 'book-1', section: 'characters', title: 'Mira Khan',
+      canonStatus: 'provisional',
+    };
+    const revision = {
+      id: 'revision-1', bookId: 'book-1', targetEntryId: 'entry-1', action: 'created',
+      beforeSnapshot: null, afterSnapshot: entry,
+    };
+    await storage.batchWrite({
+      puts: [
+        { storeName: 'storyBibleProposals', record: proposal },
+        { storeName: 'storyBible', record: entry },
+        { storeName: 'storyBibleRevisions', record: revision },
+      ],
+    });
+    let invalidRejected = false;
+    try {
+      await storage.batchWrite({
+        puts: [
+          { storeName: 'storyBible', record: { id: 'entry-2', bookId: 'book-1', title: 'Must not partially write' } },
+          { storeName: 'storyBibleRevisions', record: { id: 'revision-2', bookId: 'book-1', targetEntryId: 'entry-2', action: 'unrecognised' } },
+        ],
+      });
+    } catch { invalidRejected = true; }
+    const entries = await storage.repository('storyBible').getAll();
+    const proposals = await storage.repository('storyBibleProposals').getAll();
+    const revisions = await storage.repository('storyBibleRevisions').getAll();
+    const database = await storage.open();
+    const snapshot = {
+      version: database.version,
+      proposals: proposals.map(item => item.id),
+      entries: entries.map(item => item.id),
+      revisions: revisions.map(item => item.id),
+      invalidRejected,
+    };
+    await storage.close();
+    return snapshot;
+  }, name);
+  expect(result.version).toBe(4);
+  expect(result.proposals).toEqual(['proposal-1']);
+  expect(result.entries).toEqual(['entry-1']);
+  expect(result.revisions).toEqual(['revision-1']);
+  expect(result.invalidRejected).toBe(true);
   await deleteDatabase(page, name);
 });
 
@@ -117,7 +173,7 @@ test('upgrades the previous StoryForge records database and migrates nested book
     return output;
   }, name);
 
-  expect(result.dbVersion).toBe(3);
+  expect(result.dbVersion).toBe(4);
   expect(result.hasLegacyRecordsStore).toBe(true);
   expect(result.bookTitle).toBe('IndexedDB Legacy Novel');
   expect(result.hasNestedChapters).toBe(false);
@@ -310,41 +366,106 @@ test('versioned restore remaps duplicate ids and keeps imported relationships in
     const source = createStorageService({ databaseName: sourceName });
     await source.repository('series').put({ id: 'series-1', title: 'Series One' });
     await source.repository('books').put({ id: 'book-1', title: 'Book One', seriesId: 'series-1' });
+    const canon = { id: 'bible-1', bookId: 'book-1', canon: { tone: 'quiet' } };
     await source.repository('chapters').put({ id: 'chapter-1', title: 'Chapter One', bookId: 'book-1' });
     await source.repository('editions').put({ id: 'edition-1', title: 'English', bookId: 'book-1' });
-    await source.repository('storyBible').put({ id: 'bible-1', bookId: 'book-1', canon: { tone: 'quiet' } });
+    await source.repository('storyBible').put(canon);
+    await source.repository('storyBibleProposals').put({
+      id: 'proposal-1', bookId: 'book-1', sourceChapterId: 'chapter-1',
+      targetEntryId: 'bible-1', kind: 'update-entry', title: 'Update canon',
+      status: 'pending', baseSnapshot: canon, proposedRecord: { ...canon, canon: { tone: 'dark' } },
+      evidence: [{ chapterId: 'chapter-1', quote: 'The sky turned dark.' }],
+    });
+    await source.repository('storyBibleRevisions').put({
+      id: 'revision-1', bookId: 'book-1', targetEntryId: 'bible-1',
+      sourceChapterId: 'chapter-1', proposalId: 'proposal-1', action: 'created',
+      beforeSnapshot: null, afterSnapshot: canon,
+      evidence: [{ chapterId: 'chapter-1', quote: 'The sky turned dark.' }],
+    });
+    await source.repository('storyBibleRevisions').put({
+      id: 'revision-2', bookId: 'book-1', targetEntryId: 'bible-1',
+      sourceChapterId: 'chapter-1', proposalId: 'proposal-1', action: 'reverted',
+      beforeSnapshot: canon, afterSnapshot: null, revertsRevisionId: 'revision-1',
+      evidence: [{ chapterId: 'chapter-1', quote: 'The sky turned dark.' }],
+    });
     const backup = await createBackupService(source).exportBackup();
 
     const target = createStorageService({ databaseName: targetName });
     await target.repository('series').put({ id: 'series-1', title: 'Existing Series' });
     await target.repository('books').put({ id: 'book-1', title: 'Existing Book', seriesId: 'series-1' });
+    await target.repository('chapters').put({ id: 'chapter-1', bookId: 'book-1', title: 'Existing Chapter' });
+    await target.repository('storyBible').put({ id: 'bible-1', bookId: 'book-1', canon: { tone: 'existing' } });
+    await target.repository('storyBibleProposals').put({
+      id: 'proposal-1', bookId: 'book-1', sourceChapterId: 'chapter-1',
+      targetEntryId: 'bible-1', kind: 'update-entry', title: 'Existing proposal', status: 'pending',
+    });
+    await target.repository('storyBibleRevisions').put({
+      id: 'revision-1', bookId: 'book-1', targetEntryId: 'bible-1', action: 'created',
+    });
+    await target.repository('storyBibleRevisions').put({
+      id: 'revision-2', bookId: 'book-1', targetEntryId: 'bible-1', action: 'reverted',
+      revertsRevisionId: 'revision-1',
+    });
     const report = await createBackupService(target).importBackup(backup);
     const books = await target.repository('books').getAll();
     const series = await target.repository('series').getAll();
     const chapters = await target.repository('chapters').getAll();
     const editions = await target.repository('editions').getAll();
     const storyBible = await target.repository('storyBible').getAll();
+    const proposals = await target.repository('storyBibleProposals').getAll();
+    const revisions = await target.repository('storyBibleRevisions').getAll();
     await source.close();
     await target.close();
     const importedBook = books.find(record => record.id !== 'book-1');
     const importedSeries = series.find(record => record.id !== 'series-1');
+    const importedChapter = chapters.find(record => record.id !== 'chapter-1');
+    const importedBible = storyBible.find(record => record.id !== 'bible-1');
+    const importedProposal = proposals.find(record => record.id !== 'proposal-1');
+    const importedCreatedRevision = revisions.find(record => record.id !== 'revision-1' && record.action === 'created');
+    const importedRevertedRevision = revisions.find(record => record.id !== 'revision-2' && record.action === 'reverted');
     return {
       remapped: report.remapped.length,
       importedCounts: report.imported,
       importedBookSeries: importedBook?.seriesId,
       importedSeriesId: importedSeries?.id,
-      chapterBookId: chapters[0]?.bookId,
+      chapterBookId: importedChapter?.bookId,
       editionBookId: editions[0]?.bookId,
-      bibleBookId: storyBible[0]?.bookId,
+      bibleBookId: importedBible?.bookId,
+      importedChapterId: importedChapter?.id,
+      importedBibleId: importedBible?.id,
+      proposalSourceChapterId: importedProposal?.sourceChapterId,
+      proposalTargetEntryId: importedProposal?.targetEntryId,
+      proposalEvidenceChapterId: importedProposal?.evidence?.[0]?.chapterId,
+      proposalSnapshotId: importedProposal?.baseSnapshot?.id,
+      revisionTargetEntryId: importedRevertedRevision?.targetEntryId,
+      revisionSourceChapterId: importedRevertedRevision?.sourceChapterId,
+      revisionProposalId: importedRevertedRevision?.proposalId,
+      revisionEvidenceChapterId: importedRevertedRevision?.evidence?.[0]?.chapterId,
+      revisionBeforeSnapshotId: importedRevertedRevision?.beforeSnapshot?.id,
+      revisionRevertsId: importedRevertedRevision?.revertsRevisionId,
+      createdRevisionId: importedCreatedRevision?.id,
     };
   }, { sourceName, targetName });
-  expect(result.remapped).toBe(2);
+  expect(result.remapped).toBeGreaterThanOrEqual(7);
   expect(result.importedCounts.books).toBe(1);
   expect(result.importedCounts.series).toBe(1);
+  expect(result.importedCounts.storyBibleProposals).toBe(1);
+  expect(result.importedCounts.storyBibleRevisions).toBe(2);
   expect(result.importedBookSeries).toBe(result.importedSeriesId);
   expect(result.chapterBookId).not.toBe('book-1');
   expect(result.editionBookId).toBe(result.chapterBookId);
   expect(result.bibleBookId).toBe(result.chapterBookId);
+  expect(result.proposalSourceChapterId).toBe(result.importedChapterId);
+  expect(result.proposalTargetEntryId).toBe(result.importedBibleId);
+  expect(result.proposalEvidenceChapterId).toBe(result.importedChapterId);
+  expect(result.proposalSnapshotId).toBe(result.importedBibleId);
+  expect(result.revisionTargetEntryId).toBe(result.importedBibleId);
+  expect(result.revisionSourceChapterId).toBe(result.importedChapterId);
+  expect(result.revisionProposalId).not.toBe('proposal-1');
+  expect(result.revisionEvidenceChapterId).toBe(result.importedChapterId);
+  expect(result.revisionBeforeSnapshotId).toBe(result.importedBibleId);
+  expect(result.revisionRevertsId).toBe(result.createdRevisionId);
+
   await deleteDatabase(page, sourceName);
   await deleteDatabase(page, targetName);
 });

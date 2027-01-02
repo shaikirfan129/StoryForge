@@ -1,6 +1,6 @@
-import { BACKUP_FORMAT, BACKUP_STORES, BACKUP_VERSION } from './constants.js';
+import { BACKUP_FORMAT, BACKUP_STORES, BACKUP_VERSION } from './constants.js?v=20270102-module09-story-bible-maintenance-1';
 import { createId, requestToPromise, transactionToPromise } from './idb-utils.js';
-import { assertValidRecord, validateBackupShape } from './validation.js';
+import { assertValidRecord, validateBackupShape } from './validation.js?v=20270102-module09-story-bible-maintenance-1';
 
 function parseBackup(input) {
   let backup = input;
@@ -49,8 +49,46 @@ function prepareImport(source, existing, duplicateIds, cryptoRef) {
     if (record.seriesId) record.seriesId = mapReference('series', record.seriesId);
     if (record.defaultEditionId) record.defaultEditionId = mapReference('editions', record.defaultEditionId);
   }
-  for (const storeName of ['chapters', 'editions', 'storyBible']) {
+  for (const storeName of ['chapters', 'editions', 'storyBible', 'storyBibleProposals', 'storyBibleRevisions']) {
     for (const record of writes[storeName]) record.bookId = mapReference('books', record.bookId);
+  }
+  for (const record of writes.storyBibleProposals) {
+    record.sourceChapterId = mapReference('chapters', record.sourceChapterId);
+    for (const evidence of record.evidence ?? []) {
+      if (evidence.chapterId) evidence.chapterId = mapReference('chapters', evidence.chapterId);
+    }
+    if (record.targetEntryId) record.targetEntryId = mapReference('storyBible', record.targetEntryId);
+    for (const field of ['baseSnapshot', 'proposedRecord']) {
+      const snapshot = record[field];
+      if (!snapshot || typeof snapshot !== 'object') continue;
+      if (snapshot.id) snapshot.id = mapReference('storyBible', snapshot.id);
+      snapshot.bookId = record.bookId;
+      if (Array.isArray(snapshot.relationships)) {
+        snapshot.relationships = snapshot.relationships.map(link => ({
+          ...link, targetId: mapReference('storyBible', link.targetId),
+        }));
+      }
+    }
+  }
+  for (const record of writes.storyBibleRevisions) {
+    record.targetEntryId = mapReference('storyBible', record.targetEntryId);
+    if (record.sourceChapterId) record.sourceChapterId = mapReference('chapters', record.sourceChapterId);
+    if (record.proposalId) record.proposalId = mapReference('storyBibleProposals', record.proposalId);
+    if (record.revertsRevisionId) record.revertsRevisionId = mapReference('storyBibleRevisions', record.revertsRevisionId);
+    for (const evidence of record.evidence ?? []) {
+      if (evidence.chapterId) evidence.chapterId = mapReference('chapters', evidence.chapterId);
+    }
+    for (const field of ['beforeSnapshot', 'afterSnapshot']) {
+      const snapshot = record[field];
+      if (!snapshot || typeof snapshot !== 'object') continue;
+      snapshot.id = mapReference('storyBible', snapshot.id);
+      snapshot.bookId = record.bookId;
+      if (Array.isArray(snapshot.relationships)) {
+        snapshot.relationships = snapshot.relationships.map(link => ({
+          ...link, targetId: mapReference('storyBible', link.targetId),
+        }));
+      }
+    }
   }
   for (const record of writes.chapters) {
     if (record.editionId) record.editionId = mapReference('editions', record.editionId);
@@ -93,7 +131,7 @@ function prepareImport(source, existing, duplicateIds, cryptoRef) {
       throw new TypeError(`Book "${record.id}" refers to missing series "${record.seriesId}".`);
     }
   }
-  for (const storeName of ['chapters', 'editions', 'storyBible']) {
+  for (const storeName of ['chapters', 'editions', 'storyBible', 'storyBibleProposals', 'storyBibleRevisions']) {
     for (const record of writes[storeName]) {
       if (!knownBooks.has(record.bookId)) {
         throw new TypeError(`Record "${record.id}" in "${storeName}" refers to missing book "${record.bookId}".`);

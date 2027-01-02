@@ -24,9 +24,31 @@ test('accepts the supported backup envelope and rejects unsupported versions', (
     format: 'storyforge-backup',
     version: 1,
     exportedAt: '2026-12-31T00:00:00.000Z',
-    data: { books: [], series: [], chapters: [], editions: [], storyBible: [] },
+    data: { books: [], series: [], chapters: [], editions: [], storyBible: [], storyBibleProposals: [], storyBibleRevisions: [] },
   };
   assert.equal(validateBackupShape(backup).valid, true);
   assert.equal(validateBackupShape({ ...backup, version: 99 }).valid, false);
   assert.equal(validateBackupShape({ ...backup, data: { books: {} } }).valid, false);
+});
+
+
+test('validates Module 09 proposal and revision records without treating proposals as canon', () => {
+  const proposal = {
+    id: 'proposal-1',
+    bookId: 'book-1',
+    sourceChapterId: 'chapter-1',
+    kind: 'new-entry',
+    title: 'Mira Khan',
+    status: 'pending',
+  };
+  const revision = {
+    id: 'revision-1',
+    bookId: 'book-1',
+    targetEntryId: 'entry-1',
+    action: 'created',
+  };
+  assert.equal(validateRecord('storyBibleProposals', proposal).valid, true);
+  assert.equal(validateRecord('storyBibleRevisions', revision).valid, true);
+  assert.equal(validateRecord('storyBibleProposals', { ...proposal, status: 'auto-applied' }).valid, false);
+  assert.equal(validateRecord('storyBibleRevisions', { ...revision, action: 'changed' }).valid, false);
 });
