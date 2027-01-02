@@ -398,6 +398,7 @@ export function createStoryBibleMaintenanceModule({
   let generation = 0;
   let unsubscribeLibrary = null;
   let unsubscribeEdition = null;
+  let unsubscribeWriting = null;
 
   function emit() {
     for (const subscriber of subscribers) subscriber();
@@ -468,6 +469,9 @@ export function createStoryBibleMaintenanceModule({
     if (!unsubscribeLibrary) unsubscribeLibrary = library.subscribe(() => { void refresh(); });
     if (!unsubscribeEdition && typeof editionManagement?.subscribe === 'function') {
       unsubscribeEdition = editionManagement.subscribe(() => { void refresh(); });
+    }
+    if (!unsubscribeWriting && typeof writing?.subscribe === 'function') {
+      unsubscribeWriting = writing.subscribe(() => { void refresh(); });
     }
     await refresh();
   }
@@ -859,6 +863,8 @@ export function createStoryBibleMaintenanceModule({
       unsubscribeLibrary = null;
       unsubscribeEdition?.();
       unsubscribeEdition = null;
+      unsubscribeWriting?.();
+      unsubscribeWriting = null;
       subscribers.clear();
     },
   });

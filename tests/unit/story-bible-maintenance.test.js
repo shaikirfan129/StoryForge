@@ -132,7 +132,11 @@ function createHarness({ vihaanResponse = analysis, entries = [structuredClone(c
     getActiveEditionId: () => activeEditionId,
     subscribe(callback) { editionSubscribers.add(callback); return () => editionSubscribers.delete(callback); },
   };
-  const writing = { state: { activeChapterId: chapterRecord.id, activeChapter: chapterRecord } };
+  const writingSubscribers = new Set();
+  const writing = {
+    state: { activeChapterId: chapterRecord.id, activeChapter: chapterRecord },
+    subscribe(callback) { writingSubscribers.add(callback); return () => writingSubscribers.delete(callback); },
+  };
   const calls = [];
   const vihaan = {
     async assist(input) {
@@ -149,6 +153,7 @@ function createHarness({ vihaanResponse = analysis, entries = [structuredClone(c
     setBook(value) { activeBookId = value; },
     setEdition(value) { activeEditionId = value; for (const listener of editionSubscribers) listener(); },
     setBatchWriteFailure(error) { batchWriteFailure = error; },
+    notifyWriting() { for (const listener of writingSubscribers) listener(); },
     async updateChapter(record) { data.chapters.set(record.id, structuredClone(record)); },
     async updateEntry(record) { data.storyBible.set(record.id, structuredClone(record)); },
   };
@@ -234,6 +239,17 @@ test('refreshes the chapter list when Module 05 changes the active edition', asy
   harness.setEdition('edition-2');
   await new Promise(resolve => setTimeout(resolve, 0));
   assert.deepEqual(harness.module.state.chapters.map(item => item.id), ['chapter-alternate']);
+  harness.module.destroy();
+});
+
+test('refreshes chapter records when Module 06 changes the active manuscript list', async () => {
+  const harness = createHarness();
+  await harness.module.initialize();
+  const added = { ...chapter, id: 'chapter-created-later', title: 'Chapter created later' };
+  harness.data.chapters.set(added.id, structuredClone(added));
+  harness.notifyWriting();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.deepEqual(harness.module.state.chapters.map(item => item.id).sort(), [chapter.id, added.id].sort());
   harness.module.destroy();
 });
 
