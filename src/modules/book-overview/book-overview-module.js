@@ -50,21 +50,12 @@ export function countWords(value) {
 }
 
 export function getChapterWordCount(chapter = {}) {
-  const savedCount = chapter.wordCount;
-  if (
-    (typeof savedCount === 'number' || (typeof savedCount === 'string' && savedCount.trim() !== '')) &&
-    Number.isFinite(Number(savedCount)) &&
-    Number(savedCount) > 0
-  ) {
-    return Math.floor(Number(savedCount));
-  }
-
-  for (const field of TEXT_FIELDS) {
-    if (typeof chapter[field] === 'string' && chapter[field].trim()) {
-      return countWords(chapter[field]);
-    }
-  }
-  return 0;
+  // Manuscript text is authoritative. A cached count can be stale after
+  // imports, legacy migrations, edits or chapter removal.
+  if (typeof chapter.content === 'string') return countWords(chapter.content);
+  const field = TEXT_FIELDS.find(key => typeof chapter[key] === 'string' && chapter[key].trim()) ??
+    TEXT_FIELDS.find(key => typeof chapter[key] === 'string');
+  return field ? countWords(chapter[field]) : 0;
 }
 
 export function calculateWritingProgress(chapters = []) {
@@ -256,6 +247,7 @@ function renderBookOverview(state, activeBookId) {
     '<button class="book-overview-link" type="button" data-route="story-bible"><span class="book-overview-link__icon">◈</span><span><strong>Story Bible</strong><small>' + esc(bibleSummary) + '</small></span><span>›</span></button>',
     '<button class="book-overview-link" type="button" data-route="notes"><span class="book-overview-link__icon">✎</span><span><strong>Notes</strong><small>Capture ideas, reminders and references for this book.</small></span><span>›</span></button>',
     '<button class="book-overview-link" type="button" data-route="planner"><span class="book-overview-link__icon">▦</span><span><strong>Book planner</strong><small>Organise acts, arcs, scenes and milestones.</small></span><span>›</span></button>',
+    '<button class="book-overview-link" type="button" data-route="activity"><span class="book-overview-link__icon">▥</span><span><strong>Writing activity</strong><small>Word counts, daily and weekly progress, and writing sessions.</small></span><span>›</span></button>',
     '</section>',
     '<section class="book-overview-panel"><div class="book-overview-section-heading"><div><p class="eyebrow">YOUR WORK</p><h2>Recent activity</h2></div><span class="book-overview-subtle">From saved record dates</span></div>',
     renderRecentActivity(recentActivity),

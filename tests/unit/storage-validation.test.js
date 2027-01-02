@@ -24,7 +24,7 @@ test('accepts the supported backup envelope and rejects unsupported versions', (
     format: 'storyforge-backup',
     version: 1,
     exportedAt: '2026-12-31T00:00:00.000Z',
-    data: { books: [], series: [], chapters: [], editions: [], storyBible: [], storyBibleProposals: [], storyBibleRevisions: [] },
+    data: { books: [], series: [], chapters: [], editions: [], storyBible: [], storyBibleProposals: [], storyBibleRevisions: [], writingSessions: [] },
   };
   assert.equal(validateBackupShape(backup).valid, true);
   assert.equal(validateBackupShape({ ...backup, version: 99 }).valid, false);
@@ -51,4 +51,24 @@ test('validates Module 09 proposal and revision records without treating proposa
   assert.equal(validateRecord('storyBibleRevisions', revision).valid, true);
   assert.equal(validateRecord('storyBibleProposals', { ...proposal, status: 'auto-applied' }).valid, false);
   assert.equal(validateRecord('storyBibleRevisions', { ...revision, action: 'changed' }).valid, false);
+});
+
+
+test('validates persisted writing activity sessions', () => {
+  const session = {
+    id: 'session-1',
+    bookId: 'book-1',
+    editionId: 'edition-1',
+    chapterId: 'chapter-1',
+    startedAt: '2027-01-02T09:00:00.000Z',
+    status: 'completed',
+    wordsAdded: 140,
+    wordsRemoved: 12,
+    netWords: 128,
+    editCount: 4,
+    durationSeconds: 900,
+  };
+  assert.equal(validateRecord('writingSessions', session).valid, true);
+  assert.equal(validateRecord('writingSessions', { ...session, status: 'open' }).valid, false);
+  assert.equal(validateRecord('writingSessions', { ...session, wordsAdded: -1 }).valid, false);
 });

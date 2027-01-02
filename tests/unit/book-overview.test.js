@@ -13,8 +13,10 @@ test('counts Unicode words from rich-text chapter content while ignoring markup 
   );
 });
 
-test('prefers a stored word count and falls back to saved chapter text', () => {
-  assert.equal(getChapterWordCount({ wordCount: 42, text: 'one two' }), 42);
+test('derives chapter word counts from manuscript text and ignores stale cached counters', () => {
+  assert.equal(getChapterWordCount({ wordCount: 42, text: 'one two' }), 2);
+  assert.equal(getChapterWordCount({ wordCount: 999, content: 'fresh saved manuscript text' }), 4);
+  assert.equal(getChapterWordCount({ content: '', text: 'Old legacy manuscript' }), 0);
   assert.equal(getChapterWordCount({ wordCount: 0, text: 'one two three' }), 3);
   assert.equal(getChapterWordCount({ text: '<p>One two three.</p>' }), 3);
   assert.equal(getChapterWordCount({ content: 'A saved draft.' }), 3);
@@ -24,7 +26,7 @@ test('prefers a stored word count and falls back to saved chapter text', () => {
 test('calculates progress from chapters with manuscript text without inventing a target', () => {
   assert.deepEqual(calculateWritingProgress([
     { id: 'one', text: 'A short beginning.' },
-    { id: 'two', wordCount: 10 },
+    { id: 'two', wordCount: 10, text: 'one two three four five six seven eight nine ten' },
     { id: 'three', title: 'Outline only' },
   ]), {
     chapters: 3,

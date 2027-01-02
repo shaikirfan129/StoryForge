@@ -423,8 +423,7 @@ function renderNewChapterForm(state) {
 }
 
 function renderChapterCard(chapter, index, total) {
-  const storedWords = Number(chapter.wordCount);
-  const words = Number.isFinite(storedWords) && storedWords > 0 ? storedWords : countManuscriptWords(getChapterPlainText(chapter));
+  const words = countManuscriptWords(getChapterPlainText(chapter));
   return [
     '<article class="writing-chapter-card" data-chapter-id="' + esc(chapter.id) + '">',
     '<button type="button" class="writing-chapter-card__open" data-writing-action="open-chapter" data-chapter-id="' + esc(chapter.id) + '">',
@@ -464,10 +463,7 @@ function renderChapters(state) {
     const query = state.searchQuery.trim().toLocaleLowerCase();
     return !query || String(chapter.title ?? '').toLocaleLowerCase().includes(query);
   });
-  const totalWords = state.chapters.reduce((sum, chapter) => {
-    const saved = Number(chapter.wordCount);
-    return sum + (Number.isFinite(saved) && saved > 0 ? saved : countManuscriptWords(getChapterPlainText(chapter)));
-  }, 0);
+  const totalWords = state.chapters.reduce((sum, chapter) => sum + countManuscriptWords(getChapterPlainText(chapter)), 0);
 
   return [
     renderHeading('MODULE 06 · MANUSCRIPT', state.book.title + ' · Chapters', 'Read and write the chapters in your active edition.'),

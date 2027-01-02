@@ -9,7 +9,7 @@
 
 ## Delivered in this implementation branch
 
-- Version 4 IndexedDB schema with books, series, chapters, editions, Story Bible entries, Story Bible proposal/revision stores, recovery and metadata. The previous single `records` store is preserved when upgrading the old database.
+- Version 5 IndexedDB schema with books, series, chapters, editions, Story Bible entries, Story Bible proposal/revision stores, writing-session history, recovery and metadata. The previous single `records` store is preserved when upgrading the old database.
 - Validated repository interface for get, getAll, put, delete and count, plus `storage.batchWrite({ puts, deletes })` for multi-store atomic updates.
 - Lazy shared storage service exposed as `runtime.storage` by Module 01 bootstrap.
 - Non-destructive, idempotent migration of documented localStorage data and the old IndexedDB `records/library` entry; automatically started during bootstrap and exposed as `runtime.migration`.
@@ -18,17 +18,25 @@
 - Versioned JSON backup export and validated transactional restore.
 - Duplicate-ID policies: remap (default), skip and overwrite.
 - Relationship remapping for book-to-series and chapter/edition/Story Bible-to-book references, plus Module 09 source-chapter, canon-target, proposal/revision IDs and evidence/snapshot links.
+- Module 10 writing-session storage and backup restore remapping for session book, edition and chapter references.
 - Separate API-key vault using Web Crypto AES-GCM and a non-extractable AES-256 CryptoKey. The old `storyforge-secure-settings` OpenRouter key is encrypted, read-back verified and then removed from the old plaintext record; failed or conflicting migrations preserve the source.
 - Cross-tab-safe API-key encryption-key initialization.
 - Unit validation tests and mobile Chromium browser tests for reload persistence, migration, recovery, import/export and vault separation.
 
 ## Public contract
 
-Feature modules should use `runtime.storage.repository(name)` or the documented `createStorageService()` factory and the public repository methods. Supported repository names are `books`, `series`, `chapters`, `editions`, `storyBible`, `storyBibleProposals`, `storyBibleRevisions` and `recovery`.
+Feature modules should use `runtime.storage.repository(name)` or the documented `createStorageService()` factory and the public repository methods. Supported repository names are `books`, `series`, `chapters`, `editions`, `storyBible`, `storyBibleProposals`, `storyBibleRevisions`, `writingSessions` and `recovery`.
 
 Use `createBackupService(storage)` for export and restore. Use `migrateLegacyLocalStorage({ storage })` once during application startup or an explicitly controlled migration step. Use `runtime.apiKeys` or `createApiKeyVault()` for provider credentials. Await `runtime.apiKeyMigration` when a feature needs to know whether the prior device key has migrated. Do not put secrets into entity records or story backups.
 
-## Module 09 storage extension\n\n- Schema v4 adds `storyBibleProposals` and `storyBibleRevisions` without deleting or recreating existing stores.\n- `batchWrite` checks the complete operation set and validates every record before enqueuing puts/deletes inside one IndexedDB read/write transaction.\n- Versioned story backups include proposal/revision stores. Duplicate-ID restore remaps proposal source chapters, target canon entries, related proposal/revision references, evidence links and before/after snapshots.\n- `tests/browser/storage.spec.js` covers the schema version, all Module 09 stores, and that invalid multi-store batches leave existing data unchanged.\n\n## Verification status
+## Module 09 storage extension
+
+- Schema v4 adds `storyBibleProposals` and `storyBibleRevisions` without deleting or recreating existing stores.
+- `batchWrite` checks the complete operation set and validates every record before enqueuing puts/deletes inside one IndexedDB read/write transaction.
+- Versioned story backups include proposal/revision stores. Duplicate-ID restore remaps proposal source chapters, target canon entries, related proposal/revision references, evidence links and before/after snapshots.
+- `tests/browser/storage.spec.js` covers the schema version, all Module 09 stores, and that invalid multi-store batches leave existing data unchanged.
+
+## Verification status
 
 Automated tests are authored in:
 - `tests/unit/storage-validation.test.js`
@@ -62,3 +70,10 @@ Module 03 — Library Management can now build book and series workflows over th
 - Tested compatibility PR head: `275ce95aaf384a65cb6e35be499ec4d911c297a2`.
 - Final compatibility merge: `68dc627a3a3d67181c0151a3557f53898aa8783b`.
 - Latest-head CI run #50 (`52899636765`): both jobs succeeded; 28 unit, 28 mobile browser and 3 static-host tests passed; syntax checks and production build passed.
+
+
+## Module 10 storage extension
+
+- Schema v5 adds the indexed `writingSessions` store without changing existing records or removing the legacy `records` store.
+- Writing sessions are included in `BACKUP_STORES`; duplicate-ID restore remaps each session's `bookId`, `editionId` and `chapterId` to the restored entities.
+- `tests/browser/storage.spec.js` exercises schema v5 and restores a session into a database with colliding book, edition, chapter and session IDs.
