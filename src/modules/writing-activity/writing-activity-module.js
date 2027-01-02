@@ -148,15 +148,17 @@ function sessionRecord(session) {
   };
 }
 
-export function calculateManuscriptStatistics({ chapters = [], editions = [], activeEditionId = null } = {}) {
-  const chapterRows = sortChapterRecords(chapters).map(chapter => ({
+export function calculateManuscriptStatistics({ chapters = [], editions = [], activeEditionId = null, bookId = null } = {}) {
+  const scopedChapters = bookId ? chapters.filter(chapter => chapter.bookId === bookId) : chapters;
+  const scopedEditions = bookId ? editions.filter(edition => edition.bookId === bookId) : editions;
+  const chapterRows = sortChapterRecords(scopedChapters).map(chapter => ({
     id: chapter.id,
     title: chapter.title || 'Untitled chapter',
     editionId: chapter.editionId ?? null,
     words: countManuscriptWords(getChapterPlainText(chapter)),
     updatedAt: chapter.updatedAt ?? null,
   }));
-  const editionRows = editions.map(edition => {
+  const editionRows = scopedEditions.map(edition => {
     const editionChapters = chapterRows.filter(chapter => chapter.editionId === edition.id);
     return {
       id: edition.id,

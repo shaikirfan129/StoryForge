@@ -43,10 +43,11 @@ const chapters = [
 
 test('calculates current book and edition totals from saved manuscript text, not cached counters', () => {
   const stats = calculateManuscriptStatistics({
+    bookId: 'book-1',
     chapters,
     editions: [
-      { id: 'edition-en', title: 'English' },
-      { id: 'edition-te', title: 'Telugu' },
+      { id: 'edition-en', bookId: 'book-1', title: 'English' },
+      { id: 'edition-te', bookId: 'book-1', title: 'Telugu' },
     ],
     activeEditionId: 'edition-en',
   });
