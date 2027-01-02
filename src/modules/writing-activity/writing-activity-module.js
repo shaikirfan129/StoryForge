@@ -126,6 +126,17 @@ export function deriveWritingActivityStats({
     : sessions;
 
   const bookWords = manuscriptWords(scopedChapters);
+  const bookTitles = new Map(books.map(book => [book.id, book.title || 'Untitled book']));
+  const editionTitles = new Map(editions.map(edition => [edition.id, edition.title || 'Untitled edition']));
+  const chapterWordCounts = scopedChapters.map(chapter => ({
+    id: chapter.id,
+    title: chapter.title || 'Untitled chapter',
+    bookTitle: bookTitles.get(chapter.bookId) || 'Book unavailable',
+    editionTitle: editionTitles.get(chapter.editionId) || 'Edition unavailable',
+    order: Number(chapter.order) || 0,
+    words: countManuscriptWords(getChapterPlainText(chapter)),
+  })).sort((left, right) => left.bookTitle.localeCompare(right.bookTitle) ||
+    left.editionTitle.localeCompare(right.editionTitle) || left.order - right.order);
   const editionWords = selectedEdition
     ? manuscriptWords(progressChapters)
     : null;
@@ -182,6 +193,7 @@ export function deriveWritingActivityStats({
     scopeTitle: selectedBook?.title ?? 'All books',
     bookWords,
     editionWords,
+    chapterWordCounts,
     editionTitle: selectedEdition?.title ?? null,
     chapterCount,
     chaptersWithText,
@@ -212,6 +224,13 @@ function renderBarSeries(items, maximum) {
       '<span class="activity-chart__label">' + esc(item.label) + '</span>' +
       '<strong class="activity-chart__value">' + item.words.toLocaleString() + '</strong></div>';
   }).join('');
+}
+
+function renderChapterCount(chapter) {
+  const context = [chapter.bookTitle, chapter.editionTitle].filter(Boolean).join(' · ');
+  return '<article class="activity-chapter"><div class="activity-chapter__main"><strong>' +
+    esc(chapter.title) + '</strong><small>' + esc(context) + '</small></div><strong class="activity-chapter__words">' +
+    chapter.words.toLocaleString() + '<span> words</span></strong></article>';
 }
 
 function renderSession(session) {
@@ -248,6 +267,9 @@ function renderWritingActivity(state, stats) {
     ? stats.recentSessions.map(renderSession).join('')
     : '<div class="activity-empty"><span aria-hidden="true">✎</span><strong>No writing sessions yet</strong>' +
       '<p>Switch to Writing Mode and edit a chapter. StoryForge will record the session automatically.</p></div>';
+  const chapterRows = stats.chapterWordCounts.length
+    ? stats.chapterWordCounts.map(renderChapterCount).join('')
+    : '<div class="activity-empty"><strong>No chapters yet</strong><p>Add a chapter to see its live word count here.</p></div>';
   const trendText = stats.previousWeekWords
     ? (stats.trend > 0 ? '+' : '') + stats.trend + '% vs last week'
     : (stats.thisWeekWords > 0 ? 'First writing week' : 'No prior-week baseline');
@@ -274,6 +296,9 @@ function renderWritingActivity(state, stats) {
     '<article class="activity-stat"><span>This week</span><strong data-activity-value="week-words">' +
       stats.thisWeekWords.toLocaleString() + '</strong><small>' + esc(trendText) + '</small></article>',
     '</section>',
+    '<section class="activity-panel"><div class="activity-section-heading"><div><p class="eyebrow">CHAPTER WORD COUNTS</p>' +
+      '<h2>Words per chapter</h2></div><span class="activity-section-note">' + stats.chapterWordCounts.length + ' chapters</span></div>' +
+      '<div class="activity-chapter-list">' + chapterRows + '</div></section>',
     '<section class="activity-panel"><div class="activity-section-heading"><div><p class="eyebrow">MANUSCRIPT PROGRESS</p>' +
       '<h2>Chapter coverage</h2></div><strong class="activity-percent">' + stats.progressPercent +
       '%</strong></div><div class="activity-progress-track" role="progressbar" ' +
@@ -585,6 +610,10 @@ export function createWritingActivityModule({
     void finishSession({ reason: 'page-hide' }).catch(() => {});
   }
 
+  async function beforeNavigate(nextRoute) {
+    if (nextRoute === 'activity') await refresh();
+  }
+
   const descriptor = Object.freeze({
     id: 'module-10-writing-activity',
     name: 'Writing Activity',
@@ -599,6 +628,7 @@ export function createWritingActivityModule({
     initialize,
     refresh,
     handleClick,
+    beforeNavigate,
     recordEditorInput,
     recordEditorSave,
     finishSession,
