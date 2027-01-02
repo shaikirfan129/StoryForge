@@ -1,6 +1,6 @@
-import { BACKUP_FORMAT, BACKUP_STORES, BACKUP_VERSION } from './constants.js?v=20270102-module09-story-bible-maintenance-1';
+import { BACKUP_FORMAT, BACKUP_STORES, BACKUP_VERSION } from './constants.js?v=20270102-module10-writing-activity-1';
 import { createId, requestToPromise, transactionToPromise } from './idb-utils.js';
-import { assertValidRecord, validateBackupShape } from './validation.js?v=20270102-module09-story-bible-maintenance-1';
+import { assertValidRecord, validateBackupShape } from './validation.js?v=20270102-module10-writing-activity-1';
 
 function parseBackup(input) {
   let backup = input;
@@ -49,7 +49,7 @@ function prepareImport(source, existing, duplicateIds, cryptoRef) {
     if (record.seriesId) record.seriesId = mapReference('series', record.seriesId);
     if (record.defaultEditionId) record.defaultEditionId = mapReference('editions', record.defaultEditionId);
   }
-  for (const storeName of ['chapters', 'editions', 'storyBible', 'storyBibleProposals', 'storyBibleRevisions']) {
+  for (const storeName of ['chapters', 'editions', 'storyBible', 'storyBibleProposals', 'storyBibleRevisions', 'writingSessions']) {
     for (const record of writes[storeName]) record.bookId = mapReference('books', record.bookId);
   }
   for (const record of writes.storyBibleProposals) {
@@ -93,6 +93,10 @@ function prepareImport(source, existing, duplicateIds, cryptoRef) {
   for (const record of writes.chapters) {
     if (record.editionId) record.editionId = mapReference('editions', record.editionId);
   }
+  for (const record of writes.writingSessions) {
+    record.editionId = mapReference('editions', record.editionId);
+    record.chapterId = mapReference('chapters', record.chapterId);
+  }
 
   // Story Bible records can link to other canon records. Keep those links
   // intact when duplicate record IDs are remapped during restore.
@@ -131,7 +135,7 @@ function prepareImport(source, existing, duplicateIds, cryptoRef) {
       throw new TypeError(`Book "${record.id}" refers to missing series "${record.seriesId}".`);
     }
   }
-  for (const storeName of ['chapters', 'editions', 'storyBible', 'storyBibleProposals', 'storyBibleRevisions']) {
+  for (const storeName of ['chapters', 'editions', 'storyBible', 'storyBibleProposals', 'storyBibleRevisions', 'writingSessions']) {
     for (const record of writes[storeName]) {
       if (!knownBooks.has(record.bookId)) {
         throw new TypeError(`Record "${record.id}" in "${storeName}" refers to missing book "${record.bookId}".`);
@@ -155,6 +159,21 @@ function prepareImport(source, existing, duplicateIds, cryptoRef) {
     const edition = knownEditions.get(record.editionId);
     if (!edition || edition.bookId !== record.bookId) {
       throw new TypeError(`Chapter "${record.id}" refers to an edition that does not belong to its book.`);
+    }
+  }
+
+  const knownChapters = new Map([
+    ...existing.chapters.map(record => [record.id, record]),
+    ...writes.chapters.map(record => [record.id, record]),
+  ]);
+  for (const record of writes.writingSessions) {
+    const edition = knownEditions.get(record.editionId);
+    if (edition && edition.bookId !== record.bookId) {
+      throw new TypeError('Writing session "' + record.id + '" refers to an edition from another book.');
+    }
+    const chapter = knownChapters.get(record.chapterId);
+    if (chapter && (chapter.bookId !== record.bookId || chapter.editionId !== record.editionId)) {
+      throw new TypeError('Writing session "' + record.id + '" refers to a chapter outside its book and edition.');
     }
   }
 

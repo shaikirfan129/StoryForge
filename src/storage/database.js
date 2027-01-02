@@ -1,4 +1,4 @@
-import { DATA_STORES, DATABASE_NAME, DATABASE_VERSION } from './constants.js?v=20270102-module09-story-bible-maintenance-1';
+import { DATA_STORES, DATABASE_NAME, DATABASE_VERSION } from './constants.js?v=20270102-module10-writing-activity-1';
 
 const INDEXES = Object.freeze({
   books: [['seriesId', 'seriesId', false], ['updatedAt', 'updatedAt', false]],
@@ -8,6 +8,7 @@ const INDEXES = Object.freeze({
   storyBible: [['bookId', 'bookId', false], ['updatedAt', 'updatedAt', false]],
   storyBibleProposals: [['bookId', 'bookId', false], ['status', 'status', false], ['sourceChapterId', 'sourceChapterId', false], ['createdAt', 'createdAt', false]],
   storyBibleRevisions: [['bookId', 'bookId', false], ['targetEntryId', 'targetEntryId', false], ['createdAt', 'createdAt', false]],
+  writingSessions: [['bookId', 'bookId', false], ['editionId', 'editionId', false], ['chapterId', 'chapterId', false], ['startedAt', 'startedAt', false], ['lastActivityAt', 'lastActivityAt', false]],
   recovery: [['createdAt', 'createdAt', false]],
 });
 
