@@ -97,6 +97,13 @@ test('uploads a local cover image, previews it, optimises it and persists it aft
   const card = page.locator('.library-book-card').filter({ has: page.getByRole('button', { name: 'Open The Uploaded Cover' }) });
   await expect(card.locator('.library-book-card__cover img')).toBeVisible();
 
+  await card.getByRole('button', { name: 'Edit' }).click();
+  const editForm = page.locator('form[data-module-form="library-book"]');
+  await expect(editForm.locator('[data-cover-preview]')).toBeVisible();
+  await editForm.locator('[name="description"]').fill('Description changed without replacing the cover.');
+  await editForm.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText(/Book details saved/)).toBeVisible();
+
   let snapshot = await storageSnapshot(page);
   let savedBook = snapshot.books.find(book => book.title === 'The Uploaded Cover');
   expect(savedBook.cover.startsWith('data:image/jpeg;base64,')).toBe(true);

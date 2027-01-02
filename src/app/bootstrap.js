@@ -175,6 +175,7 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     initialized,
     destroy() {
       shell.destroy();
+      library?.destroy();
       ai?.destroy();
       bookOverview?.destroy();
       writing?.destroy();

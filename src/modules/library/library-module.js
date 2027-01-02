@@ -86,6 +86,7 @@ function renderBookForm(editor, series) {
     '<label class="library-upload-field">Or upload a cover from this device <input name="coverFile" type="file" accept="image/jpeg,image/png,image/webp"></label>',
     '<p class="library-field-hint">JPG, PNG or WebP. Images are resized and saved on this device. A selected file takes priority over the URL.</p>',
     '<div class="library-cover-preview" data-cover-preview' + (coverSource ? '' : ' hidden') + '><img data-cover-preview-image src="' + esc(coverSource) + '" alt="Book cover preview"><span data-cover-filename>' + (coverSource ? 'Current cover' : '') + '</span></div>',
+    coverSource ? '<label class="library-remove-cover"><input type="checkbox" name="removeCover" value="true"> Remove current cover</label>' : '',
     '<label>Genres <input name="genres" maxlength="500" value="' + esc(genresOf(book).join(', ')) + '" placeholder="Fantasy, Romance, Science fiction"></label>',
     '<label>Series <select name="seriesId">' + optionRows(seriesOptions, book.seriesId, 'Standalone book') + '</select></label>',
     '<div class="library-form__actions"><button class="button button--quiet" type="button" data-library-action="close-editor">Cancel</button>',
@@ -395,9 +396,12 @@ export function createLibraryModule({ storage, migration = Promise.resolve() } =
   async function submitBook(form) {
     const data = new FormData(form);
     const selectedCoverFile = data.get('coverFile');
+    const coverUrl = String(data.get('cover') ?? '').trim();
+    const removeCover = data.get('removeCover') === 'true';
+    const currentCover = state.editor?.record?.cover ?? '';
     const cover = selectedCoverFile && selectedCoverFile.size > 0
       ? await imageFileToCoverDataUrl(selectedCoverFile)
-      : data.get('cover');
+      : removeCover ? '' : coverUrl || currentCover;
     await service.saveBook({
       id: data.get('id') || undefined,
       title: data.get('title'),
@@ -446,11 +450,13 @@ export function createLibraryModule({ storage, migration = Promise.resolve() } =
     const form = input.closest('form[data-module-form="library-book"]');
     if (!file || !form) return;
     if (!COVER_IMAGE_TYPES.has(file.type)) {
+      clearCoverPreview();
       setNotice('Choose a JPG, PNG or WebP image for the book cover.', true);
       emit();
       return;
     }
     if (file.size > MAX_COVER_UPLOAD_BYTES) {
+      clearCoverPreview();
       setNotice('The cover image must be 12 MB or smaller. Choose a smaller image.', true);
       emit();
       return;
@@ -560,6 +566,7 @@ export function createLibraryModule({ storage, migration = Promise.resolve() } =
       else if (type === 'library-series') await submitSeries(form);
       else if (type === 'library-filters') await submitFilters(form);
     } catch (error) {
+      if (type === 'library-book') clearCoverPreview();
       setNotice(error.message || String(error), true);
       emit();
     }
@@ -594,6 +601,7 @@ export function createLibraryModule({ storage, migration = Promise.resolve() } =
     handleClick,
     handleChange,
     handleSubmit,
+    destroy: clearCoverPreview,
     getActiveBookId: () => state.activeBookId,
     openBook,
     clearActiveBook,
