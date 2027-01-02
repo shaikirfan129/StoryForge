@@ -68,6 +68,9 @@ test('tracks saved writing sessions, goals and actual manuscript totals after ch
   // Reload the Activity route: a session left active by a closed tab must be
   // finalised as interrupted using its last real editing timestamp.
   await page.goto('/#activity');
+  // Reload the actual application so the new runtime must recover the
+  // persisted active session and mark it interrupted at lastActivityAt.
+  await page.reload();
   await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
   await expect(page.getByText('5', { exact: true }).first()).toBeVisible();
