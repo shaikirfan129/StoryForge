@@ -1,10 +1,10 @@
 # Module 09 — Vihaan Story Bible Maintenance
 
-**Status:** In development — acceptance gate is CI on this branch  
+**Status:** Complete — PR #51 merged and acceptance verified on the PR head and mainline  
 **Owner:** Manuscript analysis proposals, continuity review, canon-change audit and author-controlled reversals  
 **Depends on:** Module 02 — Storage and Data Management; Module 03 — Library Management; Module 05 — Edition Management; Module 06 — Reading and Writing Modes; Module 07 — Story Bible; Module 08 — Vihaan AI Architecture  
-**Route:** \`story-bible-maintenance\`  
-**Runtime module:** \`runtime.storyBibleMaintenance\`
+**Route:** `story-bible-maintenance`  
+**Runtime module:** `runtime.storyBibleMaintenance`
 
 ## Purpose
 
@@ -43,12 +43,12 @@ A single-chapter run is deliberately scoped. Whole-book/background monitoring, a
 
 Vihaan returns one JSON object containing a summary and a bounded list of proposals. Each proposal carries:
 
-- \`kind\`: \`new-entry\`, \`update-entry\`, \`contradiction\` or \`continuity-error\`.
-- \`title\`, \`claim\`, \`summary\` and numeric confidence.
+- `kind`: `new-entry`, `update-entry`, `contradiction` or `continuity-error`.
+- `title`, `claim`, `summary` and numeric confidence.
 - The proposed Story Bible section and, for an update/finding against existing canon, a same-book target entry ID.
 - A concise comparison explaining which existing canon supports or conflicts with the claim.
 - One or more exact manuscript quotations and an explanation of why each excerpt matters.
-- An optional structured \`proposedChange\` for a new or updated Story Bible entry.
+- An optional structured `proposedChange` for a new or updated Story Bible entry.
 
 The application does not trust the AI's evidence assertions blindly. Every quotation must be an exact contiguous excerpt from the selected chapter after the same text normalisation used for AI context. Quotes below the minimum evidence length, missing quotes, fabricated quotes, invalid section IDs, foreign-book targets, invalid relationships and malformed suggestions are discarded individually. Their discard reasons are counted for the author; they are not saved as facts.
 
@@ -82,12 +82,12 @@ If any check fails, the proposal is marked **stale** and the author is asked to 
 
 Module 02 adds two indexed object stores in schema version 4:
 
-- \`storyBibleProposals\`: author-review queue, evidence, canon comparison, snapshots and proposal decisions.
-- \`storyBibleRevisions\`: append-only change events with target entry ID, before/after snapshots, source, timestamp and (for AI-approved changes) proposal ID, source chapter and evidence.
+- `storyBibleProposals`: author-review queue, evidence, canon comparison, snapshots and proposal decisions.
+- `storyBibleRevisions`: append-only change events with target entry ID, before/after snapshots, source, timestamp and (for AI-approved changes) proposal ID, source chapter and evidence.
 
-Module 07 manual create/update/delete operations also write revision records. Relationship cleanup caused by deletion is captured as updates to the affected entries. Module 09 approvals write the canon entry, proposal status and revision record atomically using Module 02 \`batchWrite\`.
+Module 07 manual create/update/delete operations also write revision records. Relationship cleanup caused by deletion is captured as updates to the affected entries. Module 09 approvals write the canon entry, proposal status and revision record atomically using Module 02 `batchWrite`.
 
-A revision can be reverted only when the current Story Bible record still matches the snapshot created by that revision. The reversal is saved as a new \`reverted\` history event; prior history is not erased. A revision can be reverted only once. When a later edit has changed the target record, the author must reverse changes in order rather than overwrite newer work.
+A revision can be reverted only when the current Story Bible record still matches the snapshot created by that revision. The reversal is saved as a new `reverted` history event; prior history is not erased. A revision can be reverted only once. When a later edit has changed the target record, the author must reverse changes in order rather than overwrite newer work.
 
 ## Storage and backup contract
 
@@ -113,22 +113,32 @@ The feature is usable on the existing mobile-first layout. Analysis is user-init
 
 ## Acceptance criteria
 
-- [ ] Module 09 is registered as the owner of \`story-bible-maintenance\` and linked from Module 07.
-- [ ] Vihaan analyses only the selected book/edition/chapter using the shared Module 08 pipeline.
-- [ ] Proposals are created only after parsing a structured response; every saved proposal has at least one exact, verifiable manuscript quotation.
-- [ ] The parser rejects fabricated/missing evidence, invalid kinds, invalid sections, missing update targets and invalid relationship targets.
-- [ ] Analysis stores pending proposals only and never writes to \`storyBible\`.
-- [ ] New proposed records remain provisional until the author separately changes status through the normal Story Bible editor.
-- [ ] Approval requires an explicit author-confirmation flag in the service as well as a visible confirmation step in the UI.
-- [ ] Approval verifies source chapter, edition, timestamp/fingerprint, evidence excerpts and target canon snapshot.
-- [ ] Changed or duplicate target information makes the proposal stale rather than force-applying a change.
-- [ ] Approved structured changes, proposal decision and revision event are committed by one Module 02 batch transaction.
-- [ ] Rejection changes only proposal status; author-confirmed findings do not modify canon.
-- [ ] Manual Story Bible create/update/delete actions also write before/after revision records.
-- [ ] Revert is guarded by the current after-snapshot, writes a new reversal event and cannot revert the same revision twice.
-- [ ] Module 02 schema v4 preserves existing stores and includes proposal/revision data in backups with relationship remapping.
-- [ ] Unit, mobile browser, storage browser, raw-static-host, syntax and production-build checks all pass before merge.
+- [x] Module 09 is registered as the owner of `story-bible-maintenance` and linked from Module 07.
+- [x] Vihaan analyses only the selected book/edition/chapter using the shared Module 08 pipeline.
+- [x] Proposals are created only after parsing a structured response; every saved proposal has at least one exact, verifiable manuscript quotation.
+- [x] The parser rejects fabricated/missing evidence, invalid kinds, invalid sections, missing update targets and invalid relationship targets.
+- [x] Analysis stores pending proposals only and never writes to `storyBible`.
+- [x] New proposed records remain provisional until the author separately changes status through the normal Story Bible editor.
+- [x] Approval requires an explicit author-confirmation flag in the service as well as a visible confirmation step in the UI.
+- [x] Approval verifies source chapter, edition, timestamp/fingerprint, evidence excerpts and target canon snapshot.
+- [x] Changed or duplicate target information makes the proposal stale rather than force-applying a change.
+- [x] Approved structured changes, proposal decision and revision event are committed by one Module 02 batch transaction.
+- [x] Rejection changes only proposal status; author-confirmed findings do not modify canon.
+- [x] Manual Story Bible create/update/delete actions also write before/after revision records.
+- [x] Revert is guarded by the current after-snapshot, writes a new reversal event and cannot revert the same revision twice.
+- [x] Module 02 schema v4 preserves existing stores and includes proposal/revision data in backups with relationship remapping.
+- [x] Unit, mobile browser, storage browser, raw-static-host, syntax and production-build checks all pass before merge.
 
 ## Boundaries
 
 Module 09 does not generate manuscript prose, edit chapters, auto-merge competing canon, promote canon without the author, perform background monitoring or analyse all chapters in a single run. It does not implement collaborative review, conflict-free sync, visual timelines or rich-text inline annotations. The review queue and history are local to the existing StoryForge IndexedDB backup/sync model.
+
+## Acceptance evidence
+
+- **PR:** [#51 — Module 09: Vihaan Story Bible Maintenance](https://github.com/shaikirfan129/StoryForge/pull/51), squash merged.
+- **Tested PR head:** `6356c3a85248928c6fce7b9afb895a5ce488efa5`.
+- **Merge commit:** `bab1c786e3952412e7626295996a12be5a56ef07`.
+- **PR CI:** [run #169](https://github.com/shaikirfan129/StoryForge/actions/runs/53264207784) passed syntax, unit (75/75), build, mobile browser (67/67) and static-host (6/6) checks.
+- **Post-merge main CI:** [run #170](https://github.com/shaikirfan129/StoryForge/actions/runs/53264378354) passed the same checks on the merge commit: 75/75 unit, 67/67 mobile and 6/6 static-host tests.
+- **GitHub Pages:** [deployment #149](https://github.com/shaikirfan129/StoryForge/actions/runs/53264377276) succeeded for the merge commit.
+- **Live app:** [StoryForge](https://shaikirfan129.github.io/StoryForge/?v=20270102-module09-story-bible-maintenance-1).
