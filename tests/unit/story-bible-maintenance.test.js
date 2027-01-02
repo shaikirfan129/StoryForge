@@ -171,6 +171,27 @@ test('uses the same canonical HTML-to-text normalization for evidence and AI con
   assert.equal(parsed.proposals[0].evidence[0].quote, contextText);
 });
 
+test('contradictions and continuity findings cannot carry canon-change payloads', () => {
+  const findings = ['contradiction', 'continuity-error'].map(kind => ({
+    ...analysis.proposals[1],
+    kind,
+    proposedChange: {
+      section: 'locations',
+      title: 'Aster City',
+      description: 'The eastern gate is permanently closed.',
+      structuredFields: { Gate: 'Closed' },
+      tags: ['updated'],
+      relationships: [],
+    },
+  }));
+  const parsed = parseMaintenanceAnalysis(JSON.stringify({ summary: 'Invalid finding payloads.', proposals: findings }), {
+    chapter, entries: [city], bookId: book.id,
+  });
+  assert.equal(parsed.proposals.length, 0);
+  assert.equal(parsed.discarded.length, 2);
+  assert.ok(parsed.discarded.every(item => /cannot include a canon-change payload/i.test(item.reason)));
+});
+
 test('requires exact manuscript excerpts and discards fabricated or missing evidence', () => {
   const parsed = parseMaintenanceAnalysis(JSON.stringify({
     summary: 'One quote is valid and one is fabricated.',

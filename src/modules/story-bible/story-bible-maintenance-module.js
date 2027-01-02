@@ -147,6 +147,9 @@ export function parseMaintenanceAnalysis(content, { chapter, entries = [], bookI
       if (kind === 'update-entry' && !target) throw new TypeError('An update suggestion must identify an existing canon entry.');
       if (kind === 'new-entry' && target) throw new TypeError('A new-entry suggestion cannot target an existing entry.');
 
+      if ((kind === 'contradiction' || kind === 'continuity-error') && item.proposedChange != null) {
+        throw new TypeError('A contradiction or continuity finding cannot include a canon-change payload. Submit a separate new-entry or update-entry proposal for an explicit author decision.');
+      }
       const proposedChange = item.proposedChange && typeof item.proposedChange === 'object' &&
         !Array.isArray(item.proposedChange) ? item.proposedChange : null;
       let proposedRecord = null;
