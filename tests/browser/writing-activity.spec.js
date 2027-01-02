@@ -71,7 +71,7 @@ test('tracks saved writing sessions, goals and actual manuscript totals after ch
   await expect(page.locator('#app')).toHaveAttribute('data-app-status', 'ready');
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
   await expect(page.getByText('5', { exact: true }).first()).toBeVisible();
-  await expect(page.getByText('Opening Chapter')).toBeVisible();
+  await expect(page.locator('.writing-activity-session').getByText('Opening Chapter', { exact: true })).toBeVisible();
   await expect(page.getByText('+7')).toBeVisible();
   await expect(page.getByText('−2')).toBeVisible();
   await expect(page.getByText('net +5')).toBeVisible();
