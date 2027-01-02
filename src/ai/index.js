@@ -1,4 +1,4 @@
-import { createContextManager } from './context-manager.js?v=20270102-module08-vihaan-ai-4';
+import { createContextManager } from './context-manager.js?v=20270102-module09-audit-1';
 import { createForge } from './forge.js?v=20270102-module08-vihaan-ai-4';
 import { createModelManager } from './model-manager.js?v=20270102-module08-vihaan-ai-4';
 import { createOpenRouterAdapter } from './providers/openrouter.js?v=20270102-module08-vihaan-ai-4';
@@ -87,7 +87,7 @@ export function createAIArchitecture({
 
 export { AIArchitectureError } from './errors.js?v=20270102-module08-vihaan-ai-4';
 export { estimateTokens, createTokenBudget } from './token-manager.js?v=20270102-module08-vihaan-ai-4';
-export { createContextManager } from './context-manager.js?v=20270102-module08-vihaan-ai-4';
+export { createContextManager } from './context-manager.js?v=20270102-module09-audit-1';
 export { createForge } from './forge.js?v=20270102-module08-vihaan-ai-4';
 export { createModelManager } from './model-manager.js?v=20270102-module08-vihaan-ai-4';
 export { createOpenRouterAdapter } from './providers/openrouter.js?v=20270102-module08-vihaan-ai-4';

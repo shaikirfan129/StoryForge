@@ -3,7 +3,7 @@ import {
   countManuscriptWords,
   getChapterPlainText,
   sortChapterRecords,
-} from '../writing/writing-module.js?v=20270102-module10-writing-activity-1';
+} from '../writing/writing-module.js?v=20270102-module09-audit-1';
 
 const IDLE_TIMEOUT_MS = 5 * 60 * 1000;
 const DEFAULT_GOALS = Object.freeze({ dailyWordGoal: 500, weeklyWordGoal: 3000 });

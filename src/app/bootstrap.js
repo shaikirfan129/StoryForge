@@ -2,11 +2,11 @@ import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, mig
 import { createLibraryModule } from '../modules/library/library-module.js?v=20270102-module03-cover-upload-1';
 import { createBookOverviewModule } from '../modules/book-overview/book-overview-module.js?v=20270102-module10-writing-activity-1';
 import { createEditionManagementModule } from '../modules/edition-management/edition-management-module.js?v=20270102-module08-vihaan-ai-4';
-import { createWritingModule } from '../modules/writing/writing-module.js?v=20270102-module10-writing-activity-1';
-import { createWritingActivityModule } from '../modules/writing-activity/writing-activity-module.js?v=20270102-module10-writing-activity-1';
+import { createWritingModule } from '../modules/writing/writing-module.js?v=20270102-module09-audit-1';
+import { createWritingActivityModule } from '../modules/writing-activity/writing-activity-module.js?v=20270102-module09-audit-1';
 import { createStoryBibleModule } from '../modules/story-bible/story-bible-module.js?v=20270102-module10-writing-activity-1';
-import { createStoryBibleMaintenanceModule } from '../modules/story-bible/story-bible-maintenance-module.js?v=20270102-module10-writing-activity-1';
-import { createAIArchitecture } from '../ai/index.js?v=20270102-module10-writing-activity-1';
+import { createStoryBibleMaintenanceModule } from '../modules/story-bible/story-bible-maintenance-module.js?v=20270102-module09-audit-1';
+import { createAIArchitecture } from '../ai/index.js?v=20270102-module09-audit-1';
 import { createAppState } from './app-state.js';
 import { attachAppLifecycle } from './lifecycle.js';
 import { createModuleRegistry } from './module-registry.js';
