@@ -24,7 +24,7 @@ test('accepts the supported backup envelope and rejects unsupported versions', (
     format: 'storyforge-backup',
     version: 1,
     exportedAt: '2026-12-31T00:00:00.000Z',
-    data: { books: [], series: [], chapters: [], editions: [], storyBible: [], storyBibleProposals: [], storyBibleRevisions: [], writingSessions: [] },
+    data: { books: [], series: [], chapters: [], editions: [], storyBible: [], storyBibleProposals: [], storyBibleRevisions: [], writingSessions: [], notes: [] },
   };
   assert.equal(validateBackupShape(backup).valid, true);
   assert.equal(validateBackupShape({ ...backup, version: 99 }).valid, false);
