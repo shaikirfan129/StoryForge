@@ -6,6 +6,8 @@ const REQUIRED_FIELDS = Object.freeze({
   chapters: ['bookId', 'title'],
   editions: ['bookId', 'title'],
   storyBible: ['bookId'],
+  storyBibleProposals: ['bookId', 'sourceChapterId', 'kind', 'title', 'status'],
+  storyBibleRevisions: ['bookId', 'targetEntryId', 'action'],
   recovery: [],
 });
 
@@ -32,6 +34,24 @@ export function validateRecord(storeName, record) {
         (typeof record[field] !== 'string' || Number.isNaN(Date.parse(record[field])))) {
       errors.push(`Record field "${field}" must be a valid date string.`);
     }
+  }
+  if (storeName === 'storyBibleProposals' && !['new-entry', 'update-entry', 'contradiction', 'continuity-error'].includes(record.kind)) {
+    errors.push('Story Bible proposal kind is invalid.');
+  }
+  if (storeName === 'storyBibleProposals' && !['pending', 'approved', 'rejected', 'stale'].includes(record.status)) {
+    errors.push('Story Bible proposal status must be pending, approved, rejected or stale.');
+  }
+  if (storeName === 'storyBibleRevisions' && !['created', 'updated', 'deleted', 'reverted'].includes(record.action)) {
+    errors.push('Story Bible revision action must be created, updated, deleted or reverted.');
+  }
+  if (storeName === 'storyBibleProposals' && record.evidence !== undefined && !Array.isArray(record.evidence)) {
+    errors.push('Story Bible proposal evidence must be an array.');
+  }
+  if (storeName === 'storyBibleRevisions' && record.beforeSnapshot !== undefined && record.beforeSnapshot !== null && (typeof record.beforeSnapshot !== 'object' || Array.isArray(record.beforeSnapshot))) {
+    errors.push('Story Bible revision beforeSnapshot must be an object or null.');
+  }
+  if (storeName === 'storyBibleRevisions' && record.afterSnapshot !== undefined && record.afterSnapshot !== null && (typeof record.afterSnapshot !== 'object' || Array.isArray(record.afterSnapshot))) {
+    errors.push('Story Bible revision afterSnapshot must be an object or null.');
   }
   if (storeName === 'books' && record.defaultEditionId !== undefined &&
       (typeof record.defaultEditionId !== 'string' || record.defaultEditionId.trim() === '')) {

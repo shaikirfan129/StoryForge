@@ -1,5 +1,5 @@
 export const DATABASE_NAME = 'storyforge-data';
-export const DATABASE_VERSION = 3;
+export const DATABASE_VERSION = 4;
 
 export const DATA_STORES = Object.freeze([
   'books',
@@ -7,6 +7,8 @@ export const DATA_STORES = Object.freeze([
   'chapters',
   'editions',
   'storyBible',
+  'storyBibleProposals',
+  'storyBibleRevisions',
   'recovery',
   'metadata',
 ]);
@@ -17,6 +19,8 @@ export const BACKUP_STORES = Object.freeze([
   'chapters',
   'editions',
   'storyBible',
+  'storyBibleProposals',
+  'storyBibleRevisions',
 ]);
 
 export const BACKUP_FORMAT = 'storyforge-backup';

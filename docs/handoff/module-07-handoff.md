@@ -90,3 +90,14 @@ Audit fix: [PR #43 — Fix Module 07 reference round-tripping](https://github.co
 ## Next milestone
 
 Module 08 — Vihaan AI Architecture.
+
+
+## Module 09 integration
+
+Module 09 adds a review-only Vihaan maintenance workspace from the Story Bible screen. Module 07 continues to own canon entries; Module 09 owns manuscript analysis proposals and revision history.
+
+- Manual entry create/update/delete operations in Module 07 now write their entry changes and associated before/after revision records through Module 02 batchWrite.
+- Incoming relationship cleanup during deletion is also captured as revision records for the affected entries.
+- AI proposals are stored separately in storyBibleProposals; they do not write to the storyBible store until an author explicitly approves.
+- Module 09 writes the approved entry, proposal decision and revision record atomically. Newly suggested records remain provisional.
+- Module 02 schema v4 adds storyBibleProposals and storyBibleRevisions without changing the Module 07 entry shape.

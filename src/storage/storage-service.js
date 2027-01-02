@@ -1,6 +1,7 @@
-import { DATA_STORES, DATABASE_NAME } from './constants.js';
-import { openDatabase } from './database.js';
-import { createRepository } from './repository.js';
+import { DATA_STORES, DATABASE_NAME } from './constants.js?v=20270102-module09-story-bible-maintenance-1';
+import { assertValidRecord } from './validation.js?v=20270102-module09-story-bible-maintenance-1';
+import { openDatabase } from './database.js?v=20270102-module09-story-bible-maintenance-1';
+import { createRepository } from './repository.js?v=20270102-module09-story-bible-maintenance-1';
 import { requestToPromise, transactionToPromise } from './idb-utils.js';
 
 export function createStorageService(options = {}) {
@@ -49,6 +50,54 @@ export function createStorageService(options = {}) {
     return value;
   }
 
+  async function batchWrite({ puts = [], deletes = [] } = {}) {
+    if (!Array.isArray(puts) || !Array.isArray(deletes)) {
+      throw new TypeError('Storage batch writes require puts and deletes arrays.');
+    }
+    const operations = [];
+    const storeNames = new Set();
+    const touched = new Set();
+    for (const item of puts) {
+      if (!item || !repositories[item.storeName] || !item.record) {
+        throw new TypeError('Every batch put needs a known storeName and record.');
+      }
+      assertValidRecord(item.storeName, item.record);
+      const key = item.storeName + ':' + item.record.id;
+      if (touched.has(key)) throw new TypeError('A storage batch cannot write the same record more than once.');
+      touched.add(key);
+      storeNames.add(item.storeName);
+      operations.push({ type: 'put', storeName: item.storeName, record: structuredClone(item.record) });
+    }
+    for (const item of deletes) {
+      if (!item || !repositories[item.storeName] || typeof item.id !== 'string' || !item.id.trim()) {
+        throw new TypeError('Every batch delete needs a known storeName and non-empty id.');
+      }
+      const key = item.storeName + ':' + item.id;
+      if (touched.has(key)) throw new TypeError('A storage batch cannot modify the same record more than once.');
+      touched.add(key);
+      storeNames.add(item.storeName);
+      operations.push({ type: 'delete', storeName: item.storeName, id: item.id });
+    }
+    if (!operations.length) return true;
+
+    const database = await getDatabase();
+    const transaction = database.transaction([...storeNames], 'readwrite');
+    const completion = transactionToPromise(transaction);
+    try {
+      for (const operation of operations) {
+        const store = transaction.objectStore(operation.storeName);
+        if (operation.type === 'put') store.put(operation.record);
+        else store.delete(operation.id);
+      }
+      await completion;
+      return true;
+    } catch (error) {
+      try { transaction.abort(); } catch {}
+      await completion.catch(() => {});
+      throw error;
+    }
+  }
+
   return Object.freeze({
     databaseName,
     open: getDatabase,
@@ -58,6 +107,7 @@ export function createStorageService(options = {}) {
       return repository;
     },
     repositories: Object.freeze(repositories),
+    batchWrite,
     getMetadata,
     setMetadata,
     async close() {

@@ -108,4 +108,4 @@ Search and category filters are in-memory over the selected book's records. Pers
 
 ## Boundaries
 
-This first accepted slice does not implement AI-generated canon suggestions, automatic manuscript extraction, revision/version history, collaborative editing, cloud sync, a visual map editor, or typed foreign-key links directly into chapter paragraphs. References can record URLs and human-readable source locations; a future research module may add richer source objects.
+AI-assisted manuscript extraction, proposal review and canon revision history are owned by Module 09. Module 07 remains the owner of the Story Bible entry editor and validates every applied entry. It does not accept direct AI writes. Collaborative editing, cloud sync, a visual map editor and typed foreign-key links directly into chapter paragraphs remain outside this module. References can record URLs and human-readable source locations; a future research module may add richer source objects.

@@ -115,6 +115,213 @@ test('creates, links, searches, edits and persists structured canon records', as
     has: page.getByRole('heading', { name: 'Mira Khan' }),
   });
   await expect(miraAfterDelete.getByText('lives in', { exact: true })).toHaveCount(0);
+
+  const revisionHistory = await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const revisions = await storage.repository('storyBibleRevisions').getAll();
+    const result = {
+      actions: revisions.map(item => item.action).sort(),
+      manualSources: revisions.every(item => item.source === 'manual' || item.source === 'manual-delete-link-cleanup'),
+      deletedBeforeSnapshot: revisions.find(item => item.action === 'deleted')?.beforeSnapshot?.title,
+      linkCleanupSnapshot: revisions.find(item => item.source === 'manual-delete-link-cleanup')?.beforeSnapshot?.title,
+    };
+    await storage.close();
+    return result;
+  });
+  expect(revisionHistory.actions).toEqual(['created', 'created', 'deleted', 'updated', 'updated']);
+  expect(revisionHistory.manualSources).toBe(true);
+  expect(revisionHistory.deletedBeforeSnapshot).toBe('Aster City');
+  expect(revisionHistory.linkCleanupSnapshot).toBe('Mira Khan');
+});
+
+
+test('Vihaan proposes evidence-linked canon changes for author review and supports reject and revert', async ({ page }) => {
+  await createBook(page, 'Author Controlled Canon');
+  const setup = await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const bookId = await storage.getMetadata('library.activeBookId');
+    const editionId = await storage.getMetadata('editions.active:' + bookId);
+    await storage.repository('storyBible').put({
+      id: 'maintenance-city',
+      bookId,
+      section: 'locations',
+      title: 'Aster City',
+      description: 'The gates normally open at dawn.',
+      structuredFields: {},
+      tags: ['capital'],
+      canonStatus: 'canon',
+      relationships: [],
+      references: [],
+      evidence: [],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+    await storage.repository('chapters').put({
+      id: 'maintenance-chapter',
+      bookId,
+      editionId,
+      title: 'The Eastern Gate',
+      content: 'Mira arrived at Aster City before sunrise. The eastern gate was already sealed.',
+      wordCount: 14,
+      order: 1,
+      createdAt: new Date().toISOString(),
+      updatedAt: '2027-01-02T10:00:00.000Z',
+    });
+    const { bootstrap } = await import('/src/app/bootstrap.js?v=20270102-module09-story-bible-maintenance-1');
+    const runtime = bootstrap(document.querySelector('#app'));
+    await runtime.apiKeys.save('openrouter', 'module09-browser-test-key');
+    await runtime.ai.models.setSelection({ provider: 'openrouter', modelId: 'openai/test-model' });
+    await runtime.storyBibleMaintenance.refresh();
+    await storage.close();
+    return { bookId, editionId };
+  });
+  const modelResponse = {
+    id: 'module09-test-completion',
+    model: 'openai/test-model',
+    choices: [{
+      message: {
+        role: 'assistant',
+        content: JSON.stringify({
+          summary: 'A new character may appear, and the eastern gate status may conflict with existing canon.',
+          proposals: [
+            {
+              kind: 'new-entry',
+              title: 'Mira Khan',
+              claim: 'Mira arrives at Aster City before sunrise.',
+              summary: 'A possible new character entry, extracted from the chapter.',
+              confidence: 0.95,
+              section: 'characters',
+              canonComparison: 'No matching character is currently recorded.',
+              evidence: [{
+                quote: 'Mira arrived at Aster City before sunrise.',
+                explanation: 'The chapter directly identifies Mira and records her arrival.',
+              }],
+              proposedChange: {
+                section: 'characters',
+                title: 'Mira Khan',
+                description: 'A person who arrives in Aster City before sunrise.',
+                structuredFields: { 'First appearance': 'The Eastern Gate' },
+                tags: ['new character'],
+                relationships: [],
+              },
+            },
+            {
+              kind: 'contradiction',
+              targetEntryId: 'maintenance-city',
+              title: 'Eastern gate status',
+              claim: 'The eastern gate is sealed before sunrise.',
+              summary: 'This may conflict with the normal opening time recorded for Aster City.',
+              confidence: 0.82,
+              section: 'locations',
+              canonComparison: 'Canon says the gates normally open at dawn.',
+              evidence: [{
+                quote: 'The eastern gate was already sealed.',
+                explanation: 'This chapter describes a different gate state.',
+              }],
+              proposedChange: null,
+            },
+          ],
+        }),
+      },
+      finish_reason: 'stop',
+    }],
+    usage: { prompt_tokens: 150, completion_tokens: 150, total_tokens: 300 },
+  };
+  await page.route('https://openrouter.ai/api/v1/chat/completions', route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify(modelResponse),
+  }));
+
+  await openStoryBible(page, 'Author Controlled Canon');
+  await expect(page.getByRole('button', { name: 'Open maintenance' })).toBeVisible();
+  await page.getByRole('button', { name: 'Open maintenance' }).click();
+  await expect(page.getByRole('heading', { name: 'Author Controlled Canon · Canon review' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Analyse with Vihaan' })).toBeEnabled();
+
+  await page.locator('form[data-module-form="maintenance-analyze"]').getByRole('button', { name: 'Analyse with Vihaan' }).click();
+  await expect(page.getByRole('heading', { name: 'Mira Khan' })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByText('Mira arrived at Aster City before sunrise.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Eastern gate status' })).toBeVisible();
+
+  const beforeApproval = await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const entries = await storage.repository('storyBible').getAll();
+    const proposals = await storage.repository('storyBibleProposals').getAll();
+    await storage.close();
+    return {
+      miraExists: entries.some(item => item.title === 'Mira Khan'),
+      cityDescription: entries.find(item => item.id === 'maintenance-city')?.description,
+      pending: proposals.filter(item => item.status === 'pending').length,
+      linkedEvidence: proposals.every(item => item.evidence?.length > 0 && item.evidence[0].chapterId === 'maintenance-chapter'),
+    };
+  });
+  expect(beforeApproval).toEqual({
+    miraExists: false,
+    cityDescription: 'The gates normally open at dawn.',
+    pending: 2,
+    linkedEvidence: true,
+  });
+
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: 'Approve canon change' }).click();
+  await expect(page.getByText(/Approved\. The Story Bible change and its revision were saved/)).toBeVisible();
+
+  await page.locator('.maintenance-reviewed > summary').click();
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: 'Confirm finding' }).click();
+  await expect(page.getByText(/Finding confirmed\. No Story Bible canon was changed/)).toBeVisible();
+
+  const approvedState = await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const entries = await storage.repository('storyBible').getAll();
+    const proposals = await storage.repository('storyBibleProposals').getAll();
+    const revisions = await storage.repository('storyBibleRevisions').getAll();
+    const mira = entries.find(item => item.title === 'Mira Khan');
+    const result = {
+      miraStatus: mira?.canonStatus,
+      cityDescription: entries.find(item => item.id === 'maintenance-city')?.description,
+      approved: proposals.filter(item => item.status === 'approved').length,
+      revisions: revisions.length,
+      sourceChapterId: revisions.find(item => item.action === 'created')?.sourceChapterId,
+    };
+    await storage.close();
+    return result;
+  });
+  expect(approvedState).toEqual({
+    miraStatus: 'provisional',
+    cityDescription: 'The gates normally open at dawn.',
+    approved: 2,
+    revisions: 1,
+    sourceChapterId: 'maintenance-chapter',
+  });
+
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: 'Revert' }).click();
+  await expect(page.getByText(/Canon change reverted/)).toBeVisible();
+
+  const revertedState = await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const entries = await storage.repository('storyBible').getAll();
+    const revisions = await storage.repository('storyBibleRevisions').getAll();
+    const result = {
+      miraExists: entries.some(item => item.title === 'Mira Khan'),
+      revisionActions: revisions.map(item => item.action).sort(),
+      linkedBookId: entries.find(item => item.id === 'maintenance-city')?.bookId,
+    };
+    await storage.close();
+    return result;
+  });
+  expect(revertedState).toEqual({
+    miraExists: false,
+    revisionActions: ['created', 'reverted'],
+    linkedBookId: setup.bookId,
+  });
 });
 
 test('creates records in and filters each of the 12 Story Bible sections', async ({ page }) => {

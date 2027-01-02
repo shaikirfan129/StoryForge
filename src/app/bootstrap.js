@@ -1,15 +1,16 @@
-import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, migrateLegacyApiKey } from '../storage/index.js?v=20270102-module08-vihaan-ai-4';
+import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, migrateLegacyApiKey } from '../storage/index.js?v=20270102-module09-story-bible-maintenance-1';
 import { createLibraryModule } from '../modules/library/library-module.js?v=20270102-module03-cover-upload-1';
 import { createBookOverviewModule } from '../modules/book-overview/book-overview-module.js?v=20270102-module04-edit-info-1';
 import { createEditionManagementModule } from '../modules/edition-management/edition-management-module.js?v=20270102-module08-vihaan-ai-4';
 import { createWritingModule } from '../modules/writing/writing-module.js?v=20270102-module06-chapter-file-replace-2';
-import { createStoryBibleModule } from '../modules/story-bible/story-bible-module.js?v=20270102-module08-vihaan-ai-4';
-import { createAIArchitecture } from '../ai/index.js?v=20270102-module08-vihaan-ai-4';
+import { createStoryBibleModule } from '../modules/story-bible/story-bible-module.js?v=20270102-module09-story-bible-maintenance-1';
+import { createStoryBibleMaintenanceModule } from '../modules/story-bible/story-bible-maintenance-module.js?v=20270102-module09-story-bible-maintenance-1';
+import { createAIArchitecture } from '../ai/index.js?v=20270102-module09-story-bible-maintenance-1';
 import { createAppState } from './app-state.js';
 import { attachAppLifecycle } from './lifecycle.js';
 import { createModuleRegistry } from './module-registry.js';
 import { createNavigationController } from './navigation.js';
-import { registerCoreRoutes } from './routes.js';
+import { registerCoreRoutes } from './routes.js?v=20270102-module09-story-bible-maintenance-1';
 import { mountApplicationShell } from './shell.js?v=20270102-module03-cover-upload-1';
 
 const mountedRoots = new WeakMap();
@@ -102,6 +103,13 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     openRouterOptions: options.openRouterOptions ?? {},
   });
 
+  const storyBibleMaintenance = library && writing && storyBible && options.storyBibleMaintenanceModule !== false
+    ? createStoryBibleMaintenanceModule({
+      storage, library, editionManagement, writing, vihaan: ai?.vihaan, migration,
+    })
+    : null;
+  if (storyBibleMaintenance) registry.registerModule(storyBibleMaintenance.descriptor);
+
   const modules = options.modules ?? [];
   if (!Array.isArray(modules)) throw new TypeError('Bootstrap modules must be an array of module descriptors.');
   for (const moduleDescriptor of modules) registry.registerModule(moduleDescriptor);
@@ -124,7 +132,7 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     registry,
     state,
     navigation,
-    interactions: [library, editionManagement, bookOverview, writing, storyBible].filter(Boolean),
+    interactions: [library, editionManagement, bookOverview, writing, storyBible, storyBibleMaintenance].filter(Boolean),
   });
 
   const initializedLibrary = library ? library.initialize() : Promise.resolve();
@@ -140,12 +148,15 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
   const initializedStoryBible = storyBible
     ? initializedLibrary.then(() => storyBible.initialize())
     : initializedLibrary;
+  const initializedStoryBibleMaintenance = storyBibleMaintenance
+    ? initializedWriting.then(() => storyBibleMaintenance.initialize())
+    : initializedWriting;
 
   // Treat the full module initialization chain as startup, not just synchronous
   // shell mounting. A rejected database/edition/writing initializer must reach
   // the entry point so it can display a recoverable diagnostic instead of
   // leaving a deep-linked screen on its loading placeholder.
-  const initialized = Promise.all([initializedWriting, initializedBookOverview, initializedStoryBible])
+  const initialized = Promise.all([initializedWriting, initializedBookOverview, initializedStoryBible, initializedStoryBibleMaintenance])
     .then(() => true)
     .catch(error => {
       state.setError(error);
@@ -166,6 +177,7 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     bookOverview,
     writing,
     storyBible,
+    storyBibleMaintenance,
     ai,
     vihaan: ai?.vihaan ?? null,
     forge: ai?.forge ?? null,
@@ -180,6 +192,7 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
       bookOverview?.destroy();
       writing?.destroy();
       storyBible?.destroy();
+      storyBibleMaintenance?.destroy();
       editionManagement?.destroy();
       navigation.stop();
       detachLifecycle();

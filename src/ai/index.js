@@ -2,7 +2,7 @@ import { createContextManager } from './context-manager.js?v=20270102-module08-v
 import { createForge } from './forge.js?v=20270102-module08-vihaan-ai-4';
 import { createModelManager } from './model-manager.js?v=20270102-module08-vihaan-ai-4';
 import { createOpenRouterAdapter } from './providers/openrouter.js?v=20270102-module08-vihaan-ai-4';
-import { createPromptManager } from './prompt-manager.js?v=20270102-module08-vihaan-ai-4';
+import { createPromptManager } from './prompt-manager.js?v=20270102-module09-story-bible-maintenance-1';
 import { createSFIE } from './sfie.js?v=20270102-module08-vihaan-ai-4';
 import { createVihaan } from './vihaan.js?v=20270102-module08-vihaan-ai-4';
 
@@ -91,6 +91,6 @@ export { createContextManager } from './context-manager.js?v=20270102-module08-v
 export { createForge } from './forge.js?v=20270102-module08-vihaan-ai-4';
 export { createModelManager } from './model-manager.js?v=20270102-module08-vihaan-ai-4';
 export { createOpenRouterAdapter } from './providers/openrouter.js?v=20270102-module08-vihaan-ai-4';
-export { createPromptManager } from './prompt-manager.js?v=20270102-module08-vihaan-ai-4';
+export { createPromptManager } from './prompt-manager.js?v=20270102-module09-story-bible-maintenance-1';
 export { createSFIE } from './sfie.js?v=20270102-module08-vihaan-ai-4';
 export { createVihaan } from './vihaan.js?v=20270102-module08-vihaan-ai-4';
