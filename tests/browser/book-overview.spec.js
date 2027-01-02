@@ -119,6 +119,28 @@ test('opens the real book overview with isolated chapter, edition, Story Bible a
   await expect(page.locator('#app')).toHaveAttribute('data-current-route', 'book-overview');
 });
 
+test('opens the existing book editor from the selected book overview', async ({ page }) => {
+  await openLibrary(page);
+  await createBook(page, 'Editable Overview Book');
+  await page.getByRole('button', { name: 'Open Editable Overview Book' }).click();
+
+  await expect(page.locator('.page-heading h1')).toHaveText('Editable Overview Book');
+  await page.getByRole('button', { name: 'Edit book information' }).click();
+
+  await expect(page.locator('#app')).toHaveAttribute('data-current-route', 'library');
+  const form = page.locator('form[data-module-form="library-book"]');
+  await expect(form).toBeVisible();
+  await expect(form.locator('[name="title"]')).toHaveValue('Editable Overview Book');
+  await expect(form.locator('[name="author"]')).toHaveValue('I. Khan');
+
+  await form.locator('[name="title"]').fill('Updated Overview Book');
+  await form.locator('[name="description"]').fill('Edited from the book overview screen.');
+  await form.getByRole('button', { name: 'Save changes' }).click();
+
+  await expect(page.getByRole('button', { name: 'Open Updated Overview Book' })).toBeVisible();
+  await expect(page.getByText('Edited from the book overview screen.')).toBeVisible();
+});
+
 test('offers a real book picker when opened without a selected book', async ({ page }) => {
   await openLibrary(page);
   await createBook(page, 'Choose Me');

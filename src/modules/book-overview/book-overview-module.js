@@ -237,7 +237,7 @@ function renderBookOverview(state, activeBookId) {
     activeEdition ? '<p class="book-overview-current-edition">Current manuscript edition: <strong>' + esc(activeEdition.title) + '</strong></p>' : '',
     '<div class="book-overview-tags">' + genres.map(genre => '<span class="library-tag">' + esc(genre) + '</span>').join('') +
       (series ? '<span class="library-tag library-tag--series">' + esc(series.title) + '</span>' : '') + '</div>',
-    '<button type="button" class="text-button" data-route="library">Edit book information in Library</button>',
+    '<button type="button" class="text-button" data-library-action="edit-active-book">Edit book information</button>',
     '</div></section>',
     '<section class="book-overview-progress" aria-labelledby="book-progress-title">',
     '<div class="book-overview-section-heading"><div><p class="eyebrow">WRITING PROGRESS</p><h2 id="book-progress-title">Your manuscript</h2></div>',

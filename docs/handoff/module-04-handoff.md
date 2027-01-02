@@ -14,10 +14,11 @@
 - Chapter and edition preview lists, filtered strictly to the active `bookId`.
 - Story Bible record/section summary and navigation.
 - Book-specific links to Chapters, Editions, Story Bible, Notes and Book Planner.
+- Direct edit action from the overview to the Module 03 book form; Module 03 remains the owner of metadata and cover updates.
 - Recent activity assembled from saved timestamps; no synthetic writing sessions or fabricated events.
 - A real book picker for missing active selection and an empty-library path back to Library.
 - Last-selected book persistence through Module 02 metadata.
-- Unit tests for word counting/progress and browser tests for record isolation, summary views, empty states, navigation and reload persistence.
+- Unit tests for word counting/progress and browser tests for record isolation, summary views, empty states, navigation, reload persistence, and opening/saving the book editor from the overview.
 
 ## Shared data contracts
 
