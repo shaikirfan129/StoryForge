@@ -1,6 +1,6 @@
 # Module 10 — Word Count and Writing Activity
 
-**Status:** Complete — PR #52 merged; PR and post-merge acceptance plus Pages deployment verified  
+**Status:** Complete — PR #52 implementation and PR #54 audit merged; final PR and post-merge acceptance plus Pages deployment verified  
 **Owner:** Current manuscript statistics, saved writing sessions, historical activity and productivity targets  
 **Depends on:** Module 02 — Storage and Data Management; Module 03 — Library Management; Module 05 — Edition Management; Module 06 — Reading and Writing Modes  
 **Route:** `activity`  
@@ -113,4 +113,9 @@ Module 10 does not provide collaborative/shared team activity, cloud sync, a rem
 - **Post-merge CI:** [run #181](https://github.com/shaikirfan129/StoryForge/actions/runs/53270535694) passed the same checks on the merge commit.
 - **Pages deployment:** [deployment #151](https://github.com/shaikirfan129/StoryForge/actions/runs/53270534340) succeeded.
 - **Live app:** [StoryForge Writing Activity](https://shaikirfan129.github.io/StoryForge/?v=20270102-module10-activity-dates-1).
-- **Audit PR:** [#54 — event-timestamped activity](https://github.com/shaikirfan129/StoryForge/pull/54); the final tested/merged revisions and deployment are recorded after acceptance.
+- **Audit PR:** [#54 — event-timestamped activity](https://github.com/shaikirfan129/StoryForge/pull/54), squash merged.
+- **Audit tested PR head:** `ece2635231bcb3755bcc35d7ec051c287f90934a`; **merge commit:** `f5b3b87e9528237e70472216fcd03a6f1593108d`.
+- **Audit PR CI:** [run #193](https://github.com/shaikirfan129/StoryForge/actions/runs/53289274714) passed 86/86 unit, 70/70 mobile Chromium and 6/6 static-host tests, syntax checks and production build.
+- **Audit post-merge CI:** [run #194](https://github.com/shaikirfan129/StoryForge/actions/runs/53289450175) passed the same checks on `main`.
+- **Audit Pages deployment:** [deployment #155](https://github.com/shaikirfan129/StoryForge/actions/runs/53289448792) succeeded.
+- **Live app:** [StoryForge Writing Activity](https://shaikirfan129.github.io/StoryForge/?v=20270102-module10-activity-dates-1#activity).

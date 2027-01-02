@@ -1,7 +1,7 @@
 # Module 10 — Word Count and Writing Activity Handoff
 
-**Status:** Original implementation complete in PR #52; event-timestamp audit follow-up in PR #54.  
-**Branch:** `feature/module10-word-count-writing-activity` (merged)  
+**Status:** Complete — PR #52 implementation and PR #54 event-timestamp audit merged; final acceptance, mainline CI and Pages deployment verified.  
+**Branch:** `audit/module10-event-timestamped-activity` (merged via PR #54)  
 **Route:** `activity`  
 **Runtime module ID:** `module-10-writing-activity`  
 **Cache key:** `20270102-module10-activity-dates-1`
@@ -90,6 +90,12 @@ The original PR was merged only after all final-head acceptance checks passed. I
 
 The audit found that the original daily/weekly aggregation assigned every word in a session to `startedAt`. A session can span midnight or a Monday boundary, which could put later saved edits in the wrong day or week. The audit adds a timestamped activity entry for each successful save that changes word tokens and groups progress by the entry timestamp. Older records remain readable using their original start date; no historical sessions are discarded and no old edit timestamps are fabricated.
 
-- **Audit PR:** [#54 — Module 10: timestamp writing activity per saved edit](https://github.com/shaikirfan129/StoryForge/pull/54).
-- **Cache-busted application:** [Open StoryForge — Writing Activity](https://shaikirfan129.github.io/StoryForge/?v=20270102-module10-activity-dates-1).
-- Final tested head, merge commit, acceptance runs and deployment are recorded once verified.
+- **Audit PR:** [#54 — Module 10: timestamp writing activity per saved edit](https://github.com/shaikirfan129/StoryForge/pull/54), squash merged.
+- **Tested PR head:** `ece2635231bcb3755bcc35d7ec051c287f90934a`.
+- **Audit merge commit / verified main HEAD:** `f5b3b87e9528237e70472216fcd03a6f1593108d`.
+- **PR acceptance CI:** [run #193](https://github.com/shaikirfan129/StoryForge/actions/runs/53289274714) passed syntax checks, 86/86 unit tests, production build, 70/70 mobile Chromium tests and 6/6 raw static-host tests.
+- **Post-merge mainline CI:** [run #194](https://github.com/shaikirfan129/StoryForge/actions/runs/53289450175) passed both jobs on the merge commit: the same 86/70/6 tests, syntax checks and production build.
+- **GitHub Pages deployment:** [deployment #155](https://github.com/shaikirfan129/StoryForge/actions/runs/53289448792) completed successfully for merge commit `f5b3b87e9528237e70472216fcd03a6f1593108d`.
+- **Live application:** [Open StoryForge — Writing Activity](https://shaikirfan129.github.io/StoryForge/?v=20270102-module10-activity-dates-1#activity).
+
+The PR was merged only after all required checks passed on the final PR head. Post-merge CI and Pages deployment were independently verified on the merge commit.
