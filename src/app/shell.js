@@ -377,6 +377,10 @@ export function mountApplicationShell(root = document.querySelector('#app'), { r
     dispatchInteraction('handleInput', event);
   }
 
+  function handleChange(event) {
+    dispatchInteraction('handleChange', event);
+  }
+
   function handleSubmit(event) {
     const form = event.target.closest?.('form[data-module-form]');
     if (!form) return;
@@ -390,6 +394,7 @@ export function mountApplicationShell(root = document.querySelector('#app'), { r
     .map(interaction => interaction.subscribe(render));
   root.addEventListener('click', handleClick);
   root.addEventListener('input', handleInput);
+  root.addEventListener('change', handleChange);
   root.addEventListener('submit', handleSubmit);
   root.dataset.shellMounted = 'true';
   render();
@@ -401,6 +406,7 @@ export function mountApplicationShell(root = document.querySelector('#app'), { r
       interactionUnsubscribers.forEach(unsubscribeInteraction => unsubscribeInteraction?.());
       root.removeEventListener('click', handleClick);
       root.removeEventListener('input', handleInput);
+      root.removeEventListener('change', handleChange);
       root.removeEventListener('submit', handleSubmit);
       delete root.dataset.shellMounted;
       delete root.dataset.currentRoute;
