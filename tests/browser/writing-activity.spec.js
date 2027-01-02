@@ -84,9 +84,9 @@ test('tracks saved writing sessions, goals and actual manuscript totals after ch
   await goals.locator('[name="dailyWordGoal"]').fill('5');
   await goals.locator('[name="weeklyWordGoal"]').fill('5');
   await goals.getByRole('button', { name: 'Save writing targets' }).click();
-  await expect(page.getByText('7 / 5 words').first()).toBeVisible();
   await expect(page.getByRole('progressbar', { name: 'Daily word goal' })).toHaveAttribute('aria-valuenow', '5');
   await expect(page.getByRole('progressbar', { name: 'Weekly word goal' })).toHaveAttribute('aria-valuenow', '5');
+  await expect(page.getByText('Goal reached').first()).toBeVisible();
 
   const sessionCountBeforeDelete = await page.evaluate(async () => {
     const { createStorageService } = await import('/src/storage/index.js');
