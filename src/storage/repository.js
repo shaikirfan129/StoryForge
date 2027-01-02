@@ -1,4 +1,4 @@
-import { assertValidRecord } from './validation.js';
+import { assertValidRecord } from './validation.js?v=20270102-module11-notes-1';
 import { requestToPromise, transactionToPromise } from './idb-utils.js';
 
 export function createRepository({ getDatabase, storeName }) {

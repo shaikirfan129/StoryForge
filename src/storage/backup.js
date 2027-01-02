@@ -1,6 +1,6 @@
-import { BACKUP_FORMAT, BACKUP_STORES, BACKUP_VERSION } from './constants.js?v=20270102-module10-writing-activity-1';
+import { BACKUP_FORMAT, BACKUP_STORES, BACKUP_VERSION } from './constants.js?v=20270102-module11-notes-1';
 import { createId, requestToPromise, transactionToPromise } from './idb-utils.js';
-import { assertValidRecord, validateBackupShape } from './validation.js?v=20270102-module10-writing-activity-1';
+import { assertValidRecord, validateBackupShape } from './validation.js?v=20270102-module11-notes-1';
 
 function parseBackup(input) {
   let backup = input;
@@ -97,6 +97,10 @@ function prepareImport(source, existing, duplicateIds, cryptoRef) {
     record.editionId = mapReference('editions', record.editionId);
     record.chapterId = mapReference('chapters', record.chapterId);
   }
+  for (const record of writes.notes) {
+    if (record.bookId) record.bookId = mapReference('books', record.bookId);
+    record.links = (record.links ?? []).map(link => ({ ...link, targetId: mapReference(link.type === 'chapter' ? 'chapters' : 'storyBible', link.targetId) }));
+  }
 
   // Story Bible records can link to other canon records. Keep those links
   // intact when duplicate record IDs are remapped during restore.
@@ -166,12 +170,28 @@ function prepareImport(source, existing, duplicateIds, cryptoRef) {
     ...existing.storyBible.map(record => [record.id, record]),
     ...writes.storyBible.map(record => [record.id, record]),
   ]);
+  const knownChapters = new Map([
+    ...existing.chapters.map(record => [record.id, record]),
+    ...writes.chapters.map(record => [record.id, record]),
+  ]);
   for (const record of writes.storyBible) {
     for (const relationship of record.relationships ?? []) {
       const target = knownStoryBible.get(relationship.targetId);
       if (!target || target.bookId !== record.bookId || target.id === record.id) {
         throw new TypeError(`Story Bible record "${record.id}" refers to a missing, cross-book or self relationship target "${relationship.targetId}".`);
       }
+    }
+  }
+
+  for (const record of writes.notes) {
+    if (record.scope === 'book' && !knownBooks.has(record.bookId)) throw new TypeError(`Note "${record.id}" refers to a missing book.`);
+    const seen = new Set();
+    for (const link of record.links ?? []) {
+      const target = (link.type === 'chapter' ? knownChapters : knownStoryBible).get(link.targetId);
+      if (!target || record.scope !== 'book' || target.bookId !== record.bookId) throw new TypeError(`Note "${record.id}" contains a missing or cross-book link.`);
+      const key = link.type + ':' + link.targetId;
+      if (seen.has(key)) throw new TypeError(`Note "${record.id}" contains a duplicate link.`);
+      seen.add(key);
     }
   }
 
