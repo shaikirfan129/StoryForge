@@ -48,6 +48,38 @@ function htmlToText(value) {
     .replace(/\r\n?/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
+const MAX_CHAPTER_UPLOAD_BYTES = 5 * 1024 * 1024;
+const CHAPTER_UPLOAD_EXTENSIONS = new Set(['txt', 'md', 'markdown', 'html', 'htm']);
+
+export async function readChapterUpload(file) {
+  if (!file || typeof file.name !== 'string' || typeof file.text !== 'function') {
+    throw new TypeError('Choose a readable chapter file.');
+  }
+
+  const fileName = file.name.trim();
+  const extension = fileName.split('.').pop()?.toLocaleLowerCase() ?? '';
+  if (!CHAPTER_UPLOAD_EXTENSIONS.has(extension)) {
+    throw new TypeError('Unsupported chapter file. Choose a .txt, .md, .markdown, .html or .htm file.');
+  }
+
+  const size = Number(file.size);
+  if (Number.isFinite(size) && size > MAX_CHAPTER_UPLOAD_BYTES) {
+    throw new RangeError('Chapter files must be 5 MB or smaller.');
+  }
+
+  let content = String(await file.text())
+    .replace(/^\uFEFF/, '')
+    .replace(/\r\n?/g, '\n');
+  if (extension === 'html' || extension === 'htm') content = htmlToText(content);
+  if (!content.trim()) throw new TypeError('The selected chapter file is empty.');
+
+  return Object.freeze({
+    fileName: fileName.slice(0, 255),
+    content,
+    wordCount: countManuscriptWords(content),
+  });
+}
+
 export function getChapterPlainText(chapter) {
   // Once the canonical field exists, even an empty string is authoritative.
   // This lets an author intentionally clear a legacy manuscript without the
@@ -181,6 +213,29 @@ function renderChapters(state) {
   ].join('');
 }
 
+function renderChapterReplacementPanel(state) {
+  const replacement = state.replacementFile;
+  return [
+    '<section class="writing-import-panel" aria-label="Replace chapter from file">',
+    '<div class="writing-import-panel__heading"><strong>Replace chapter from file</strong>',
+    '<p>Upload a .txt, .md, .markdown, .html or .htm file. This replaces the current manuscript only; the chapter title and position stay the same.</p></div>',
+    '<label class="writing-import-panel__picker">Choose chapter file',
+    '<input type="file" data-writing-replacement accept=".txt,.md,.markdown,.html,.htm,text/plain,text/markdown,text/html" aria-label="Choose replacement chapter file">',
+    '</label>',
+    replacement ? [
+      '<div class="writing-import-panel__preview" role="region" aria-label="Replacement file preview">',
+      '<strong>' + esc(replacement.fileName) + '</strong>',
+      '<small>' + replacement.wordCount.toLocaleString() + ' words · ' + replacement.content.length.toLocaleString() + ' characters</small>',
+      '<p>' + esc(replacement.content.slice(0, 260)) + (replacement.content.length > 260 ? '…' : '') + '</p>',
+      '<div class="writing-import-panel__actions">',
+      '<button type="button" class="button button--quiet" data-writing-action="cancel-replacement">Cancel</button>',
+      '<button type="button" class="button button--primary" data-writing-action="replace-chapter-from-file">Replace current chapter</button>',
+      '</div></div>',
+    ].join('') : '',
+    '</section>',
+  ].join('');
+}
+
 function renderEditor(state) {
   if (state.loading) {
     return renderHeading('CHAPTER WORKSPACE', 'Opening chapter…', 'Preparing your manuscript.') +
@@ -220,6 +275,8 @@ function renderEditor(state) {
         '<input id="writing-chapter-title" name="title" required maxlength="240" value="' + esc(state.activeChapter.title) + '">' +
         '<button type="submit" class="text-button">Save title</button></form>',
     '</div>',
+    state.notice ? '<p class="writing-notice" role="status">' + esc(state.notice) + '</p>' : '',
+    renderChapterReplacementPanel(state),
     state.mode === 'read'
       ? '<article class="writing-reader" aria-label="Chapter reading view"><div class="writing-reader__body">' + formatParagraphs(state.buffer) + '</div></article>'
       : '<label class="writing-editor__manuscript" for="writing-chapter-content">Manuscript</label>' +
@@ -257,6 +314,7 @@ export function createWritingModule({
     chapters: [],
     activeChapterId: null,
     activeChapter: null,
+    replacementFile: null,
     mode: 'read',
     buffer: '',
     bufferRevision: 0,
@@ -418,6 +476,7 @@ export function createWritingModule({
       state.chapters = chapters;
       state.activeChapterId = selectedChapter?.id ?? null;
       state.activeChapter = selectedChapter;
+      state.replacementFile = null;
       state.buffer = selectedChapter ? getChapterPlainText(selectedChapter) : '';
       state.bufferRevision = 0;
       state.dirty = false;
@@ -457,6 +516,8 @@ export function createWritingModule({
     if (!chapter) throw new Error('That chapter is not part of the active edition.');
     state.activeChapterId = chapter.id;
     state.activeChapter = chapter;
+    state.replacementFile = null;
+    state.notice = '';
     state.buffer = getChapterPlainText(chapter);
     state.bufferRevision = 0;
     state.dirty = false;
@@ -481,6 +542,7 @@ export function createWritingModule({
     state.chapters = sortChapterRecords([...state.chapters, record]);
     state.activeChapter = record;
     state.activeChapterId = record.id;
+    state.replacementFile = null;
     state.buffer = '';
     state.bufferRevision = 0;
     state.dirty = false;
@@ -559,6 +621,51 @@ export function createWritingModule({
     return true;
   }
 
+  async function replaceCurrentChapterFromFile() {
+    const replacement = state.replacementFile;
+    const chapterId = state.activeChapterId;
+    const bookId = state.activeBookId;
+    const editionId = state.activeEditionId;
+    if (!replacement || !chapterId || !bookId || !editionId || !state.activeChapter) {
+      throw new Error('Open a chapter and choose a replacement file first.');
+    }
+
+    const confirmMessage = 'Replace the manuscript in "' + state.activeChapter.title +
+      '" with "' + replacement.fileName + '"? The current text, including unsaved edits, will be replaced. The chapter title, order and book/edition links will stay the same.';
+    if (typeof globalThis.confirm !== 'function' || !globalThis.confirm(confirmMessage)) return false;
+
+    // Flush pending edits before intentionally replacing them, then re-check
+    // that this record still belongs to the active book and edition.
+    await flushPendingSave();
+    const stored = await chaptersRepository.get(chapterId);
+    if (!stored || stored.bookId !== bookId || stored.editionId !== editionId) {
+      throw new Error('This chapter no longer belongs to the active book and edition. Nothing was replaced.');
+    }
+
+    const updated = {
+      ...stored,
+      content: replacement.content,
+      wordCount: replacement.wordCount,
+      updatedAt: timestamp(),
+    };
+    await chaptersRepository.put(updated);
+
+    if (state.activeChapterId === chapterId && state.activeBookId === bookId && state.activeEditionId === editionId) {
+      clearSaveTimer();
+      state.activeChapter = updated;
+      state.chapters = state.chapters.map(chapter => chapter.id === chapterId ? updated : chapter);
+      state.buffer = replacement.content;
+      state.bufferRevision += 1;
+      state.dirty = false;
+      state.saveStatus = 'saved';
+      state.saveError = '';
+      state.replacementFile = null;
+      state.notice = 'Replaced the manuscript in "' + updated.title + '" from ' + replacement.fileName + '.';
+      emit();
+    }
+    return true;
+  }
+
   async function handleClick(event, context = {}) {
     const button = event.target.closest?.('[data-writing-action]');
     if (!button) return;
@@ -606,6 +713,14 @@ export function createWritingModule({
           return;
         case 'delete-chapter':
           await deleteChapter(chapterId);
+          return;
+        case 'cancel-replacement':
+          state.replacementFile = null;
+          state.notice = '';
+          emit();
+          return;
+        case 'replace-chapter-from-file':
+          await replaceCurrentChapterFromFile();
           return;
         default:
           return;
@@ -656,6 +771,26 @@ export function createWritingModule({
     scheduleSave();
   }
 
+  async function handleChange(event, context = {}) {
+    const input = event.target.closest?.('input[data-writing-replacement]');
+    if (!input) return;
+    rootRef = context.root ?? rootRef;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    try {
+      const replacement = await readChapterUpload(file);
+      input.value = '';
+      state.replacementFile = replacement;
+      state.notice = 'File loaded for review. Your existing chapter has not changed yet.';
+      emit();
+    } catch (error) {
+      input.value = '';
+      state.notice = error.message || String(error);
+      emit();
+    }
+  }
+
   async function beforeNavigate() {
     await flushPendingSave();
   }
@@ -673,7 +808,7 @@ export function createWritingModule({
   return Object.freeze({
     descriptor, initialize, refresh,
     subscribe(callback) { subscribers.add(callback); return () => subscribers.delete(callback); },
-    handleClick, handleSubmit, handleInput, beforeNavigate, flushPendingSave,
+    handleClick, handleSubmit, handleInput, handleChange, beforeNavigate, flushPendingSave,
     get state() {
       return {
         loading: state.loading,

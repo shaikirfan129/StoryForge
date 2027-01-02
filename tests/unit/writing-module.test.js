@@ -4,6 +4,7 @@ import {
   chapterContentField,
   countManuscriptWords,
   getChapterPlainText,
+  readChapterUpload,
   sortChapterRecords,
   createWritingModule,
 } from '../../src/modules/writing/writing-module.js';
@@ -30,6 +31,42 @@ test('an explicitly empty canonical field remains empty instead of reviving lega
   assert.equal(getChapterPlainText({ content: '', text: 'Old legacy manuscript' }), '');
   assert.equal(getChapterPlainText({ content: 'New canonical text', text: 'Old legacy manuscript' }), 'New canonical text');
   assert.equal(getChapterPlainText({ text: 'Legacy manuscript without a canonical field' }), 'Legacy manuscript without a canonical field');
+});
+
+test('reads supported chapter uploads and converts HTML safely to plain text', async () => {
+  const markdown = await readChapterUpload({
+    name: 'chapter-4.md',
+    size: 38,
+    type: 'text/markdown',
+    text: async () => '# Chapter Four\r\n\r\nA new beginning.',
+  });
+  assert.equal(markdown.fileName, 'chapter-4.md');
+  assert.equal(markdown.content, '# Chapter Four\n\nA new beginning.');
+  assert.equal(markdown.wordCount, 5);
+
+  const html = await readChapterUpload({
+    name: 'chapter-5.html',
+    size: 90,
+    type: 'text/html',
+    text: async () => '<h1>Chapter Five</h1><p>Uploaded <strong>story</strong>.</p><script>ignore()</script>',
+  });
+  assert.equal(html.content, 'Chapter Five\nUploaded story.');
+  assert.equal(html.wordCount, 4);
+});
+
+test('rejects unsupported, oversized and empty chapter uploads', async () => {
+  await assert.rejects(
+    () => readChapterUpload({ name: 'chapter.pdf', size: 10, text: async () => 'binary' }),
+    /Unsupported chapter file/i,
+  );
+  await assert.rejects(
+    () => readChapterUpload({ name: 'chapter.txt', size: 5 * 1024 * 1024 + 1, text: async () => 'too large' }),
+    /5 MB or smaller/i,
+  );
+  await assert.rejects(
+    () => readChapterUpload({ name: 'empty.txt', size: 0, text: async () => '  \n ' }),
+    /file is empty/i,
+  );
 });
 
 test('sorts chapters by saved order and applies stable fallbacks to legacy records', () => {

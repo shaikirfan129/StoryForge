@@ -969,6 +969,51 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .writing-editor__title-form label,
 .writing-editor__manuscript { color: var(--muted); font-size: .7rem; font-weight: 700; }
 .writing-editor__title-form button { justify-self: start; }
+.writing-import-panel {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface-raised, #0d1922);
+}
+.writing-import-panel__heading { display: grid; gap: 5px; }
+.writing-import-panel__heading strong { color: #e8f5fa; font-size: .82rem; }
+.writing-import-panel__heading p { margin: 0; color: var(--muted); font-size: .68rem; line-height: 1.55; }
+.writing-import-panel__picker {
+  display: grid;
+  gap: 7px;
+  color: #e8f5fa;
+  font-size: .72rem;
+  font-weight: 700;
+}
+.writing-import-panel__picker input {
+  width: 100%;
+  min-width: 0;
+  color: var(--muted);
+  font: inherit;
+  font-size: .68rem;
+}
+.writing-import-panel__preview {
+  display: grid;
+  gap: 7px;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(0, 216, 255, .035);
+}
+.writing-import-panel__preview strong { color: #e8f5fa; overflow-wrap: anywhere; font-size: .75rem; }
+.writing-import-panel__preview small { color: var(--muted); font-size: .65rem; }
+.writing-import-panel__preview p {
+  max-height: 110px;
+  margin: 0;
+  overflow: auto;
+  color: #c8d9e2;
+  font: .72rem/1.55 Georgia, serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.writing-import-panel__actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 .writing-reader {
   min-height: 48vh;
   padding: clamp(18px, 5vw, 28px);
