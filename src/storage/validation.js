@@ -9,6 +9,7 @@ const REQUIRED_FIELDS = Object.freeze({
   storyBibleProposals: ['bookId', 'sourceChapterId', 'kind', 'title', 'status'],
   storyBibleRevisions: ['bookId', 'targetEntryId', 'action'],
   writingSessions: ['bookId', 'editionId', 'chapterId', 'startedAt', 'status'],
+  notes: ['title', 'scope', 'type'],
   recovery: [],
 });
 
@@ -53,6 +54,21 @@ export function validateRecord(storeName, record) {
   }
   if (storeName === 'storyBibleRevisions' && record.afterSnapshot !== undefined && record.afterSnapshot !== null && (typeof record.afterSnapshot !== 'object' || Array.isArray(record.afterSnapshot))) {
     errors.push('Story Bible revision afterSnapshot must be an object or null.');
+  }
+  if (storeName === 'notes') {
+    if (!['general', 'book'].includes(record.scope)) errors.push('Note scope must be general or book.');
+    if (!['general', 'character', 'location', 'plot', 'research'].includes(record.type)) errors.push('Note type is invalid.');
+    if (record.scope === 'book' && (typeof record.bookId !== 'string' || !record.bookId.trim())) errors.push('Book-level notes require a bookId.');
+    if (record.scope === 'general' && record.bookId != null) errors.push('General notes cannot belong to a book.');
+    if (record.content !== undefined && (typeof record.content !== 'string' || record.content.length > 50000)) errors.push('Note content must be a string of 50,000 characters or fewer.');
+    if (record.tags !== undefined && (!Array.isArray(record.tags) || record.tags.length > 30 || record.tags.some(tag => typeof tag !== 'string' || tag.length > 40))) errors.push('Note tags are invalid.');
+    if (record.pinned !== undefined && typeof record.pinned !== 'boolean') errors.push('Note pinned must be a boolean.');
+    if (record.sortOrder !== undefined && !Number.isFinite(Number(record.sortOrder))) errors.push('Note sortOrder must be finite.');
+    if (record.links !== undefined) {
+      if (!Array.isArray(record.links) || record.links.length > 12) errors.push('Note links must contain at most 12 items.');
+      else for (const link of record.links) if (!link || !['chapter', 'storyBible'].includes(link.type) || typeof link.targetId !== 'string' || !link.targetId.trim()) errors.push('Note links must target a chapter or Story Bible entry.');
+    }
+    if (record.scope === 'general' && Array.isArray(record.links) && record.links.length) errors.push('General notes cannot contain book links.');
   }
   if (storeName === 'writingSessions' && !['active', 'completed', 'interrupted'].includes(record.status)) {
     errors.push('Writing session status must be active, completed or interrupted.');
