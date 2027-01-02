@@ -411,6 +411,61 @@ test('keeps Story Bible canon shared when the active edition changes', async ({ 
   });
 });
 
+
+test('refreshes Module 09 chapter selection after switching editions without reloading', async ({ page }) => {
+  await createBook(page, 'Maintenance Edition Refresh');
+  const first = await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const bookId = await storage.getMetadata('library.activeBookId');
+    const editionId = await storage.getMetadata('editions.active:' + bookId);
+    await storage.repository('chapters').put({
+      id: 'maintenance-first-edition-chapter', bookId, editionId,
+      title: 'First Edition Chapter', content: 'The first edition manuscript.',
+      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+    });
+    await storage.close();
+    return { bookId, editionId };
+  });
+  await openStoryBible(page, 'Maintenance Edition Refresh');
+  await page.getByRole('button', { name: 'Open maintenance' }).click();
+  const selector = page.locator('form[data-module-form="maintenance-analyze"] select[name="chapterId"]');
+  await expect(selector.locator('option')).toHaveCount(1);
+  await expect(selector.locator('option').first()).toHaveText('First Edition Chapter');
+
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await page.getByRole('button', { name: 'Editions' }).click();
+  await page.getByRole('button', { name: '＋ New edition' }).click();
+  const form = page.locator('form[data-module-form="edition-editor"]');
+  await form.locator('[name="title"]').fill('Alternate Maintenance Edition');
+  await form.locator('[name="language"]').fill('English');
+  await form.getByRole('button', { name: 'Create edition' }).click();
+  await expect(page.locator('.edition-current-panel').getByRole('heading', { name: 'Alternate Maintenance Edition' })).toBeVisible();
+
+  const secondEditionId = await page.evaluate(async bookId => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const edition = (await storage.repository('editions').getAll()).find(item => item.bookId === bookId && item.title === 'Alternate Maintenance Edition');
+    await storage.repository('chapters').put({
+      id: 'maintenance-alternate-edition-chapter', bookId, editionId: edition.id,
+      title: 'Alternate Edition Chapter', content: 'The alternate edition manuscript.',
+      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+    });
+    await storage.close();
+    return edition.id;
+  }, first.bookId);
+  expect(secondEditionId).not.toBe(first.editionId);
+
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await page.getByRole('button', { name: 'Story Bible' }).click();
+  await page.getByRole('button', { name: 'Open maintenance' }).click();
+  await expect(page.getByRole('heading', { name: 'Maintenance Edition Refresh · Canon review' })).toBeVisible();
+  await expect(selector.locator('option')).toHaveCount(1);
+  await expect(selector.locator('option').first()).toHaveText('Alternate Edition Chapter');
+  await expect(selector).toHaveValue('maintenance-alternate-edition-chapter');
+});
+
 test('keeps Story Bible records isolated by book', async ({ page }) => {
   await createBook(page, 'Universe One');
   await page.getByRole('button', { name: 'Go back' }).click();

@@ -371,6 +371,10 @@ export function getChapterPlainText(chapter) {
   return /<\/?[a-z][^>]*>/i.test(value) ? htmlToText(value) : value;
 }
 
+export function getChapterContextText(chapter) {
+  return getChapterPlainText(chapter).replace(/\s+/g, ' ').trim();
+}
+
 export function sortChapterRecords(chapters = []) {
   return [...chapters].sort((left, right) => {
     const a = Number.isFinite(Number(left.order)) ? Number(left.order) : Number.MAX_SAFE_INTEGER;

@@ -4,6 +4,7 @@ import {
   createStoryBibleMaintenanceModule,
   parseMaintenanceAnalysis,
 } from '../../src/modules/story-bible/story-bible-maintenance-module.js';
+import { getChapterContextText } from '../../src/modules/writing/writing-module.js';
 
 const book = { id: 'book-1', title: 'The Meridian Atlas' };
 const chapter = {
@@ -87,12 +88,14 @@ function createHarness({ vihaanResponse = analysis, entries = [structuredClone(c
     delete: async id => records.delete(id),
   }]));
   const batchCalls = [];
+  let batchWriteFailure = null;
   const storage = {
     repository(name) {
       if (!repositories[name]) throw new TypeError('Unexpected repository ' + name);
       return repositories[name];
     },
     async batchWrite({ puts = [], deletes = [] } = {}) {
+      if (batchWriteFailure) throw batchWriteFailure;
       // Validate all operations before modifying the in-memory stores to model
       // the all-or-nothing semantics of the IndexedDB batch transaction.
       const seen = new Set();
@@ -118,13 +121,17 @@ function createHarness({ vihaanResponse = analysis, entries = [structuredClone(c
   let activeBookId = book.id;
   let activeEditionId = chapterRecord.editionId;
   const subscribers = new Set();
+  const editionSubscribers = new Set();
   const library = {
     state: { books: [book] },
     getActiveBookId: () => activeBookId,
     getActiveBook: async () => activeBookId === book.id ? structuredClone(book) : null,
     subscribe(callback) { subscribers.add(callback); return () => subscribers.delete(callback); },
   };
-  const editionManagement = { getActiveEditionId: () => activeEditionId };
+  const editionManagement = {
+    getActiveEditionId: () => activeEditionId,
+    subscribe(callback) { editionSubscribers.add(callback); return () => editionSubscribers.delete(callback); },
+  };
   const writing = { state: { activeChapterId: chapterRecord.id, activeChapter: chapterRecord } };
   const calls = [];
   const vihaan = {
@@ -140,11 +147,24 @@ function createHarness({ vihaanResponse = analysis, entries = [structuredClone(c
   return {
     module, storage, data, batchCalls, calls,
     setBook(value) { activeBookId = value; },
-    setEdition(value) { activeEditionId = value; },
+    setEdition(value) { activeEditionId = value; for (const listener of editionSubscribers) listener(); },
+    setBatchWriteFailure(error) { batchWriteFailure = error; },
     async updateChapter(record) { data.chapters.set(record.id, structuredClone(record)); },
     async updateEntry(record) { data.storyBible.set(record.id, structuredClone(record)); },
   };
 }
+
+test('uses the same canonical HTML-to-text normalization for evidence and AI context', () => {
+  const formattedChapter = { ...chapter, content: 'dark<strong>ness</strong> fell across the valley.' };
+  const contextText = getChapterContextText(formattedChapter);
+  assert.equal(contextText, 'darkness fell across the valley.');
+  const parsed = parseMaintenanceAnalysis(JSON.stringify({
+    summary: 'A formatted manuscript excerpt.',
+    proposals: [{ ...analysis.proposals[0], evidence: [{ quote: contextText, explanation: 'Copied from normalized chapter context.' }] }],
+  }), { chapter: formattedChapter, entries: [city], bookId: book.id });
+  assert.equal(parsed.proposals.length, 1);
+  assert.equal(parsed.proposals[0].evidence[0].quote, contextText);
+});
 
 test('requires exact manuscript excerpts and discards fabricated or missing evidence', () => {
   const parsed = parseMaintenanceAnalysis(JSON.stringify({
@@ -191,6 +211,29 @@ test('analysis creates traceable pending proposals without changing canon', asyn
   assert.ok(stored[0].sourceTextHash);
   assert.ok(stored[0].evidence[0].quote);
   assert.equal((await harness.module.state).revisions.length, 0);
+  harness.module.destroy();
+});
+
+test('a failed proposal batch leaves no partial analysis records in the review queue', async () => {
+  const harness = createHarness();
+  await harness.module.initialize();
+  harness.setBatchWriteFailure(new Error('simulated batch failure'));
+  await assert.rejects(() => harness.module.analyzeChapter(chapter.id), /simulated batch failure/);
+  assert.equal(harness.data.storyBibleProposals.size, 0);
+  assert.equal(harness.data.storyBible.size, 1);
+  assert.equal(harness.batchCalls.length, 0);
+  harness.module.destroy();
+});
+
+test('refreshes the chapter list when Module 05 changes the active edition', async () => {
+  const harness = createHarness();
+  const alternateChapter = { ...chapter, id: 'chapter-alternate', editionId: 'edition-2', title: 'Alternate edition chapter', content: 'This chapter belongs to the alternate edition.' };
+  harness.data.chapters.set(alternateChapter.id, structuredClone(alternateChapter));
+  await harness.module.initialize();
+  assert.deepEqual(harness.module.state.chapters.map(item => item.id), [chapter.id]);
+  harness.setEdition('edition-2');
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.deepEqual(harness.module.state.chapters.map(item => item.id), ['chapter-alternate']);
   harness.module.destroy();
 });
 
