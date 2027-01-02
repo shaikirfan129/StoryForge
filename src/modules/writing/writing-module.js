@@ -517,6 +517,7 @@ export function createWritingModule({
     state.activeChapterId = chapter.id;
     state.activeChapter = chapter;
     state.replacementFile = null;
+    state.notice = '';
     state.buffer = getChapterPlainText(chapter);
     state.bufferRevision = 0;
     state.dirty = false;
