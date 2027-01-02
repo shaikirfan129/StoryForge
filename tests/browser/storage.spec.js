@@ -32,8 +32,8 @@ test('uses a versioned IndexedDB schema and rejects incomplete records', async (
     await storage.close();
     return { version: database.version, stores, expected: DATA_STORES, rejected };
   }, name);
-  expect(result.version).toBe(4);
-  expect(result.stores).toEqual(expect.arrayContaining(['books', 'series', 'chapters', 'editions', 'storyBible', 'recovery', 'metadata']));
+  expect(result.version).toBe(5);
+  expect(result.stores).toEqual(expect.arrayContaining(['books', 'series', 'chapters', 'editions', 'storyBible', 'storyBibleProposals', 'storyBibleRevisions', 'writingSessions', 'recovery', 'metadata']));
   expect(result.rejected).toBe(true);
   await deleteDatabase(page, name);
 });
@@ -86,7 +86,7 @@ test('stores proposals, canon records and revisions in one validated Module 09 b
     await storage.close();
     return snapshot;
   }, name);
-  expect(result.version).toBe(4);
+  expect(result.version).toBe(5);
   expect(result.proposals).toEqual(['proposal-1']);
   expect(result.entries).toEqual(['entry-1']);
   expect(result.revisions).toEqual(['revision-1']);
@@ -173,7 +173,7 @@ test('upgrades the previous StoryForge records database and migrates nested book
     return output;
   }, name);
 
-  expect(result.dbVersion).toBe(4);
+  expect(result.dbVersion).toBe(5);
   expect(result.hasLegacyRecordsStore).toBe(true);
   expect(result.bookTitle).toBe('IndexedDB Legacy Novel');
   expect(result.hasNestedChapters).toBe(false);
@@ -757,6 +757,12 @@ test('backup restore remaps default and chapter edition references with their bo
     await source.repository('storyBible').put({
       id: 'edition-bible', bookId: 'edition-book', title: 'Shared canon',
     });
+    await source.repository('writingSessions').put({
+      id: 'edition-session', bookId: 'edition-book', editionId: 'edition-standard', chapterId: 'edition-chapter-1',
+      startedAt: '2027-01-02T09:00:00.000Z', lastActivityAt: '2027-01-02T09:05:00.000Z',
+      endedAt: '2027-01-02T09:05:00.000Z', startWordCount: 0, endWordCount: 5,
+      wordsWritten: 5, durationMs: 300000, status: 'completed',
+    });
     const payload = await createBackupService(source).exportBackup();
 
     const target = createStorageService({ databaseName: targetName });
@@ -769,6 +775,7 @@ test('backup restore remaps default and chapter edition references with their bo
     const editions = await target.repository('editions').getAll();
     const chapters = await target.repository('chapters').getAll();
     const bible = await target.repository('storyBible').getAll();
+    const sessions = await target.repository('writingSessions').getAll();
     const importedBook = books.find(record => record.id !== 'edition-book');
     const importedEditions = editions.filter(record => record.bookId === importedBook.id);
     const importedChapters = chapters.filter(record => record.bookId === importedBook.id);
@@ -782,6 +789,9 @@ test('backup restore remaps default and chapter edition references with their bo
       chapterEditionIds: importedChapters.map(record => record.editionId).sort(),
       expectedEditionIds: importedEditions.map(record => record.id).sort(),
       allChapterBookIdsMatch: importedChapters.every(record => record.bookId === importedBook.id),
+      sessionReferencesRemapped: sessions.length === 1 && sessions[0].bookId === importedBook.id &&
+        sessions[0].editionId === standard.id &&
+        sessions[0].chapterId === importedChapters.find(chapter => chapter.title === 'Original chapter')?.id,
       bibleHasNoEdition: !Object.hasOwn(bible.find(record => record.bookId === importedBook.id), 'editionId'),
       remapped: report.remapped.map(item => item.store),
     };
@@ -789,6 +799,7 @@ test('backup restore remaps default and chapter edition references with their bo
   expect(result.defaultEditionId).toBe(result.standardEditionId);
   expect(result.chapterEditionIds).toEqual(result.expectedEditionIds);
   expect(result.allChapterBookIdsMatch).toBe(true);
+  expect(result.sessionReferencesRemapped).toBe(true);
   expect(result.bibleHasNoEdition).toBe(true);
   expect(result.remapped).toContain('books');
   expect(result.remapped).toContain('editions');

@@ -97,3 +97,12 @@ Module 09 analyses one selected chapter against the current book-scoped Story Bi
 ## ADR-021 — Atomic canon audit and reversible revisions
 
 The Story Bible entry store remains the live canon source. Module 02 schema v4 adds separate proposal and revision stores so suggestions are not conflated with canon. Module 02 exposes a validated batchWrite operation that commits the Story Bible entry, proposal decision and before/after revision snapshot in one IndexedDB read/write transaction. Module 07 manual create/update/delete and relationship-cleanup operations write the same revision ledger. A reversal is an additional reverted revision event, not history deletion. Revert is allowed only when the live record matches the revision's after snapshot, preventing an older snapshot from overwriting a later author edit. Proposal and revision records are included in story backups and their IDs and evidence references are remapped on restore.
+
+
+## ADR-022 — Manuscript-derived writing statistics and historical sessions
+
+Module 10 owns writing-session history and aggregate writing statistics. Module 06 remains the sole manuscript editor and autosave owner; Module 02 remains the sole persistence boundary. Book, edition and chapter totals are derived from current canonical chapter text at read time, with the canonical content field taking precedence even when empty. Cached wordCount values are never authoritative for Module 10 totals or Module 04 progress.
+
+A book total includes its chapters across all editions; an edition total includes only that edition's chapters. Chapter-level counts are exposed for the selected book or all books. Chapter coverage is a separate indicator of chapters with non-empty manuscript text, not a word-count target.
+
+The additive Module 02 schema-v5 writingSessions store records editing sessions, context snapshots, timestamps, durations and net non-negative word-count growth. Daily and weekly trends group session additions by local calendar date/week. Session history is retained after a chapter is deleted, while current manuscript totals recalculate from the remaining chapter records. Backup restore remaps session book, edition and chapter references when those records are present, but preserves historical references to chapters already deleted. Goals, deadlines and reminders belong to the later Goal Planner module.

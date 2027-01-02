@@ -13,7 +13,7 @@ StoryForge is being rebuilt from a clean repository, one verified module at a ti
 - Navigation shell: Home, Library, AI and Account bottom tabs
 - Visual direction: black surfaces with electric-blue accents
 - Architecture: JavaScript ES modules and Vite
-- Persistence: version 4 IndexedDB repositories, legacy localStorage/IndexedDB migration and recovery, versioned JSON backups, and a separate encrypted local API-key vault (Module 02 complete)
+- Persistence: version 5 IndexedDB repositories, including persisted writing-session history, legacy localStorage/IndexedDB migration and recovery, versioned JSON backups, and a separate encrypted local API-key vault (Module 02 complete)
 - Completed: **Module 03 — Library Management** (PR #36; 28 unit, 35 mobile browser and 5 static-host tests passed)
 - Completed: **Module 04 — Book Overview** (PR #37; 31 unit, 41 mobile browser and 5 static-host tests passed)
 - Completed: **Module 05 — Edition Management** (PR #38; 34 unit, 47 mobile browser and 5 static-host tests passed)
@@ -26,7 +26,8 @@ StoryForge is being rebuilt from a clean repository, one verified module at a ti
 
 The shell includes preview destinations and Coming Soon states. These are navigation and layout scaffolds, not claims that the underlying writing, storage or AI features are implemented.
 
-- Next milestone: **Module 10 — Writing Activity**
+- In progress: **Module 10 — Word Count and Writing Activity** (`module-10-writing-activity`); acceptance and deployment checks are pending.
+- Next milestone after Module 10: **Module 11 — Notes**
 
 ## Development
 
@@ -49,7 +50,7 @@ npx playwright install chromium
 
 ## Architecture
 
-See [Module 00 specification](docs/modules/module-00.md), [Module 00 handoff](docs/handoff/module-00-handoff.md), [Module 01 specification](docs/modules/module-01.md), [Module 01 handoff](docs/handoff/module-01-handoff.md), [Module 02 specification](docs/modules/module-02.md), [Module 02 handoff](docs/handoff/module-02-handoff.md), [Module 03 specification](docs/modules/module-03.md), [Module 03 handoff](docs/handoff/module-03-handoff.md), [Module 04 specification](docs/modules/module-04.md), [Module 04 handoff](docs/handoff/module-04-handoff.md), [Module 05 specification](docs/modules/module-05.md), [Module 05 handoff](docs/handoff/module-05-handoff.md), [Module 06 specification](docs/modules/module-06.md), [Module 06 handoff](docs/handoff/module-06-handoff.md), [Module 07 specification](docs/modules/module-07.md), [Module 07 handoff](docs/handoff/module-07-handoff.md), [Module 08 specification](docs/modules/module-08.md), [Module 08 handoff](docs/handoff/module-08-handoff.md), [Module 09 specification](docs/modules/module-09.md), [Module 09 handoff](docs/handoff/module-09-handoff.md), and [architecture decisions](docs/architecture/decisions.md).
+See [Module 00 specification](docs/modules/module-00.md), [Module 00 handoff](docs/handoff/module-00-handoff.md), [Module 01 specification](docs/modules/module-01.md), [Module 01 handoff](docs/handoff/module-01-handoff.md), [Module 02 specification](docs/modules/module-02.md), [Module 02 handoff](docs/handoff/module-02-handoff.md), [Module 03 specification](docs/modules/module-03.md), [Module 03 handoff](docs/handoff/module-03-handoff.md), [Module 04 specification](docs/modules/module-04.md), [Module 04 handoff](docs/handoff/module-04-handoff.md), [Module 05 specification](docs/modules/module-05.md), [Module 05 handoff](docs/handoff/module-05-handoff.md), [Module 06 specification](docs/modules/module-06.md), [Module 06 handoff](docs/handoff/module-06-handoff.md), [Module 07 specification](docs/modules/module-07.md), [Module 07 handoff](docs/handoff/module-07-handoff.md), [Module 08 specification](docs/modules/module-08.md), [Module 08 handoff](docs/handoff/module-08-handoff.md), [Module 09 specification](docs/modules/module-09.md), [Module 09 handoff](docs/handoff/module-09-handoff.md), [Module 10 specification](docs/modules/module-10.md), [Module 10 handoff](docs/handoff/module-10-handoff.md), and [architecture decisions](docs/architecture/decisions.md).
 
 ## Development rules
 

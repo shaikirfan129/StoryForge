@@ -37,21 +37,22 @@ test('raw static hosting loads every app module and mounts the Home screen', asy
   expect(assetResponses.every(asset => asset.status === 200)).toBe(true);
   expect(assetResponses.some(asset => asset.url.includes('/src/main.js?'))).toBe(true);
   expect(assetResponses.some(asset => asset.url.includes('/src/styles/base.css?'))).toBe(true);
-  expect(assetResponses.some(asset => asset.url.includes('/src/modules/library/library-module.js?v=20270102-module03-cover-upload-1'))).toBe(true);
-  expect(assetResponses.some(asset => asset.url.includes('/src/modules/book-overview/book-overview-module.js?v=20270102-module04-edit-info-1'))).toBe(true);
-  expect(assetResponses.some(asset => asset.url.includes('/src/modules/edition-management/edition-management-module.js?v=20270102-module08-vihaan-ai-4'))).toBe(true);
-  expect(assetResponses.some(asset => asset.url.includes('/src/modules/writing/writing-module.js?v=20270102-module06-chapter-file-replace-2'))).toBe(true);
-  expect(assetResponses.some(asset => asset.url.includes('/src/modules/story-bible/story-bible-module.js?v=20270102-module09-story-bible-maintenance-1'))).toBe(true);
-  expect(assetResponses.some(asset => asset.url.includes('/src/modules/story-bible/story-bible-maintenance-module.js?v=20270102-module09-story-bible-maintenance-1'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/modules/library/library-module.js?v=20270102-module10-writing-activity-1'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/modules/book-overview/book-overview-module.js?v=20270102-module10-writing-activity-1'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/modules/edition-management/edition-management-module.js?v=20270102-module10-writing-activity-1'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/modules/writing/writing-module.js?v=20270102-module10-writing-activity-1'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/modules/writing-activity/writing-activity-module.js?v=20270102-module10-writing-activity-1'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/modules/story-bible/story-bible-module.js?v=20270102-module10-writing-activity-1'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/modules/story-bible/story-bible-maintenance-module.js?v=20270102-module10-writing-activity-1'))).toBe(true);
   expect(assetResponses.some(asset => asset.url.includes('/src/ai/prompt-manager.js?v=20270102-module09-story-bible-maintenance-1'))).toBe(true);
-  expect(assetResponses.some(asset => asset.url.includes('/src/ai/index.js?v=20270102-module09-story-bible-maintenance-1'))).toBe(true);
-  expect(assetResponses.some(asset => asset.url.includes('/src/storage/index.js?v=20270102-module09-story-bible-maintenance-1'))).toBe(true);
-  expect(assetResponses.some(asset => asset.url.includes('/src/storage/constants.js?v=20270102-module09-story-bible-maintenance-1'))).toBe(true);
-  expect(assetResponses.some(asset => asset.url.includes('/src/storage/database.js?v=20270102-module09-story-bible-maintenance-1'))).toBe(true);
-  expect(assetResponses.some(asset => asset.url.includes('/src/storage/storage-service.js?v=20270102-module09-story-bible-maintenance-1'))).toBe(true);
-  expect(assetResponses.some(asset => asset.url.includes('/src/storage/validation.js?v=20270102-module09-story-bible-maintenance-1'))).toBe(true);
-  expect(assetResponses.some(asset => asset.url.includes('/src/storage/backup.js?v=20270102-module09-story-bible-maintenance-1'))).toBe(true);
-  expect(assetResponses.some(asset => asset.url.includes('/src/app/routes.js?v=20270102-module09-story-bible-maintenance-1'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/ai/index.js?v=20270102-module10-writing-activity-1'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/storage/index.js?v=20270102-module10-writing-activity-1'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/storage/constants.js?v=20270102-module10-writing-activity-1'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/storage/database.js?v=20270102-module10-writing-activity-1'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/storage/storage-service.js?v=20270102-module10-writing-activity-1'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/storage/validation.js?v=20270102-module10-writing-activity-1'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/storage/backup.js?v=20270102-module10-writing-activity-1'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/app/routes.js?v=20270102-module10-writing-activity-1'))).toBe(true);
 });
 
 test('raw static hosting supports primary tabs and deep-linked detail recovery', async ({ page }) => {
