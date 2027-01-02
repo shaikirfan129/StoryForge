@@ -166,6 +166,70 @@ test('persists chapter ordering within the active edition', async ({ page }) => 
   await expect(reloadedCards.nth(0).locator('.writing-chapter-card__copy strong')).toHaveText('Second Chapter');
   await expect(reloadedCards.nth(1).locator('.writing-chapter-card__copy strong')).toHaveText('First Chapter');
 });
+test('deletes only the selected chapter after confirmation and keeps other edition data', async ({ page }) => {
+  await openBookInChapters(page, 'Chapter Deletion Book');
+  await createChapter(page, 'Keep This Chapter');
+  await page.getByRole('button', { name: /Chapters/ }).click();
+  await createChapter(page, 'Delete This Chapter');
+  await page.getByRole('button', { name: /Chapters/ }).click();
+
+  const identities = await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const bookId = await storage.getMetadata('library.activeBookId');
+    const editionId = await storage.getMetadata('editions.active:' + bookId);
+    await storage.repository('chapters').put({
+      id: 'chapter-from-another-edition',
+      bookId, editionId: 'different-edition',
+      title: 'Another edition chapter', content: 'Keep this edition separate.',
+      order: 1, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+    });
+    await storage.repository('chapters').put({
+      id: 'chapter-from-another-book',
+      bookId: 'different-book', editionId: 'different-book-edition',
+      title: 'Another book chapter', content: 'Keep this other book separate.',
+      order: 1, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+    });
+    const target = (await storage.repository('chapters').getAll()).find(item => item.title === 'Delete This Chapter');
+    await storage.close();
+    return { bookId, editionId, targetId: target.id };
+  });
+
+  const targetCard = page.locator('.writing-chapter-card[data-chapter-id="' + identities.targetId + '"]');
+  const keptCard = page.locator('.writing-chapter-card').filter({ hasText: 'Keep This Chapter' });
+  await expect(targetCard).toBeVisible();
+  await expect(keptCard).toBeVisible();
+
+  page.once('dialog', dialog => dialog.dismiss());
+  await targetCard.getByRole('button', { name: 'Delete chapter: Delete This Chapter' }).click();
+  await expect(targetCard).toBeVisible();
+
+  page.once('dialog', dialog => {
+    expect(dialog.message()).toContain('Permanently delete "Delete This Chapter"');
+    return dialog.accept();
+  });
+  await targetCard.getByRole('button', { name: 'Delete chapter: Delete This Chapter' }).click();
+  await expect(targetCard).toHaveCount(0);
+  await expect(keptCard).toBeVisible();
+  await expect(page.getByText(/Chapter deleted permanently/)).toBeVisible();
+
+  const snapshot = await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const records = await storage.repository('chapters').getAll();
+    const bookId = await storage.getMetadata('library.activeBookId');
+    const editionId = await storage.getMetadata('editions.active:' + bookId);
+    const activeChapterId = await storage.getMetadata('chapters.active:' + bookId + ':' + editionId);
+    await storage.close();
+    return { records, activeChapterId };
+  });
+  expect(snapshot.records.some(item => item.id === identities.targetId)).toBe(false);
+  expect(snapshot.records.some(item => item.title === 'Keep This Chapter' && item.bookId === identities.bookId && item.editionId === identities.editionId)).toBe(true);
+  expect(snapshot.records.some(item => item.id === 'chapter-from-another-edition')).toBe(true);
+  expect(snapshot.records.some(item => item.id === 'chapter-from-another-book')).toBe(true);
+  expect(snapshot.activeChapterId).toBeNull();
+});
+
 test('clearing a legacy manuscript stays cleared after save and reload', async ({ page }) => {
   await openBookInChapters(page, 'Legacy Clearing Book');
   const identity = await page.evaluate(async () => {

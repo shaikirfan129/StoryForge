@@ -10,6 +10,7 @@
 - Added `src/modules/writing/writing-module.js` as the screen owner for the existing `chapters` and `editor` routes.
 - Registered the writing module after Library and Edition Management in application bootstrap and exposed it as `runtime.writing`.
 - Added an active-book and active-edition scoped chapter list with title search, word totals and persisted order.
+- Added a per-chapter Delete action with native confirmation, ownership revalidation, pending-save flush and active-selection cleanup. Deletion is permanent and scoped to the current book/edition.
 - Added explicit chapter creation with a required title, chapter title editing, and move-up/move-down ordering.
 - Opened selected chapters in Reading Mode by default; added a separate mobile-friendly plain-text Writing Mode.
 - Added Unicode-aware word counting, live word-count feedback and idle autosave.
@@ -35,7 +36,7 @@
 ## Acceptance coverage
 
 - `tests/unit/writing-module.test.js`: Unicode word counting, safe legacy HTML-to-text display, canonical content field precedence (including an explicitly empty value), stable ordering, and edition-change guard save behavior including preservation of legacy text.
-- `tests/browser/writing-module.spec.js`: chapter creation, default Reading Mode, immediate navigation flush, reload persistence, active-edition isolation, empty-book picker, idle autosave, persistent chapter reordering, and clearing a legacy manuscript through autosave and reload.
+- `tests/browser/writing-module.spec.js`: chapter creation, default Reading Mode, immediate navigation flush, reload persistence, active-edition isolation, empty-book picker, idle autosave, persistent chapter reordering, chapter deletion confirmation/scope/selection cleanup, and clearing a legacy manuscript through autosave and reload.
 - Updated regressions: `tests/browser/foundation.spec.js`, `tests/browser/book-overview.spec.js` and `tests/browser/library.spec.js`.
 
 ## Verification
@@ -51,7 +52,7 @@ The final PR head `a082c9745efb13eeb4cb9e8e6bf4c2042e2a174a` passed the full acc
 
 ## First-slice boundaries
 
-The editor is plain text, not a rich-text composer. Chapter deletion/archive, revision history, import/export, formatting tools, collaboration, scene-level structure and audio are deferred.
+The editor is plain text, not a rich-text composer. Chapter deletion is implemented as a confirmed permanent deletion; it is not a recoverable archive/trash action. Revision history, import/export, formatting tools, collaboration, scene-level structure and audio remain deferred.
 
 ## Post-acceptance startup recovery
 
