@@ -4,6 +4,7 @@ import { createBookOverviewModule } from '../modules/book-overview/book-overview
 import { createEditionManagementModule } from '../modules/edition-management/edition-management-module.js?v=20270102-module08-vihaan-ai-4';
 import { createWritingModule } from '../modules/writing/writing-module.js?v=20270102-module09-audit-1';
 import { createWritingActivityModule } from '../modules/writing-activity/writing-activity-module.js?v=20270102-module10-activity-dates-1';
+import { createNotesModule } from '../modules/notes/notes-module.js?v=20270102-module11-notes-1';
 import { createStoryBibleModule } from '../modules/story-bible/story-bible-module.js?v=20270102-module10-writing-activity-1';
 import { createStoryBibleMaintenanceModule } from '../modules/story-bible/story-bible-maintenance-module.js?v=20270102-module09-audit-1';
 import { createAIArchitecture } from '../ai/index.js?v=20270102-module09-audit-1';
@@ -100,6 +101,11 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     : null;
   if (storyBible) registry.registerModule(storyBible.descriptor);
 
+  const notes = library && storyBible && options.notesModule !== false
+    ? createNotesModule({ storage, library, appState: state, migration })
+    : null;
+  if (notes) registry.registerModule(notes.descriptor);
+
   // Module 08 creates the shared AI service boundary. It performs no network
   // request or model discovery during startup; providers are called on demand.
   const ai = options.aiArchitecture === false ? null : createAIArchitecture({
@@ -138,7 +144,7 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     registry,
     state,
     navigation,
-    interactions: [library, editionManagement, bookOverview, writing, writingActivity, storyBible, storyBibleMaintenance].filter(Boolean),
+    interactions: [library, editionManagement, bookOverview, writing, writingActivity, storyBible, notes, storyBibleMaintenance].filter(Boolean),
   });
 
   const initializedLibrary = library ? library.initialize() : Promise.resolve();
@@ -157,6 +163,7 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
   const initializedStoryBible = storyBible
     ? initializedLibrary.then(() => storyBible.initialize())
     : initializedLibrary;
+  const initializedNotes = notes ? initializedStoryBible.then(() => notes.initialize()) : initializedStoryBible;
   const initializedStoryBibleMaintenance = storyBibleMaintenance
     ? initializedWriting.then(() => storyBibleMaintenance.initialize())
     : initializedWriting;
@@ -165,7 +172,7 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
   // shell mounting. A rejected database/edition/writing initializer must reach
   // the entry point so it can display a recoverable diagnostic instead of
   // leaving a deep-linked screen on its loading placeholder.
-  const initialized = Promise.all([initializedWriting, initializedWritingActivity, initializedBookOverview, initializedStoryBible, initializedStoryBibleMaintenance])
+  const initialized = Promise.all([initializedWriting, initializedWritingActivity, initializedBookOverview, initializedStoryBible, initializedNotes, initializedStoryBibleMaintenance])
     .then(() => true)
     .catch(error => {
       state.setError(error);
@@ -187,6 +194,7 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     writing,
     writingActivity,
     storyBible,
+    notes,
     storyBibleMaintenance,
     ai,
     vihaan: ai?.vihaan ?? null,
@@ -203,6 +211,7 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
       writing?.destroy();
       writingActivity?.destroy();
       storyBible?.destroy();
+      notes?.destroy();
       storyBibleMaintenance?.destroy();
       editionManagement?.destroy();
       navigation.stop();
