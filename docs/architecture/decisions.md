@@ -114,3 +114,10 @@ Module 09 refreshes its active-edition chapter list when the author enters or re
 ## ADR-024 — Event-timestamped writing activity
 
 Module 10's current manuscript totals remain derived from saved chapter text. Historical daily/weekly writing activity is derived from the saved word deltas produced by Module 06 autosaves. A writing session can span multiple local calendar days or weeks, so each non-zero saved word delta is retained in the session's optional `activityEntries` array with its own timestamp, words added and words removed. Daily/weekly aggregation buckets these entries by their saved-edit timestamps rather than the session's start time. Older v5 session records without event entries remain valid and use their original `startedAt` attribution, preserving backwards compatibility without inventing historical per-edit data. The event array is part of the existing writingSessions record and therefore follows the existing backup/restore path; no IndexedDB object-store migration is required.
+
+
+## ADR-025 — Dedicated, book-aware Notes Management
+
+Module 11 owns a dedicated `notes` repository rather than storing new notes inside book metadata or manuscript chapters. Notes are either general (no book relationship and no story links) or book-level, and are shared by all editions of that book. Each note has one of five categories (General, Character, Location, Plot idea or Research), tags, pin state, manual insertion order and optional typed links to chapters or Story Bible entries. Link targets must exist and belong to the same book as the note; links store stable IDs rather than titles.
+
+Module 02 schema v6 adds an indexed notes store and includes it in JSON backups. Restore remaps book, chapter, Story Bible and note IDs, then validates that every linked target belongs to the restored note's book. The Notes module can migrate pre-existing `book.notes` arrays once into this canonical store without deleting the original source field.
