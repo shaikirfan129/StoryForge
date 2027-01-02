@@ -39,7 +39,7 @@ export function parseNoteTags(value) {
 
 export function validateNoteDraft(input, { bookId = null, chapters = [], storyBible = [] } = {}) {
   const scope = input?.scope === 'general' ? 'general' : input?.scope === 'book' ? 'book' : '';
-  if (!scope) throw new TypeError('Choose whether this note is general or belongs to a book.');
+  if (!scope) throw new TypeError('Choose a valid note scope: general or book.');
   const type = String(input?.type ?? 'general');
   if (!typeIds.has(type)) throw new TypeError('Choose a supported note category.');
   const title = clean(input?.title, 'Note title', 160, true);
