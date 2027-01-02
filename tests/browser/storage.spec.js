@@ -32,8 +32,8 @@ test('uses a versioned IndexedDB schema and rejects incomplete records', async (
     await storage.close();
     return { version: database.version, stores, expected: DATA_STORES, rejected };
   }, name);
-  expect(result.version).toBe(5);
-  expect(result.stores).toEqual(expect.arrayContaining(['books', 'series', 'chapters', 'editions', 'storyBible', 'storyBibleProposals', 'storyBibleRevisions', 'writingSessions', 'recovery', 'metadata']));
+  expect(result.version).toBe(6);
+  expect(result.stores).toEqual(expect.arrayContaining(['books', 'series', 'chapters', 'editions', 'storyBible', 'storyBibleProposals', 'storyBibleRevisions', 'writingSessions', 'notes', 'recovery', 'metadata']));
   expect(result.rejected).toBe(true);
   await deleteDatabase(page, name);
 });
@@ -86,7 +86,7 @@ test('stores proposals, canon records and revisions in one validated Module 09 b
     await storage.close();
     return snapshot;
   }, name);
-  expect(result.version).toBe(5);
+  expect(result.version).toBe(6);
   expect(result.proposals).toEqual(['proposal-1']);
   expect(result.entries).toEqual(['entry-1']);
   expect(result.revisions).toEqual(['revision-1']);
@@ -240,7 +240,7 @@ test('upgrades the previous StoryForge records database and migrates nested book
     return output;
   }, name);
 
-  expect(result.dbVersion).toBe(5);
+  expect(result.dbVersion).toBe(6);
   expect(result.hasLegacyRecordsStore).toBe(true);
   expect(result.bookTitle).toBe('IndexedDB Legacy Novel');
   expect(result.hasNestedChapters).toBe(false);
