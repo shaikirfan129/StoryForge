@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import {
   chapterContentField,
@@ -52,6 +53,34 @@ test('reads supported chapter uploads and converts HTML safely to plain text', a
   });
   assert.equal(html.content, 'Chapter Five\nUploaded story.');
   assert.equal(html.wordCount, 4);
+});
+
+
+test('reads a real OpenDocument Text archive and converts its paragraphs to plain text', async () => {
+  const fixture = readFileSync(new URL('../fixtures/sample-chapter.odt', import.meta.url));
+  const result = await readChapterUpload({
+    name: 'Chapter_Six.odt',
+    size: fixture.byteLength,
+    arrayBuffer: async () => fixture.buffer.slice(fixture.byteOffset, fixture.byteOffset + fixture.byteLength),
+  });
+  assert.equal(result.fileName, 'Chapter_Six.odt');
+  assert.equal(
+    result.content,
+    'Chapter Six\n\nA new beginning.\n\nShe said:  “Hello.”\nThen left.\n\nFinal paragraph.',
+  );
+  assert.equal(result.wordCount, 12);
+});
+
+test('rejects malformed ODT uploads without interpreting them as text', async () => {
+  const malformed = new Uint8Array([0x50, 0x4b, 0x03, 0x04]);
+  await assert.rejects(
+    () => readChapterUpload({
+      name: 'broken.odt',
+      size: malformed.byteLength,
+      arrayBuffer: async () => malformed.buffer,
+    }),
+    /valid OpenDocument archive/i,
+  );
 });
 
 test('rejects unsupported, oversized and empty chapter uploads', async () => {
