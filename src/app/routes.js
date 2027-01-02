@@ -16,7 +16,7 @@ export const appRoutes = Object.freeze({
   editions: { id: 'editions', title: 'Editions', module: '05', kind: 'editions', backTo: 'book-overview', description: 'Separate editions of the same story.' },
   'story-bible': { id: 'story-bible', title: 'Story Bible', module: '07', kind: 'story-bible', backTo: 'book-overview', description: 'Structured canon records for characters, places, rules, events and references.' },
   'story-bible-maintenance': { id: 'story-bible-maintenance', title: 'Vihaan canon review', module: '09', kind: 'story-bible-maintenance', backTo: 'story-bible', description: 'Evidence-backed proposals, continuity checks, revision history and author-controlled canon changes.' },
-  notes: { id: 'notes', title: 'Notes', module: '11', kind: 'placeholder', backTo: 'book-overview', description: 'Capture ideas and connect them to your story.' },
+  notes: { id: 'notes', title: 'Notes', module: '11', kind: 'notes', backTo: 'book-overview', description: 'Searchable notes linked to chapters and Story Bible entries.' },
   planner: { id: 'planner', title: 'Book planner', module: '12', kind: 'placeholder', backTo: 'book-overview', description: 'Plan acts, arcs, chapters, scenes and character journeys.' },
   goals: { id: 'goals', title: 'Goal planner', module: '13', kind: 'placeholder', backTo: 'home', description: 'Set daily, weekly and book-level writing goals.' },
   activity: { id: 'activity', title: 'Writing activity', module: '10', kind: 'placeholder', backTo: 'home', description: 'Word counts, writing sessions and progress history.' },
