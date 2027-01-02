@@ -230,6 +230,105 @@ test('deletes only the selected chapter after confirmation and keeps other editi
   expect(snapshot.activeChapterId).toBeNull();
 });
 
+test('replaces the open chapter from an uploaded file without creating another chapter', async ({ page }) => {
+  await openBookInChapters(page, 'Chapter File Replacement Book');
+  await createChapter(page, 'Chapter To Replace');
+  await page.getByRole('button', { name: /Chapters/ }).click();
+  await createChapter(page, 'Chapter To Preserve');
+  await page.getByRole('button', { name: /Chapters/ }).click();
+  await page.locator('[data-writing-action="open-chapter"]').filter({ hasText: 'Chapter To Replace' }).click();
+
+  await page.getByRole('button', { name: /Write/ }).click();
+  const editor = page.locator('[data-writing-editor]');
+  await editor.fill('Old manuscript text that will be replaced.');
+  await expect(page.locator('[data-save-status]')).toHaveText('Saved', { timeout: 5000 });
+
+  const before = await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const chapter = (await storage.repository('chapters').getAll()).find(item => item.title === 'Chapter To Replace');
+    const result = {
+      id: chapter.id, bookId: chapter.bookId, editionId: chapter.editionId,
+      order: chapter.order, title: chapter.title,
+    };
+    await storage.close();
+    return result;
+  });
+
+  const uploadedText = '# Replaced chapter\n\nThe uploaded manuscript takes the place of the old text.';
+  const fileInput = page.getByLabel('Choose replacement chapter file');
+  await fileInput.setInputFiles({
+    name: 'replacement.md',
+    mimeType: 'text/markdown',
+    buffer: Buffer.from(uploadedText, 'utf8'),
+  });
+  await expect(page.getByRole('region', { name: 'Replacement file preview' })).toBeVisible();
+  await expect(editor).toHaveValue('Old manuscript text that will be replaced.');
+
+  page.once('dialog', dialog => dialog.dismiss());
+  await page.getByRole('button', { name: 'Replace current chapter' }).click();
+  await expect(editor).toHaveValue('Old manuscript text that will be replaced.');
+  await expect(page.getByRole('region', { name: 'Replacement file preview' })).toBeVisible();
+
+  page.once('dialog', dialog => {
+    expect(dialog.message()).toContain('Replace the manuscript in "Chapter To Replace"');
+    return dialog.accept();
+  });
+  await page.getByRole('button', { name: 'Replace current chapter' }).click();
+  await expect(editor).toHaveValue(uploadedText);
+  await expect(page.getByText(/Replaced the manuscript in "Chapter To Replace"/)).toBeVisible();
+
+  const after = await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const records = await storage.repository('chapters').getAll();
+    const current = records.find(item => item.title === 'Chapter To Replace');
+    const result = {
+      current,
+      countForBook: records.filter(item => item.bookId === current.bookId && item.editionId === current.editionId).length,
+      kept: records.find(item => item.title === 'Chapter To Preserve'),
+    };
+    await storage.close();
+    return result;
+  });
+  expect(after.current.id).toBe(before.id);
+  expect(after.current.bookId).toBe(before.bookId);
+  expect(after.current.editionId).toBe(before.editionId);
+  expect(after.current.order).toBe(before.order);
+  expect(after.current.title).toBe(before.title);
+  expect(after.current.content).toBe(uploadedText);
+  expect(after.current.wordCount).toBe(12);
+  expect(after.countForBook).toBe(2);
+  expect(after.kept.title).toBe('Chapter To Preserve');
+});
+
+test('rejects unsupported chapter upload files without changing the open chapter', async ({ page }) => {
+  await openBookInChapters(page, 'Unsupported Upload Book');
+  await createChapter(page, 'Safe Existing Chapter');
+  await page.getByRole('button', { name: /Write/ }).click();
+  const editor = page.locator('[data-writing-editor]');
+  await editor.fill('Keep this manuscript exactly as it is.');
+  await expect(page.locator('[data-save-status]')).toHaveText('Saved', { timeout: 5000 });
+
+  await page.getByLabel('Choose replacement chapter file').setInputFiles({
+    name: 'chapter.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4 fake upload'),
+  });
+  await expect(page.getByText(/Unsupported chapter file/i)).toBeVisible();
+  await expect(editor).toHaveValue('Keep this manuscript exactly as it is.');
+
+  const saved = await page.evaluate(async () => {
+    const { createStorageService } = await import('/src/storage/index.js');
+    const storage = createStorageService();
+    const chapter = (await storage.repository('chapters').getAll()).find(item => item.title === 'Safe Existing Chapter');
+    const content = chapter.content;
+    await storage.close();
+    return content;
+  });
+  expect(saved).toBe('Keep this manuscript exactly as it is.');
+});
+
 test('clearing a legacy manuscript stays cleared after save and reload', async ({ page }) => {
   await openBookInChapters(page, 'Legacy Clearing Book');
   const identity = await page.evaluate(async () => {
