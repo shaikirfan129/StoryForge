@@ -50,19 +50,10 @@ export function countWords(value) {
 }
 
 export function getChapterWordCount(chapter = {}) {
-  const savedCount = chapter.wordCount;
-  if (
-    (typeof savedCount === 'number' || (typeof savedCount === 'string' && savedCount.trim() !== '')) &&
-    Number.isFinite(Number(savedCount)) &&
-    Number(savedCount) > 0
-  ) {
-    return Math.floor(Number(savedCount));
-  }
-
+  // Canonical manuscript text is authoritative; cached wordCount can be stale after edits/imports.
+  if (Object.hasOwn(chapter, 'content')) return countWords(chapter.content);
   for (const field of TEXT_FIELDS) {
-    if (typeof chapter[field] === 'string' && chapter[field].trim()) {
-      return countWords(chapter[field]);
-    }
+    if (typeof chapter[field] === 'string' && chapter[field].trim()) return countWords(chapter[field]);
   }
   return 0;
 }
@@ -253,7 +244,8 @@ function renderBookOverview(state, activeBookId) {
     editionRows, editions.length > 4 ? '<p class="book-overview-more">Showing 4 of ' + editions.length + ' editions.</p>' : '',
     '</section>',
     '<section class="book-overview-links"><div class="book-overview-section-heading"><div><p class="eyebrow">STORY DEVELOPMENT</p><h2>Planning & story intelligence</h2></div></div>',
-    '<button class="book-overview-link" type="button" data-route="story-bible"><span class="book-overview-link__icon">◈</span><span><strong>Story Bible</strong><small>' + esc(bibleSummary) + '</small></span><span>›</span></button>',
+    '<button class="book-overview-link" type="button" data-route="activity"><span class="book-overview-link__icon">▥</span><span><strong>Writing activity</strong><small>Word counts, sessions and historical progress.</small></span><span>›</span></button>',
+    '<button class="book-overview-link" type="button" data-route="story-bible"><span class="book-overview-link__icon">◈</span><span><strong>Story Bible</strong><small>' + esc(bibleSummary) + '</small></span><span>›</span></button>'
     '<button class="book-overview-link" type="button" data-route="notes"><span class="book-overview-link__icon">✎</span><span><strong>Notes</strong><small>Capture ideas, reminders and references for this book.</small></span><span>›</span></button>',
     '<button class="book-overview-link" type="button" data-route="planner"><span class="book-overview-link__icon">▦</span><span><strong>Book planner</strong><small>Organise acts, arcs, scenes and milestones.</small></span><span>›</span></button>',
     '</section>',

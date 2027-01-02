@@ -63,6 +63,7 @@ function renderHome() {
     '</button></section>',
     '<section class="section-block"><div class="section-heading"><h2>Explore StoryForge</h2><button class="text-button" type="button" data-route="roadmap">View roadmap</button></div>',
     routeButton('library', '▤', 'Library', 'Books, series and editions.', 'Available'),
+    routeButton('activity', '▥', 'Writing activity', 'Manuscript totals, daily and weekly progress, and session history.', 'Available'),
     routeButton('ai', '✦', 'Vihaan AI', 'Your future writing companion.'),
     routeButton('account', '◎', 'Account & settings', 'Preferences and local data controls.'),
     '</section>',

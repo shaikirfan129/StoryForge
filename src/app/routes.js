@@ -19,7 +19,7 @@ export const appRoutes = Object.freeze({
   notes: { id: 'notes', title: 'Notes', module: '11', kind: 'placeholder', backTo: 'book-overview', description: 'Capture ideas and connect them to your story.' },
   planner: { id: 'planner', title: 'Book planner', module: '12', kind: 'placeholder', backTo: 'book-overview', description: 'Plan acts, arcs, chapters, scenes and character journeys.' },
   goals: { id: 'goals', title: 'Goal planner', module: '13', kind: 'placeholder', backTo: 'home', description: 'Set daily, weekly and book-level writing goals.' },
-  activity: { id: 'activity', title: 'Writing activity', module: '10', kind: 'placeholder', backTo: 'home', description: 'Word counts, writing sessions and progress history.' },
+  activity: { id: 'activity', title: 'Writing activity', module: '10', kind: 'activity', backTo: 'home', description: 'Live manuscript totals, daily and weekly activity, writing sessions and historical progress.' },
   dashboard: { id: 'dashboard', title: 'Home dashboard', module: '14', kind: 'placeholder', backTo: 'home', description: 'Recent work, progress, goals and upcoming milestones.' },
   research: { id: 'research', title: 'Research', module: '15', kind: 'placeholder', backTo: 'ai', description: 'Collect sources and organise research for your stories.' },
   spear: { id: 'spear', title: 'AI workspace · Spear', module: '16', kind: 'placeholder', backTo: 'ai', description: 'AI conversations, model switching and writing assistance.' },

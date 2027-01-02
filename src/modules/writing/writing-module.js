@@ -545,6 +545,7 @@ function renderEditor(state) {
   return [
     '<section class="writing-editor">',
     '<div class="writing-editor__top"><button type="button" class="text-button" data-route="chapters">← Chapters</button>' +
+      '<button type="button" class="text-button" data-route="activity">Activity</button>' +
       '<span class="writing-editor__mode">' + modeLabel + '</span>' + modeControls + '</div>',
     '<div class="writing-editor__identity"><p class="eyebrow">' + esc(state.book.title) + ' · ' + esc(state.edition.title) + '</p>',
     state.mode === 'read'
@@ -571,6 +572,7 @@ export function createWritingModule({
   editionManagement,
   migration = Promise.resolve(),
   cryptoRef = globalThis.crypto,
+  activity = null,
 } = {}) {
   if (!storage?.repository || !storage?.getMetadata || !storage?.setMetadata ||
       !library?.getActiveBookId || !library?.getActiveBook ||
@@ -652,6 +654,9 @@ export function createWritingModule({
       const field = chapterContentField(current);
       const updated = { ...current, [field]: buffer, wordCount: countManuscriptWords(buffer), updatedAt: timestamp() };
       await chaptersRepository.put(updated);
+      if (activity?.recordEditorSave) {
+        Promise.resolve(activity.recordEditorSave({ book: state.book, edition: state.edition, chapter: updated })).catch(() => {});
+      }
       if (state.activeChapterId === chapterId && state.activeBookId === bookId && state.activeEditionId === editionId) {
         state.activeChapter = updated;
         state.chapters = state.chapters.map(chapter => chapter.id === chapterId ? updated : chapter);
@@ -779,7 +784,10 @@ export function createWritingModule({
     initialized = true;
     await Promise.resolve(migration).catch(() => {});
     if (destroyed) return;
-    unregisterEditionGuard = editionManagement.registerEditionChangeGuard(flushPendingSave);
+    unregisterEditionGuard = editionManagement.registerEditionChangeGuard(async () => {
+      await flushPendingSave();
+      await activity?.finishSession?.({ reason: 'edition-change' });
+    });
     if (!unsubscribeLibrary) unsubscribeLibrary = library.subscribe(() => { void refresh({ refreshEdition: true }); });
     if (!unsubscribeEdition) unsubscribeEdition = editionManagement.subscribe(() => {
       const nextEditionId = editionManagement.getActiveEditionId();
@@ -790,6 +798,7 @@ export function createWritingModule({
 
   async function openChapter(chapterId, context = {}) {
     await flushPendingSave();
+    await activity?.finishSession?.({ reason: 'chapter-change' });
     const chapter = state.chapters.find(item => item.id === chapterId);
     if (!chapter) throw new Error('That chapter is not part of the active edition.');
     state.activeChapterId = chapter.id;
@@ -873,6 +882,9 @@ export function createWritingModule({
     // Flush pending editor changes so an autosave cannot recreate a chapter
     // after its record has been deleted.
     await flushPendingSave();
+    if (state.activeChapterId === chapterId) {
+      await activity?.finishSession?.({ reason: 'chapter-deleted' });
+    }
 
     // Re-check ownership immediately before deletion to protect other books
     // and editions if the visible list became stale.
@@ -920,6 +932,7 @@ export function createWritingModule({
       throw new Error('This chapter no longer belongs to the active book and edition. Nothing was replaced.');
     }
 
+    await activity?.finishSession?.({ reason: 'file-replacement' });
     const updated = {
       ...stored,
       content: replacement.content,
@@ -977,6 +990,7 @@ export function createWritingModule({
           return;
         case 'read':
           await flushPendingSave();
+          await activity?.finishSession?.({ reason: 'read-mode' });
           state.mode = 'read';
           emit();
           return;
@@ -1040,6 +1054,14 @@ export function createWritingModule({
     rootRef = context.root ?? rootRef;
     state.buffer = editor.value;
     state.bufferRevision += 1;
+    if (activity?.recordEditorInput && state.book && state.edition && state.activeChapter) {
+      Promise.resolve(activity.recordEditorInput({
+        book: state.book,
+        edition: state.edition,
+        chapter: state.activeChapter,
+        content: state.buffer,
+      })).catch(() => {});
+    }
     state.dirty = true;
     state.saveStatus = 'unsaved';
     state.saveError = '';
@@ -1071,6 +1093,7 @@ export function createWritingModule({
 
   async function beforeNavigate() {
     await flushPendingSave();
+    await activity?.finishSession?.({ reason: 'navigation' });
   }
 
   const descriptor = Object.freeze({

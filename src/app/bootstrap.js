@@ -1,17 +1,18 @@
-import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, migrateLegacyApiKey } from '../storage/index.js?v=20270102-module09-story-bible-maintenance-1';
-import { createLibraryModule } from '../modules/library/library-module.js?v=20270102-module03-cover-upload-1';
-import { createBookOverviewModule } from '../modules/book-overview/book-overview-module.js?v=20270102-module04-edit-info-1';
+import { createStorageService, createApiKeyVault, migrateLegacyLocalStorage, migrateLegacyApiKey } from '../storage/index.js?v=20270102-module10-writing-activity-1';
+import { createLibraryModule } from '../modules/library/library-module.js?v=20270102-module10-writing-activity-1';
+import { createBookOverviewModule } from '../modules/book-overview/book-overview-module.js?v=20270102-module10-writing-activity-1';
 import { createEditionManagementModule } from '../modules/edition-management/edition-management-module.js?v=20270102-module08-vihaan-ai-4';
-import { createWritingModule } from '../modules/writing/writing-module.js?v=20270102-module06-chapter-file-replace-2';
-import { createStoryBibleModule } from '../modules/story-bible/story-bible-module.js?v=20270102-module09-story-bible-maintenance-1';
-import { createStoryBibleMaintenanceModule } from '../modules/story-bible/story-bible-maintenance-module.js?v=20270102-module09-story-bible-maintenance-1';
-import { createAIArchitecture } from '../ai/index.js?v=20270102-module09-story-bible-maintenance-1';
+import { createWritingModule } from '../modules/writing/writing-module.js?v=20270102-module10-writing-activity-1';
+import { createWritingActivityModule } from '../modules/writing-activity/writing-activity-module.js?v=20270102-module10-writing-activity-1';
+import { createStoryBibleModule } from '../modules/story-bible/story-bible-module.js?v=20270102-module10-writing-activity-1';
+import { createStoryBibleMaintenanceModule } from '../modules/story-bible/story-bible-maintenance-module.js?v=20270102-module10-writing-activity-1';
+import { createAIArchitecture } from '../ai/index.js?v=20270102-module10-writing-activity-1';
 import { createAppState } from './app-state.js';
 import { attachAppLifecycle } from './lifecycle.js';
 import { createModuleRegistry } from './module-registry.js';
 import { createNavigationController } from './navigation.js';
-import { registerCoreRoutes } from './routes.js?v=20270102-module09-story-bible-maintenance-1';
-import { mountApplicationShell } from './shell.js?v=20270102-module03-cover-upload-1';
+import { registerCoreRoutes } from './routes.js?v=20270102-module10-writing-activity-1';
+import { mountApplicationShell } from './shell.js?v=20270102-module10-writing-activity-1';
 
 const mountedRoots = new WeakMap();
 
@@ -78,8 +79,17 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     : null;
   if (editionManagement) registry.registerModule(editionManagement.descriptor);
 
+  const writingActivity = library && editionManagement && options.writingActivityModule !== false
+    ? createWritingActivityModule({
+      storage, library, editionManagement, migration,
+      windowRef: options.windowRef ?? globalThis.window ?? null,
+      idleTimeoutMs: options.writingIdleTimeoutMs,
+    })
+    : null;
+  if (writingActivity) registry.registerModule(writingActivity.descriptor);
+
   const writing = library && editionManagement && options.writingModule !== false
-    ? createWritingModule({ storage, library, editionManagement, migration })
+    ? createWritingModule({ storage, library, editionManagement, migration, activity: writingActivity })
     : null;
   if (writing) registry.registerModule(writing.descriptor);
 
@@ -132,7 +142,7 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     registry,
     state,
     navigation,
-    interactions: [library, editionManagement, bookOverview, writing, storyBible, storyBibleMaintenance].filter(Boolean),
+    interactions: [library, editionManagement, bookOverview, writing, writingActivity, storyBible, storyBibleMaintenance].filter(Boolean),
   });
 
   const initializedLibrary = library ? library.initialize() : Promise.resolve();
@@ -145,6 +155,9 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
   const initializedBookOverview = bookOverview
     ? initializedEditions.then(() => bookOverview.initialize())
     : initializedEditions;
+  const initializedWritingActivity = writingActivity
+    ? initializedWriting.then(() => writingActivity.initialize())
+    : initializedWriting;
   const initializedStoryBible = storyBible
     ? initializedLibrary.then(() => storyBible.initialize())
     : initializedLibrary;
@@ -156,7 +169,7 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
   // shell mounting. A rejected database/edition/writing initializer must reach
   // the entry point so it can display a recoverable diagnostic instead of
   // leaving a deep-linked screen on its loading placeholder.
-  const initialized = Promise.all([initializedWriting, initializedBookOverview, initializedStoryBible, initializedStoryBibleMaintenance])
+  const initialized = Promise.all([initializedWriting, initializedBookOverview, initializedWritingActivity, initializedStoryBible, initializedStoryBibleMaintenance])
     .then(() => true)
     .catch(error => {
       state.setError(error);
@@ -176,6 +189,7 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
     editionManagement,
     bookOverview,
     writing,
+    writingActivity,
     storyBible,
     storyBibleMaintenance,
     ai,
@@ -191,6 +205,7 @@ export function bootstrap(root = document.querySelector('#app'), options = {}) {
       ai?.destroy();
       bookOverview?.destroy();
       writing?.destroy();
+      void writingActivity?.destroy?.();
       storyBible?.destroy();
       storyBibleMaintenance?.destroy();
       editionManagement?.destroy();
