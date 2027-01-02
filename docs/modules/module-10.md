@@ -35,7 +35,7 @@ A session is associated with one book, edition and chapter and stores:
 - Words added, words removed, net word change and number of successful save/edit events.
 - Status: `active`, `completed` or `interrupted`, and an optional end reason.
 
-Word additions and removals are calculated by comparing the prior saved manuscript snapshot with the newly saved text. The session therefore records actual saved text changes, not raw keypresses, cursor movement or repeated autosave calls with no manuscript difference.
+Word additions and removals are calculated by comparing the prior saved manuscript snapshot with the newly saved text. The session therefore records actual saved text changes, not raw keypresses, cursor movement or repeated autosave calls with no manuscript difference. Every successful save with a non-zero word delta appends an `activityEntries` item containing its timestamp, gross words added and gross words removed. Daily and weekly summaries use those edit timestamps, splitting long sessions correctly across local dates and weeks. Older sessions without an event list remain readable and use the original session-start date.
 
 The difference algorithm uses a Unicode word-token diff for normal chapter sizes. For very large chapter snapshots it uses a bounded prefix/suffix fallback to avoid unbounded quadratic CPU use. `wordsAdded` is gross inserted words, `wordsRemoved` is gross deleted words, and `netWords` is their difference. This means rewriting a sentence may have more gross additions than its final net word-count change.
 
@@ -95,7 +95,7 @@ The Book Overview links to Writing Activity. The mobile layout is designed for t
 - [x] Sessions record actual saved word insertions, deletions, net change, duration and chapter provenance.
 - [x] Repeated saves with unchanged text do not increase session word counts.
 - [x] Idle timeout, chapter/book/edition switch, explicit finish and app restart close sessions correctly.
-- [x] Daily/weekly activity aggregates from saved sessions using local calendar dates.
+- [x] Daily/weekly activity aggregates from per-edit saved timestamps using local calendar dates, including sessions crossing midnight and Monday week boundaries; older records without event entries remain readable.
 - [x] Daily/weekly goals are configurable, book-specific and persist through reload.
 - [x] Module 02 schema v5 preserves existing data, indexes sessions and includes them in backups with ID relationship remapping.
 - [x] Unit, mobile browser, storage restore, static-host, syntax and production-build acceptance checks pass before merge.
@@ -112,4 +112,5 @@ Module 10 does not provide collaborative/shared team activity, cloud sync, a rem
 - **PR CI:** [run #180](https://github.com/shaikirfan129/StoryForge/actions/runs/53270293251) passed 81/81 unit tests, 69/69 mobile Chromium tests, 6/6 static-host tests, syntax checks and production build.
 - **Post-merge CI:** [run #181](https://github.com/shaikirfan129/StoryForge/actions/runs/53270535694) passed the same checks on the merge commit.
 - **Pages deployment:** [deployment #151](https://github.com/shaikirfan129/StoryForge/actions/runs/53270534340) succeeded.
-- **Live app:** [StoryForge Writing Activity](https://shaikirfan129.github.io/StoryForge/?v=20270102-module10-writing-activity-1).
+- **Live app:** [StoryForge Writing Activity](https://shaikirfan129.github.io/StoryForge/?v=20270102-module10-activity-dates-1).
+- **Audit PR:** [#54 — event-timestamped activity](https://github.com/shaikirfan129/StoryForge/pull/54); the final tested/merged revisions and deployment are recorded after acceptance.

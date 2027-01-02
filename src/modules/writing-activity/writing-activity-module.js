@@ -141,6 +141,11 @@ function sessionRecord(session) {
     wordsRemoved: session.wordsRemoved,
     netWords: session.wordsAdded - session.wordsRemoved,
     editCount: session.editCount,
+    activityEntries: (session.activityEntries ?? []).map(entry => ({
+      recordedAt: entry.recordedAt,
+      wordsAdded: entry.wordsAdded,
+      wordsRemoved: entry.wordsRemoved,
+    })),
     status: session.status,
     endReason: session.endReason ?? null,
     createdAt: session.createdAt,
@@ -188,12 +193,21 @@ export function aggregateWritingActivity(sessions = [], referenceDate = nowDate(
   const daily = new Map();
   const weekly = new Map();
   for (const session of sessions) {
-    const date = validDate(session.startedAt);
-    if (!date) continue;
-    const day = dateKey(date);
-    const week = weekKey(date);
-    daily.set(day, (daily.get(day) ?? 0) + Math.max(0, Number(session.wordsAdded) || 0));
-    weekly.set(week, (weekly.get(week) ?? 0) + Math.max(0, Number(session.wordsAdded) || 0));
+    // New sessions retain the timestamp of every saved word delta. Older
+    // records have no activityEntries and keep their historical start-date
+    // attribution so existing activity remains visible after this upgrade.
+    const entries = Array.isArray(session.activityEntries) && session.activityEntries.length
+      ? session.activityEntries
+      : [{ recordedAt: session.startedAt, wordsAdded: session.wordsAdded }];
+    for (const entry of entries) {
+      const date = validDate(entry.recordedAt);
+      if (!date) continue;
+      const addedWords = Math.max(0, Number(entry.wordsAdded) || 0);
+      const day = dateKey(date);
+      const week = weekKey(date);
+      daily.set(day, (daily.get(day) ?? 0) + addedWords);
+      weekly.set(week, (weekly.get(week) ?? 0) + addedWords);
+    }
   }
   const dailyBars = [];
   for (let offset = 6; offset >= 0; offset -= 1) {
@@ -531,6 +545,7 @@ export function createWritingActivityModule({
         wordsAdded: 0,
         wordsRemoved: 0,
         editCount: 0,
+        activityEntries: [],
         status: 'active',
         createdAt: timestamp,
       };
@@ -555,11 +570,19 @@ export function createWritingActivityModule({
       previousContent: details.previousContent ?? savedContent,
     });
     const change = diffManuscriptWords(savedContent, details.content);
+    const recordedAt = clock().toISOString();
     savedContent = String(details.content ?? '');
     activeSession.wordsAdded += change.added;
     activeSession.wordsRemoved += change.removed;
     activeSession.editCount += 1;
-    activeSession.lastActivityAt = clock().toISOString();
+    if (change.added || change.removed) {
+      activeSession.activityEntries.push({
+        recordedAt,
+        wordsAdded: change.added,
+        wordsRemoved: change.removed,
+      });
+    }
+    activeSession.lastActivityAt = recordedAt;
     const record = sessionRecord(activeSession);
     await enqueue(() => sessionsRepository.put(record));
     updateSessionState();

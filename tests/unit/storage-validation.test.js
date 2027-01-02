@@ -69,6 +69,19 @@ test('validates persisted writing activity sessions', () => {
     durationSeconds: 900,
   };
   assert.equal(validateRecord('writingSessions', session).valid, true);
+  assert.equal(validateRecord('writingSessions', {
+    ...session,
+    activityEntries: [{ recordedAt: '2027-01-02T09:05:00.000Z', wordsAdded: 12, wordsRemoved: 3 }],
+  }).valid, true);
+  assert.equal(validateRecord('writingSessions', { ...session, activityEntries: 'invalid' }).valid, false);
+  assert.equal(validateRecord('writingSessions', {
+    ...session,
+    activityEntries: [{ recordedAt: 'not-a-date', wordsAdded: 1, wordsRemoved: 0 }],
+  }).valid, false);
+  assert.equal(validateRecord('writingSessions', {
+    ...session,
+    activityEntries: [{ recordedAt: '2027-01-02T09:05:00.000Z', wordsAdded: -1, wordsRemoved: 0 }],
+  }).valid, false);
   assert.equal(validateRecord('writingSessions', { ...session, netWords: -128 }).valid, true);
   assert.equal(validateRecord('writingSessions', { ...session, status: 'open' }).valid, false);
   assert.equal(validateRecord('writingSessions', { ...session, wordsAdded: -1 }).valid, false);

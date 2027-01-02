@@ -41,7 +41,7 @@ test('raw static hosting loads every app module and mounts the Home screen', asy
   expect(assetResponses.some(asset => asset.url.includes('/src/modules/book-overview/book-overview-module.js?v=20270102-module10-writing-activity-1'))).toBe(true);
   expect(assetResponses.some(asset => asset.url.includes('/src/modules/edition-management/edition-management-module.js?v=20270102-module08-vihaan-ai-4'))).toBe(true);
   expect(assetResponses.some(asset => asset.url.includes('/src/modules/writing/writing-module.js?v=20270102-module09-audit-1'))).toBe(true);
-  expect(assetResponses.some(asset => asset.url.includes('/src/modules/writing-activity/writing-activity-module.js?v=20270102-module09-audit-1'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/modules/writing-activity/writing-activity-module.js?v=20270102-module10-activity-dates-1'))).toBe(true);
   expect(assetResponses.some(asset => asset.url.includes('/src/modules/story-bible/story-bible-module.js?v=20270102-module10-writing-activity-1'))).toBe(true);
   expect(assetResponses.some(asset => asset.url.includes('/src/modules/story-bible/story-bible-maintenance-module.js?v=20270102-module09-audit-1'))).toBe(true);
   expect(assetResponses.some(asset => asset.url.includes('/src/ai/prompt-manager.js?v=20270102-module09-story-bible-maintenance-1'))).toBe(true);
