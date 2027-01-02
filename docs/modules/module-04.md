@@ -17,6 +17,7 @@ It is a read-oriented aggregation workspace. It does not duplicate or own book, 
 - An edition overview preview, using the selected book's edition records only.
 - Story Bible record and section summary with navigation to the Story Bible destination.
 - Book-specific links to Chapters, Editions, Story Bible, Notes and Book Planner.
+- A direct **Edit book information** action that opens Module 03's existing metadata editor for the selected book, including local cover replacement.
 - Recent updates derived from saved book/chapter/edition/Story Bible timestamps.
 - A real book picker when the workspace is opened without an active selection.
 - Persisted last-selected book context through Module 02 metadata so reloads and deep links can return to the same overview.
@@ -71,6 +72,7 @@ Notes and Book Planner links navigate to their reserved Module 11 and Module 12 
 - [x] Isolate overview chapters, editions and Story Bible records by `bookId`.
 - [x] Show recent updates from valid record timestamps without fabricating activity events.
 - [x] Navigate to Chapters, Editions, Story Bible, Notes and Book Planner through the shared router.
+- [x] Open the selected book's Module 03 edit form directly from the overview and save updated metadata.
 - [x] Offer a book picker when there is no selected book and a clear path to Library when there are no books.
 - [x] Restore the last selected book after reload and deep-link navigation.
 - [x] Keep progress at zero and render clear empty states when the selected book has no chapters or editions.
