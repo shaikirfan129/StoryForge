@@ -93,6 +93,10 @@ function prepareImport(source, existing, duplicateIds, cryptoRef) {
   for (const record of writes.chapters) {
     if (record.editionId) record.editionId = mapReference('editions', record.editionId);
   }
+  for (const record of writes.writingSessions) {
+    record.editionId = mapReference('editions', record.editionId);
+    record.chapterId = mapReference('chapters', record.chapterId);
+  }
 
   // Story Bible records can link to other canon records. Keep those links
   // intact when duplicate record IDs are remapped during restore.

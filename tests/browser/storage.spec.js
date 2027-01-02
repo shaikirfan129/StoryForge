@@ -240,7 +240,7 @@ test('upgrades the previous StoryForge records database and migrates nested book
     return output;
   }, name);
 
-  expect(result.dbVersion).toBe(4);
+  expect(result.dbVersion).toBe(5);
   expect(result.hasLegacyRecordsStore).toBe(true);
   expect(result.bookTitle).toBe('IndexedDB Legacy Novel');
   expect(result.hasNestedChapters).toBe(false);

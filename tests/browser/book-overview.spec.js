@@ -185,7 +185,7 @@ test('refreshes manuscript statistics after returning from another book module',
   await createBook(page, 'Refreshable Book');
   await seedBookRecords(page, 'Refreshable Book');
   await page.getByRole('button', { name: 'Open Refreshable Book' }).click();
-  await expect(page.getByText('131 words written')).toBeVisible();
+  await expect(page.getByText('20 words written')).toBeVisible();
 
   await page.getByRole('button', { name: 'Chapters' }).click();
   await page.evaluate(async () => {

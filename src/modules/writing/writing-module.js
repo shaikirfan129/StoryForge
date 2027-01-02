@@ -877,6 +877,7 @@ export function createWritingModule({
       throw new Error('That chapter no longer belongs to the active book and edition. Nothing was deleted.');
     }
 
+    await activity?.endChapterSession(chapterId);
     await chaptersRepository.delete(chapterId);
     state.chapters = state.chapters.filter(item => item.id !== chapterId);
     if (state.activeChapterId === chapterId) {
@@ -916,6 +917,8 @@ export function createWritingModule({
       throw new Error('This chapter no longer belongs to the active book and edition. Nothing was replaced.');
     }
 
+    // Imported text is not counted as typed words in the active session.
+    await activity?.endChapterSession(chapterId);
     const updated = {
       ...stored,
       content: replacement.content,
