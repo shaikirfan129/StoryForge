@@ -363,7 +363,6 @@ export function createWritingActivityModule({
         ...state.sessions.filter(item => item.id !== snapshot.id),
         snapshot,
       ];
-      emit();
       return snapshot;
     });
     writeChain = task;
@@ -482,6 +481,7 @@ export function createWritingActivityModule({
     if (typeof editionManagement.subscribe === 'function') {
       unsubscribeEdition = editionManagement.subscribe(() => { void refresh(); });
     }
+    windowRef?.addEventListener?.('pagehide', handlePageHide);
     await refresh();
   }
 
@@ -532,7 +532,6 @@ export function createWritingActivityModule({
     );
     schedulePersist();
     scheduleIdleFinish();
-    emit();
     return structuredClone(activeSession);
   }
 
@@ -552,7 +551,6 @@ export function createWritingActivityModule({
       Date.parse(activeSession.lastActivityAt) - Date.parse(activeSession.startedAt),
     );
     schedulePersist();
-    emit();
     return true;
   }
 
