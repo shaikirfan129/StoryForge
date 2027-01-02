@@ -1,6 +1,6 @@
 # Module 09 — Vihaan Story Bible Maintenance
 
-**Status:** Complete — PR #51 merged and acceptance verified on the PR head and mainline  
+**Status:** Complete — PR #51 implementation and PR #53 audit follow-up merged; acceptance verified on PR head and mainline  
 **Owner:** Manuscript analysis proposals, continuity review, canon-change audit and author-controlled reversals  
 **Depends on:** Module 02 — Storage and Data Management; Module 03 — Library Management; Module 05 — Edition Management; Module 06 — Reading and Writing Modes; Module 07 — Story Bible; Module 08 — Vihaan AI Architecture  
 **Route:** `story-bible-maintenance`  
@@ -50,7 +50,7 @@ Vihaan returns one JSON object containing a summary and a bounded list of propos
 - One or more exact manuscript quotations and an explanation of why each excerpt matters.
 - An optional structured `proposedChange` for a new or updated Story Bible entry.
 
-The application does not trust the AI's evidence assertions blindly. Every quotation must be an exact contiguous excerpt from the selected chapter after the same text normalisation used for AI context. Quotes below the minimum evidence length, missing quotes, fabricated quotes, invalid section IDs, foreign-book targets, invalid relationships and malformed suggestions are discarded individually. Their discard reasons are counted for the author; they are not saved as facts.
+The application does not trust the AI's evidence assertions blindly. Every quotation must be an exact contiguous excerpt from the selected chapter after the same text normalisation used for AI context. Both consumers call Module 06's shared `getChapterContextText()` helper; Module 09 does not maintain a separate HTML/legacy-text normalizer. Quotes below the minimum evidence length, missing quotes, fabricated quotes, invalid section IDs, foreign-book targets, invalid relationships and malformed suggestions are discarded individually. Their discard reasons are counted for the author; they are not saved as facts.
 
 Each stored proposal records its analysis ID, book ID, source chapter ID/title/edition, chapter update timestamp and manuscript fingerprint, evidence excerpts and offsets, target entry ID, target canon snapshot, proposed change, confidence, status and timestamps. Evidence is shown with its chapter title and source offset range. The stored quotation is the reviewable evidence; offsets refer to the normalised manuscript text supplied to Vihaan.
 
@@ -63,7 +63,7 @@ Each stored proposal records its analysis ID, book ID, source chapter ID/title/e
 - Pending proposals remain visible in the review queue. Approved, rejected and stale proposals remain available in the reviewed list.
 - A stale proposal must be re-analysed; it cannot be force-applied to a changed manuscript or changed canon target.
 
-Approval of a contradiction or continuity finding confirms the finding for the author's review record only. It does not modify a Story Bible entry unless a separate, structured canon-change proposal is approved.
+Approval of a contradiction or continuity finding confirms the finding for the author's review record only. It does not modify a Story Bible entry unless a separate, structured canon-change proposal is approved. The parser enforces this rule: a contradiction or continuity-error payload containing `proposedChange` is discarded, even if the AI supplies it.
 
 ## Stale proposal protection
 
@@ -111,13 +111,24 @@ The Module 09 workspace contains:
 
 The feature is usable on the existing mobile-first layout. Analysis is user-initiated and shows a busy state. A failure leaves Story Bible entries unchanged.
 
+## Audit follow-up — PR #53
+
+The follow-up audit preserves author-controlled canon changes and adds these verified safeguards:
+
+- All proposals from one AI analysis are saved in one atomic Module 02 `batchWrite`; a storage failure does not leave partial proposals.
+- Contradiction and continuity-error findings cannot carry a structured canon-change payload.
+- The review workspace refreshes its active-edition chapter list when it is entered or revisited after chapter or edition changes in other modules. It uses the central Module 01 route-state event rather than subscribing to the editor's general notifications.
+- Vihaan's prompt context and evidence verification use the same Module 06 normalized manuscript text.
+
 ## Acceptance criteria
 
 - [x] Module 09 is registered as the owner of `story-bible-maintenance` and linked from Module 07.
 - [x] Vihaan analyses only the selected book/edition/chapter using the shared Module 08 pipeline.
 - [x] Proposals are created only after parsing a structured response; every saved proposal has at least one exact, verifiable manuscript quotation.
 - [x] The parser rejects fabricated/missing evidence, invalid kinds, invalid sections, missing update targets and invalid relationship targets.
+- [x] Contradiction and continuity-error findings containing any `proposedChange` payload are discarded and cannot mutate canon.
 - [x] Analysis stores pending proposals only and never writes to `storyBible`.
+- [x] Proposal persistence for one analysis is atomic; a failed batch leaves no partial review queue.
 - [x] New proposed records remain provisional until the author separately changes status through the normal Story Bible editor.
 - [x] Approval requires an explicit author-confirmation flag in the service as well as a visible confirmation step in the UI.
 - [x] Approval verifies source chapter, edition, timestamp/fingerprint, evidence excerpts and target canon snapshot.
@@ -128,6 +139,8 @@ The feature is usable on the existing mobile-first layout. Analysis is user-init
 - [x] Revert is guarded by the current after-snapshot, writes a new reversal event and cannot revert the same revision twice.
 - [x] Module 02 schema v4 preserves existing stores and includes proposal/revision data in backups with relationship remapping.
 - [x] Unit, mobile browser, storage browser, raw-static-host, syntax and production-build checks all pass before merge.
+- [x] AI context and proposal evidence share the canonical Module 06 text normalizer.
+- [x] Returning to Module 09 after changing chapters or editions refreshes the active-edition chapter selector without page reload.
 
 ## Boundaries
 
@@ -141,4 +154,8 @@ Module 09 does not generate manuscript prose, edit chapters, auto-merge competin
 - **PR CI:** [run #169](https://github.com/shaikirfan129/StoryForge/actions/runs/53264207784) passed syntax, unit (75/75), build, mobile browser (67/67) and static-host (6/6) checks.
 - **Post-merge main CI:** [run #170](https://github.com/shaikirfan129/StoryForge/actions/runs/53264378354) passed the same checks on the merge commit: 75/75 unit, 67/67 mobile and 6/6 static-host tests.
 - **GitHub Pages:** [deployment #149](https://github.com/shaikirfan129/StoryForge/actions/runs/53264377276) succeeded for the merge commit.
-- **Live app:** [StoryForge](https://shaikirfan129.github.io/StoryForge/?v=20270102-module09-story-bible-maintenance-1).
+- **Live app:** [StoryForge — Module 09](https://shaikirfan129.github.io/StoryForge/?v=20270102-module09-audit-1#story-bible-maintenance).
+- **Audit follow-up PR:** [#53](https://github.com/shaikirfan129/StoryForge/pull/53), tested head `e11a8af896106255e9f65b0e9ce2810456cc48bd`, merge `5c15375a82e17b801e856df1345b2006bdc82094`.
+- **Audit PR CI:** [run #53287019162](https://github.com/shaikirfan129/StoryForge/actions/runs/53287019162) passed 85/85 unit, 70/70 mobile browser and 6/6 static-host tests, plus syntax and build.
+- **Audit post-merge CI:** [run #53287200787](https://github.com/shaikirfan129/StoryForge/actions/runs/53287200787) passed the same tests on main.
+- **Audit Pages deployment:** [run #53287199750](https://github.com/shaikirfan129/StoryForge/actions/runs/53287199750) succeeded.

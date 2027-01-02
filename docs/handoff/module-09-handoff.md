@@ -1,10 +1,10 @@
 # Module 09 — Vihaan Story Bible Maintenance Handoff
 
-**Status:** Complete — PR #51 merged; PR acceptance, post-merge CI and Pages deployment verified.  
+**Status:** Complete — PR #51 implementation and PR #53 audit follow-up merged; final-head acceptance, post-merge CI and Pages deployment verified.  
 **Branch:** `feature/module09-vihaan-story-bible-maintenance` (merged)  
 **Route:** `story-bible-maintenance`  
 **Runtime module ID:** `module-09-story-bible-maintenance`  
-**Cache key:** `20270102-module09-story-bible-maintenance-1`
+**Cache key:** `20270102-module09-audit-1`
 
 ## Delivered implementation
 
@@ -13,6 +13,10 @@
 - Calls the shared `runtime.ai.vihaan` / Module 08 architecture. The task is user-triggered; startup does not call the provider.
 - Adds a task-specific Prompt Manager template requiring structured JSON, exact manuscript quotations, same-book canon references, explicit uncertainty and no claims that canon has been changed.
 - Parses each suggestion and verifies exact, contiguous source quotations before creating a proposal. Unsupported or unverifiable items are discarded and reported.
+- Uses the shared Module 06 `getChapterContextText()` normalizer for both Vihaan context and evidence/fingerprint verification, preventing formatting-only differences from invalidating legitimate quotes.
+- Rejects `proposedChange` payloads on `contradiction` and `continuity-error` findings. Only explicit `new-entry` and `update-entry` proposals can carry structured canon changes.
+- Persists all proposals from one analysis through one Module 02 `batchWrite` transaction; a failed write cannot leave a partial review queue.
+- Refreshes the chapter selector when the author enters or returns to the Module 09 workspace, so changes made in Chapters or Editions are reflected without coupling editor input notifications to the review screen.
 - Saves pending proposal records only. No AI response can write to the Story Bible.
 - Requires a service-level `confirmedByAuthor` approval flag as well as the UI confirmation step before a proposed canon change can be applied.
 - Revalidates the source chapter, edition, update timestamp, normalised text fingerprint, exact evidence and existing canon snapshot before approval. Changed source/target information marks the proposal stale.
@@ -32,7 +36,7 @@ Module 02 also exposes `storage.batchWrite({ puts, deletes })` to prevalidate an
 
 ## Important service contracts
 
-- `parseMaintenanceAnalysis(content, { chapter, entries, bookId })` validates AI JSON and discards suggestions without exact source evidence.
+- `parseMaintenanceAnalysis(content, { chapter, entries, bookId })` validates AI JSON and discards suggestions without exact source evidence. Contradiction and continuity findings with any canon-change payload are rejected; a canon edit must be a separate structured new-entry/update-entry proposal.
 - `runtime.storyBibleMaintenance.analyzeChapter(chapterId)` creates pending proposals only.
 - `approveProposal(proposalId, { confirmedByAuthor: true })` is the only proposal-to-canon transition. The confirmation flag must only be supplied after the author explicitly approves.
 - `rejectProposal(proposalId, reason)` records a rejection without changing canon.
@@ -91,6 +95,19 @@ The accepted suite proves:
 
 The PR was merged only after its final-head acceptance checks passed. Mainline CI and Pages deployment were independently verified on the merge commit.
 
+### Audit follow-up — PR #53
+
+- **Purpose:** harden Module 09 evidence/context consistency, proposal persistence and workspace refresh without changing the author-authority rule.
+- **Pull request:** [#53 — Module 09 audit: evidence normalization and edition refresh](https://github.com/shaikirfan129/StoryForge/pull/53), squash merged.
+- **Tested PR head:** `e11a8af896106255e9f65b0e9ce2810456cc48bd`.
+- **Merge commit / main HEAD:** `5c15375a82e17b801e856df1345b2006bdc82094`.
+- **PR acceptance CI:** [run #53287019162](https://github.com/shaikirfan129/StoryForge/actions/runs/53287019162) passed `npm run check`, 85/85 unit tests, production build, 70/70 mobile Chromium tests and 6/6 raw-static-host tests.
+- **Post-merge mainline CI:** [run #53287200787](https://github.com/shaikirfan129/StoryForge/actions/runs/53287200787) passed the same checks on the merge commit: 85/85 unit, 70/70 mobile browser and 6/6 static-host tests, syntax checks and production build.
+- **GitHub Pages deployment:** [deployment #53287199750](https://github.com/shaikirfan129/StoryForge/actions/runs/53287199750) completed successfully for merge commit `5c15375a82e17b801e856df1345b2006bdc82094`.
+- **Current release URL:** [Open StoryForge — Module 09](https://shaikirfan129.github.io/StoryForge/?v=20270102-module09-audit-1#story-bible-maintenance).
+
+The audit also records one boundary: Module 09 groups each canon update, proposal decision and revision history into an atomic batch, but the browser-local store does not yet provide a cross-tab compare-and-swap protocol for simultaneous approval/revert actions. Multi-tab concurrent editing is not a collaboration guarantee.
+
 ## Author authority and operational notes
 
 - A pending proposal is not canon and is displayed as a suggestion.
@@ -102,4 +119,4 @@ The PR was merged only after its final-head acceptance checks passed. Mainline C
 
 ## Next module
 
-Module 10 — Writing Activity can build writing-session history and progress metrics using the shared Module 02 repositories and the accepted chapter contract from Module 06.
+Module 11 — Planning and Productivity can build on the accepted book/edition, manuscript, Story Bible and writing-activity contracts.

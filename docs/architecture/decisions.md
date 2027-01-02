@@ -102,3 +102,10 @@ The Story Bible entry store remains the live canon source. Module 02 schema v4 a
 ## ADR-022 — Manuscript-derived word counts and saved-session activity
 
 Module 10 treats saved manuscript text as the source of truth for current chapter, active-edition and edition word counts. Cached chapter word-count fields are not authoritative because they can become stale after editing, importing or deleting text. Historical writing activity is stored separately in the Module 02 writingSessions store: each session records successful saved-text insertions/deletions, net change, duration, chapter/book/edition provenance and a completion/interruption state. The Module 06 autosave boundary is the only source of writing-session word deltas; imported/replaced manuscripts are not reported as typed text. Current manuscript totals therefore recalculate after chapter deletion while historical sessions remain. Module 02 schema v5 adds the indexed store and includes session references in backup/restore remapping.
+
+
+## ADR-023 — Shared manuscript context and safe Module 09 refresh
+
+Module 06 owns canonical manuscript-to-plain-text conversion. AI context construction and Module 09 evidence/fingerprint verification must call the same `getChapterContextText()` helper so that HTML boundaries, legacy fields, entities and whitespace are normalized identically. Module 09 treats AI payloads as untrusted: contradiction and continuity-error findings cannot carry structured canon changes; canon edits require a distinct new-entry or update-entry proposal. All proposals from one analysis are written in one Module 02 `batchWrite` transaction.
+
+Module 09 refreshes its active-edition chapter list when the author enters or returns to the maintenance route after working in Chapters or Editions. It observes the central Module 01 application route state rather than Module 06's general editor notifications, avoiding unrelated rerenders while preserving fresh workspace data. The audit does not add a cross-tab compare-and-swap or collaborative editing guarantee.
