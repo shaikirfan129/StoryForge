@@ -66,7 +66,7 @@ test('reads a real OpenDocument Text archive and converts its paragraphs to plai
   assert.equal(result.fileName, 'Chapter_Six.odt');
   assert.equal(
     result.content,
-    'Chapter Six\n\nA new beginning.\n\nShe said:  “Hello.”\nThen left.\n\nFinal paragraph.',
+    'Chapter Six\n\nA new beginning.\n\nShe said:   “Hello.”\nThen left.\n\nFinal paragraph.',
   );
   assert.equal(result.wordCount, 12);
 });

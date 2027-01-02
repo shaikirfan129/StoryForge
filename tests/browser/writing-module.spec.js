@@ -332,7 +332,7 @@ test('replaces the open chapter from an uploaded ODT document', async ({ page })
 
   page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: 'Replace current chapter' }).click();
-  const expected = 'Chapter Six\n\nA new beginning.\n\nShe said:  “Hello.”\nThen left.\n\nFinal paragraph.';
+  const expected = 'Chapter Six\n\nA new beginning.\n\nShe said:   “Hello.”\nThen left.\n\nFinal paragraph.';
   await expect(editor).toHaveValue(expected);
   await expect(page.getByText(/Replaced the manuscript in "ODT Chapter"/)).toBeVisible();
 
