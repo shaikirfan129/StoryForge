@@ -39,7 +39,7 @@ test('raw static hosting loads every app module and mounts the Home screen', asy
   expect(assetResponses.some(asset => asset.url.includes('/src/styles/base.css?'))).toBe(true);
   expect(assetResponses.some(asset => asset.url.includes('/src/modules/library/library-module.js?v=20270102-module10-writing-activity-1'))).toBe(true);
   expect(assetResponses.some(asset => asset.url.includes('/src/modules/book-overview/book-overview-module.js?v=20270102-module10-writing-activity-1'))).toBe(true);
-  expect(assetResponses.some(asset => asset.url.includes('/src/modules/edition-management/edition-management-module.js?v=20270102-module10-writing-activity-1'))).toBe(true);
+  expect(assetResponses.some(asset => asset.url.includes('/src/modules/edition-management/edition-management-module.js?v=20270102-module08-vihaan-ai-4'))).toBe(true);
   expect(assetResponses.some(asset => asset.url.includes('/src/modules/writing/writing-module.js?v=20270102-module10-writing-activity-1'))).toBe(true);
   expect(assetResponses.some(asset => asset.url.includes('/src/modules/writing-activity/writing-activity-module.js?v=20270102-module10-writing-activity-1'))).toBe(true);
   expect(assetResponses.some(asset => asset.url.includes('/src/modules/story-bible/story-bible-module.js?v=20270102-module10-writing-activity-1'))).toBe(true);

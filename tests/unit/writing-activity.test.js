@@ -36,7 +36,7 @@ test('derives book, edition and chapter counts from manuscript text, not stale c
 });
 
 test('groups daily and weekly session additions by local calendar periods and calculates trends', () => {
-  const dateAt = (year, month, day, hour = 8) => new Date(year, month, day, hour).toISOString();
+  const dateAt = (year, month, day, hour = 8, minute = 0) => new Date(year, month, day, hour, minute).toISOString();
   const now = new Date(2027, 0, 2, 12, 0, 0);
   const stats = deriveWritingActivityStats({
     sessions: [
