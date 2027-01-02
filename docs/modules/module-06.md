@@ -15,6 +15,7 @@ The module consumes the selected-book contract from Module 03 and the active-edi
 - Create a chapter only after the author submits a non-empty title. Creating an edition must not create a chapter.
 - Save each new chapter with `bookId`, `editionId`, title, canonical `content`, `wordCount`, stable ID, timestamps and order.
 - Show a searchable chapter list with word totals and saved order; let the author move a chapter up or down.
+- Allow permanent deletion of an individual chapter from the active book and edition, with an explicit confirmation step.
 - Open a selected chapter in Reading Mode by default.
 - Provide an explicit Writing Mode with a mobile-friendly text editor, Unicode word count and save status.
 - Autosave manuscript edits after a short idle interval and flush them before route navigation or active-edition changes.
@@ -53,11 +54,11 @@ Legacy chapter data may store manuscript text in `text`, `body`, `manuscript`, `
 
 When a legacy chapter is edited, Module 06 writes the new plain text to `content` and leaves its original legacy field untouched. The first writing-mode slice is plain text; it does not claim to preserve rich-text formatting on editing.
 
-The editor buffer must not be silently discarded. A failed save blocks route navigation or an edition switch and leaves the text in the editor for retry.
+The editor buffer must not be silently discarded. A failed save blocks route navigation or an edition switch and leaves the text in the editor for retry. Chapter deletion requires explicit confirmation, flushes any pending editor save, verifies stored book and edition ownership again, and removes only that chapter record. Deleting the currently selected chapter clears its saved selection preference.
 
 ## Boundaries
 
-Module 06 does not own book metadata, edition metadata, Story Bible, Notes, Planner, AI tools, writing-session history or goal tracking. It does not implement chapter deletion, rich-text formatting, collaborative editing, version history, export/import formats, or audio playback. Those require separate scope and acceptance tests.
+Module 06 does not own book metadata, edition metadata, Story Bible, Notes, Planner, AI tools, writing-session history or goal tracking. It does not implement rich-text formatting, collaborative editing, version history, export/import formats, or audio playback. Chapter deletion is permanent (not an archive/trash workflow) and is limited to the selected book and active edition.
 
 ## Acceptance criteria
 
@@ -71,6 +72,7 @@ Module 06 does not own book metadata, edition metadata, Story Bible, Notes, Plan
 - [x] Switching editions flushes pending edits before Module 05 changes the active edition.
 - [x] The selected chapter is restored after reload for the same book and edition.
 - [x] Chapter ordering persists and remains isolated within the active edition.
+- [x] Chapter deletion requires confirmation, removes only the selected book/edition chapter, preserves other editions and books, and clears the active-chapter preference when applicable.
 - [x] Legacy chapter text remains recoverable when the author edits the new canonical content field.
 - [x] Modules 00–05 continue to pass all unit, mobile browser, static-host and production-build checks.
 

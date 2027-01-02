@@ -127,6 +127,8 @@ function renderChapterCard(chapter, index, total) {
       (index === 0 ? ' disabled' : '') + ' aria-label="Move ' + esc(chapter.title) + ' up">↑</button>',
     '<button type="button" class="text-button" data-writing-action="move-down" data-chapter-id="' + esc(chapter.id) + '"' +
       (index === total - 1 ? ' disabled' : '') + ' aria-label="Move ' + esc(chapter.title) + ' down">↓</button>',
+    '<button type="button" class="text-button text-button--danger" data-writing-action="delete-chapter" data-chapter-id="' + esc(chapter.id) + '"' +
+      ' aria-label="Delete chapter: ' + esc(chapter.title || 'Untitled chapter') + '">Delete</button>',
     '</div></article>',
   ].join('');
 }
@@ -518,6 +520,45 @@ export function createWritingModule({
     emit();
   }
 
+  async function deleteChapter(chapterId) {
+    const chapter = state.chapters.find(item => item.id === chapterId);
+    if (!chapter || !state.activeBookId || !state.activeEditionId) {
+      throw new Error('That chapter is no longer available in the active edition. Refresh the chapter list and try again.');
+    }
+
+    const confirmMessage = 'Permanently delete "' + (chapter.title || 'Untitled chapter') +
+      '" and its saved manuscript? This cannot be undone.';
+    if (typeof globalThis.confirm !== 'function' || !globalThis.confirm(confirmMessage)) return false;
+
+    // Flush pending editor changes so an autosave cannot recreate a chapter
+    // after its record has been deleted.
+    await flushPendingSave();
+
+    // Re-check ownership immediately before deletion to protect other books
+    // and editions if the visible list became stale.
+    const stored = await chaptersRepository.get(chapterId);
+    if (!stored || stored.bookId !== state.activeBookId || stored.editionId !== state.activeEditionId) {
+      throw new Error('That chapter no longer belongs to the active book and edition. Nothing was deleted.');
+    }
+
+    await chaptersRepository.delete(chapterId);
+    state.chapters = state.chapters.filter(item => item.id !== chapterId);
+    if (state.activeChapterId === chapterId) {
+      clearSaveTimer();
+      state.activeChapterId = null;
+      state.activeChapter = null;
+      state.buffer = '';
+      state.bufferRevision += 1;
+      state.dirty = false;
+      state.saveStatus = 'saved';
+      state.saveError = '';
+      await storage.setMetadata(ACTIVE_CHAPTER_KEY(state.activeBookId, state.activeEditionId), null);
+    }
+    state.notice = 'Chapter deleted permanently. Other books and editions were not changed.';
+    emit();
+    return true;
+  }
+
   async function handleClick(event, context = {}) {
     const button = event.target.closest?.('[data-writing-action]');
     if (!button) return;
@@ -562,6 +603,9 @@ export function createWritingModule({
           return;
         case 'move-down':
           await moveChapter(chapterId, 1);
+          return;
+        case 'delete-chapter':
+          await deleteChapter(chapterId);
           return;
         default:
           return;
